@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches the dark top bar of the page (the "ink" colour in
+         www/index.html), so the strips behind the status and navigation
+         bars do not read as a stray border. -->
+    <color name="systemBarBackground">#16212E</color>
+</resources>

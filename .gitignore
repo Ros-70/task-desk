@@ -1,0 +1,25 @@
+# Node
+node_modules/
+
+# Signing keys — never commit these
+signing/
+*.jks
+*.keystore
+keystore.properties
+
+# Android build output
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+*.apk
+*.aab
+
+# OS / editor
+.DS_Store
+.idea/
+*.iml

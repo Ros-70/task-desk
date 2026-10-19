@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16212e">
+<title>Task Desk</title>
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAFUUlEQVR42rWXbYhc5RXHf+d5njt3MndnJ+uyL7HRmNhYbRQiWgShKbQqhVDfMBIQQym1hWIp+EH7waqgxSpF1E+1lSL9knbVNAmVVk1E0JoWKqZrQrPmZXeT1N1k47qbye7M7L33Of1wZ5Ju1szMyubAA8NceP7/c87/nOccITMD+N7V1/aBeQiR21H9GiAsjSkiQ6juBP/cyeF9JxqY0vjRc8W628S434mYy1GPqrKUJiIgBlV/VH3ywMTI/rcAIwC9l1/3HQncrgzYpyBmCb0/FwXUixiLGDRObjl59OPd0v/V9T0+TfciZgXqPYjlopqmiDGoHzPWrreFUu/jYtx30dSDWAGMydzXi0JADKgX40rqvTpFN4l6rWeJxEOl5nFGyAcyP4eL8bOphkRQr4push1d/c/X75fEK6WC5YUtvUShYe9ojdAJiJAkCWnq8b71UfVY2zSTkrGQLlePtIhAJVZuujRg881Foryw9YMyIkK1WmP58uU4azPP5MIyExGSNGVqaoowDFtVk7r/V3sjBadnPbM1xTnD6fIZNm+6i2ef+gUzs1WMEZox8F6JCnkefvRJtg5so1TqJE19M0EsjI01jQJd+lo831yzj2nqKRY7eH37X9j97vuLTkGxWGzmfWsCDTWHYUi5XKbd5ihCO/lvj0DD8mHYAjWLWAP0fHCpa0e9XxwBEWFuLmby86mmelCg2BERBMFCz0VIKjVIPSafQ4xpj4CIEMcxK1b08+AdGxGR+uVy3kOX/f/69jcYGx+fR0KMIZmpcNldt1BY2cfhV7ajcZy1W9XmBKw1lMsz/PTu23nskZ+1TJO1lqd+9Rw9Pd0kSYrYDLxz7SpW37cRV4wY37WH6QPDuEIebUUgTT3FjoiBbTtJ07StCBSLHZnyRdA4xUXLuPKBe3DFiGN/3sXpT0Zwy8KzWnCtKiAIAsbGxnn61y8uSgNiDXG5ytofbeKS669m8qMDDP9hJ2LtvEeurTIMgoC+nu4LfAetX9moggx8lu4b13Hpxm9S+2yawy+/RlKp4qJl2cO7mDL0qnw+W134PCvkA0fgDOo1YyOCn0vIdXWy5vt34qICh/+4jen/HCEoFdE0XWQjApwIG1b2YkXOkVDFWsPQ+GeMT58hF+YwYS6LRG2Oq36ymdLX13DqH4Mc2/EOrqOwoAe0JOCMMF2LeeiGq/nlrd+AanzukajbK7WUF8IC5R27mTo4Cl7p3XAj/d++icqnExx8aQBNEkw+XDwBr5B3hn+dmOTtA6PEXs8KUY0QVGp8eNsGVl17Ff6aNex75mWqE5Osvv97iHOM/OmvzIx++oWhvyABBVKfgXtVOqzln2OnuHPHe/NSICKktTm6h46z/tEfk+vtYt3Pf0h8+gyFr/Rx6oOPGPvb3wmK0QXBG/uAzsu3gc6CoRBmYArknaMzFxAFjo76iZylVCxQOXyMwSd/Q3lohPCSEoWV/cz+9wQHXxpArGk1V6qNuvqeONvJBM5Ulb5Ox5v/nmX/8TlyTuql9gVHFZPPUT05yak9gxTXriK6rJ+Dvx1gavATXFQA75t3+57V1x0xYq5QVRUwiYdKvHAobXqLNaS1OWw+JFrZT3n4eKsh1ouIePUjRpBXs7cya7LOQOcyQyHX/iykqccEARonTA8NtzFBqyJGBHl1aRcTycSpXtteTMz4ob0TpGwRMSJiLGj6pXcSpRm4gqYixooYIWXL+KG9ExYwM9MnjxRK3XsQ8y0xtksuwiwqIiLGGkWPqo/vnRjdtwswtu6tmZ2aOBQt79mK4hHpBrqXfj33vwf/g4mR/YONrfx/KHyhUZUaApkAAAAASUVORK5CYII=">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Task Desk">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="Task Desk">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{
+  --ink:#16212e;
+  --ink-2:#2b3a4a;
+  --paper:#eef1f4;
+  --card:#ffffff;
+  --line:#d3dae1;
+  --line-soft:#e6ebef;
+  --muted:#5d6b7a;
+  --teal:#0f6b6b;
+  --teal-soft:#e2f0ef;
+  --red:#a92019;
+  --red-soft:#fbe8e6;
+  --amber:#9a5b00;
+  --amber-soft:#fdf0dd;
+  --slate:#54657a;
+  --slate-soft:#e8edf2;
+  --q1:#a92019; --q1s:#fbe8e6;
+  --q2:#0f6b6b; --q2s:#e2f0ef;
+  --q3:#9a5b00; --q3s:#fdf0dd;
+  --q4:#54657a; --q4s:#e8edf2;
+  --fc-star:#8a5a2b;
+  --fc-sign:#b3261e;
+  --fc-esc:#1c5fb0;
+  --fc-money:#1f7a3d;
+  --fc-call:#a68a00;
+  --fc-file:var(--ink-2);
+  --fc-rep:#7c4fd1;
+  --fc-wait:#c23b7a;
+  --shadow:0 1px 0 rgba(22,33,46,.06);
+  --r:6px;
+}
+html[data-theme="dark"]{
+  --ink:#e8edf2;
+  --ink-2:#c3ced9;
+  --paper:#111a23;
+  --card:#18232f;
+  --line:#2c3a48;
+  --line-soft:#22303d;
+  --muted:#93a3b3;
+  --teal:#4fbfb2; --teal-soft:#12312f;
+  --red:#f0837a; --red-soft:#3a1815;
+  --amber:#e0a44c; --amber-soft:#33240d;
+  --slate:#9fb0c2; --slate-soft:#202c39;
+  --q1:#f0837a; --q1s:#3a1815;
+  --q2:#4fbfb2; --q2s:#12312f;
+  --q3:#e0a44c; --q3s:#33240d;
+  --q4:#9fb0c2; --q4s:#202c39;
+  --fc-star:#c99a5b;
+  --fc-sign:#f0837a;
+  --fc-esc:#6ab0f5;
+  --fc-money:#5fd38d;
+  --fc-call:#e8d34c;
+  --fc-file:var(--ink-2);
+  --fc-rep:#b79aef;
+  --fc-wait:#e893c0;
+  --shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:15px;
+  line-height:1.45;
+  -webkit-text-size-adjust:100%;
+  padding-bottom:calc(64px + env(safe-area-inset-bottom));
+}
+.wrap{max-width:600px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--teal)}
+
+/* ---------- top bar ---------- */
+#topbar{
+  position:sticky;top:0;z-index:40;
+  background:var(--ink);color:#eef1f4;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+html[data-theme="dark"] #topbar{background:#0b131b}
+#topbar .brand{font-weight:600;letter-spacing:.2px;font-size:16px}
+#topbar .sub{font-size:12px;color:#9fb2c4;margin-left:2px}
+#topbar .spacer{flex:1}
+.bell{
+  background:transparent;border:1px solid rgba(255,255,255,.22);color:#eef1f4;
+  border-radius:var(--r);padding:5px 9px;font-size:13px;display:flex;align-items:center;gap:6px;
+}
+.bell .count{background:var(--red);color:#fff;border-radius:9px;padding:0 6px;font-size:12px;font-weight:600}
+html[data-theme="dark"] .bell .count{color:#2a0d0b}
+
+/* ---------- views ---------- */
+.view{display:none;padding:12px 12px 20px}
+.view.on{display:block}
+h2.vt{font-size:19px;margin:2px 0 2px;font-weight:600;letter-spacing:-.2px}
+p.vs{margin:0 0 12px;color:var(--muted);font-size:13px}
+
+/* ---------- controls ---------- */
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.seg button{
+  border:0;background:transparent;padding:7px 12px;font-size:13px;color:var(--muted);
+  border-right:1px solid var(--line-soft);
+}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--ink);color:#fff;font-weight:500}
+html[data-theme="dark"] .seg button.on{background:var(--teal);color:#0b131b}
+select,input[type=text],input[type=date],input[type=number],textarea{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:8px 9px;font-size:14px;width:100%;
+}
+select{padding-right:26px}
+.mini{font-size:13px;padding:6px 8px;width:auto;max-width:100%}
+.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px 10px}
+.chk input{width:16px;height:16px;margin:0;accent-color:var(--teal)}
+.grow{flex:1;min-width:110px}
+
+/* ---------- section headings ---------- */
+.sec{margin:18px 0 8px;display:flex;align-items:baseline;gap:8px;
+  border-bottom:1px solid var(--line);padding-bottom:5px}
+.sec .t{font-size:13px;font-weight:600;letter-spacing:.3px}
+.sec .n{font-size:12px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
+.sec.overdue .t{color:var(--red)}
+.sec.today .t{color:var(--amber)}
+
+/* ---------- task rows ---------- */
+.rows{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.rows.tint-od{background:var(--tint-od)}
+.rows.tint-chk{background:var(--tint-chk)}
+.rows.tint-warn{background:var(--tint-warn)}
+.sec .secx{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;
+  padding:0 0 2px 10px;margin:0}
+.hiddenbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:16px;
+  padding-top:10px;border-top:1px dashed var(--line)}
+.hiddenbar .hl{font-size:12px;color:var(--muted);margin-right:2px}
+.hiddenbar .chip{padding:5px 10px;font-size:12px}
+.hiddenbar .chip.all{border-color:var(--teal);color:var(--teal);font-weight:600}
+.row{display:flex;gap:0;border-bottom:1px solid var(--line-soft);position:relative}
+.row:last-child{border-bottom:0}
+.row .spine{width:4px;flex:0 0 4px;background:var(--q4)}
+.row.q1 .spine{background:var(--q1)}
+.row.q2 .spine{background:var(--q2)}
+.row.q3 .spine{background:var(--q3)}
+.row.q4 .spine{background:var(--q4)}
+.tick{
+  flex:0 0 auto;background:transparent;border:0;padding:11px 8px 11px 10px;
+  display:flex;align-items:flex-start;
+}
+.tick .box{
+  width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);
+  display:block;position:relative;
+}
+.row.done .tick .box{background:var(--teal);border-color:var(--teal)}
+.row.done .tick .box::after{
+  content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;
+  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg);
+}
+html[data-theme="dark"] .row.done .tick .box::after{border-color:#0b131b}
+.body{flex:1;min-width:0;padding:10px 10px 10px 0;text-align:left;background:transparent;border:0}
+.row.done .body .desc{text-decoration:line-through;color:var(--muted)}
+.desc{display:block;font-size:14.5px;line-height:1.35;word-break:break-word}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center}
+.pill{font-size:11.5px;padding:1px 6px;border-radius:3px;border:1px solid var(--line);
+  color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill.d-overdue{background:var(--red-soft);border-color:var(--red);color:var(--red);font-weight:600}
+.pill.d-today{background:var(--amber-soft);border-color:var(--amber);color:var(--amber);font-weight:600}
+.pill.d-soon{background:var(--card);border-color:var(--amber);color:var(--amber)}
+.pill.who{background:var(--slate-soft);border-color:transparent;color:var(--slate)}
+.pill.d-chk{background:var(--tint-chk);border-color:var(--chk-ink);color:var(--chk-ink);font-weight:600}
+.pill.qd{border-color:transparent;font-weight:600}
+.pill.qd.q1{background:var(--q1s);color:var(--q1)}
+.pill.qd.q2{background:var(--q2s);color:var(--q2)}
+.pill.qd.q3{background:var(--q3s);color:var(--q3)}
+.pill.qd.q4{background:var(--q4s);color:var(--q4)}
+.flags{display:inline-flex;gap:4px;font-size:13px;align-items:center}
+.gi{display:inline-block;line-height:1}
+.gi-star{color:var(--fc-star)}
+.gi-sign{color:var(--fc-sign)}
+.gi-esc{color:var(--fc-esc)}
+.gi-money{color:var(--fc-money)}
+.gi-call{color:var(--fc-call)}
+.gi-file{color:var(--fc-file)}
+.gi-rep{color:var(--fc-rep)}
+.gi-wait{color:var(--fc-wait)}
+.mv{display:flex;flex-direction:column;flex:0 0 32px;border-left:1px solid var(--line-soft)}
+.mv button{border:0;background:transparent;color:var(--muted);font-size:11px;line-height:1;
+  padding:0;flex:1;display:flex;align-items:center;justify-content:center}
+.mv button:disabled{opacity:.2}
+.mv button:first-child{border-bottom:1px solid var(--line-soft)}
+.mv{touch-action:none}
+.rows{position:relative}
+.rows:has(.row.dragging){overflow:visible}
+.row.dragging{box-shadow:0 5px 16px rgba(22,33,46,.22);border-radius:4px;background:var(--card);opacity:.97}
+html[data-theme="dark"] .row.dragging{box-shadow:0 5px 16px rgba(0,0,0,.55)}
+.rank{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:18px;
+  border-radius:4px;background:var(--slate-soft);color:var(--slate);font-size:11px;font-weight:700;
+  margin-right:6px;font-variant-numeric:tabular-nums;position:relative;top:-1px}
+.rank.top{background:var(--ink);color:var(--card)}
+html[data-theme="dark"] .rank.top{background:var(--teal);color:#0b131b}
+.row.done .rank{opacity:.4}
+.empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:13.5px;
+  background:var(--card);border:1px dashed var(--line);border-radius:var(--r)}
+.empty b{display:block;color:var(--ink);font-weight:600;margin-bottom:3px;font-size:14px}
+
+/* ---------- alert banner ---------- */
+.alert{border:1px solid var(--red);background:var(--red-soft);border-radius:var(--r);
+  padding:10px 12px;margin-bottom:12px}
+.alert.warn{border-color:var(--amber);background:var(--amber-soft)}
+.alert .h{font-weight:600;font-size:14px;color:var(--red);margin-bottom:2px}
+.alert.warn .h{color:var(--amber)}
+.alert .d{font-size:13px;color:var(--ink-2)}
+
+/* ---------- matrix ---------- */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mgrid.focus{grid-template-columns:1fr}
+.quad{border:1px solid var(--line);border-radius:var(--r);background:var(--card);
+  display:flex;flex-direction:column;overflow:hidden}
+.quad.hide{display:none}
+.qhead{padding:8px 9px;border-bottom:1px solid var(--line-soft);text-align:left;
+  background:transparent;border-left:0;border-right:0;border-top:0;width:100%}
+.quad.q1 .qhead{background:var(--q1s)}
+.quad.q2 .qhead{background:var(--q2s)}
+.quad.q3 .qhead{background:var(--q3s)}
+.quad.q4 .qhead{background:var(--q4s)}
+.qhead .qn{font-size:12.5px;font-weight:700;line-height:1.2}
+.quad.q1 .qhead .qn{color:var(--q1)}
+.quad.q2 .qhead .qn{color:var(--q2)}
+.quad.q3 .qhead .qn{color:var(--q3)}
+.quad.q4 .qhead .qn{color:var(--q4)}
+.qhead .qa{font-size:11px;color:var(--muted);margin-top:1px;display:flex;justify-content:space-between;gap:6px}
+.qlist{padding:4px 0;min-height:44px;max-height:37vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.mgrid.focus .qlist{max-height:62vh}
+.qitem{display:flex;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line-soft);align-items:flex-start}
+.qitem:last-child{border-bottom:0}
+.qitem .tick{padding:1px 0 0 0}
+.qitem .tick .box{width:17px;height:17px}
+.qitem .qtxt{font-size:12.5px;line-height:1.3;flex:1;min-width:0;text-align:left;
+  background:transparent;border:0;padding:0;word-break:break-word}
+.qitem.done .qtxt{text-decoration:line-through;color:var(--muted)}
+.qitem .qd{font-size:10.5px;color:var(--muted);display:block;margin-top:2px}
+.qitem .qd.od{color:var(--red);font-weight:600}
+.qitem .qd.td{color:var(--amber);font-weight:600}
+.qnone{padding:10px 9px;font-size:12px;color:var(--muted)}
+
+/* ---------- settings ---------- */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
+  padding:12px;margin-bottom:12px}
+.panel h3{margin:0 0 3px;font-size:14.5px;font-weight:600}
+.panel .note{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+.btn{background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:var(--r);
+  padding:9px 12px;font-size:14px;font-weight:500}
+html[data-theme="dark"] .btn{background:var(--teal);border-color:var(--teal);color:#0b131b}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.danger{background:transparent;color:var(--red);border-color:var(--red)}
+.btn.full{width:100%;margin-bottom:8px}
+.btn.sm{padding:6px 10px;font-size:13px}
+.row2{display:flex;gap:8px}
+.row2>*{flex:1}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;
+  padding:6px 0;border-bottom:1px solid var(--line-soft)}
+.kv:last-child{border-bottom:0}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.swrow .lbl{font-size:13.5px}
+.swrow .sub{font-size:12px;color:var(--muted);margin-top:1px}
+.sw{width:42px;height:24px;border-radius:12px;background:var(--line);border:0;position:relative;flex:0 0 auto}
+.sw .kn{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.sw.on{background:var(--teal)}
+.sw.on .kn{left:20px}
+.palgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.palbtn{border:1px solid var(--line);background:var(--card);border-radius:var(--r);
+  padding:9px 9px;text-align:left;display:flex;flex-direction:column;gap:7px}
+.palbtn.on{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.palbtn .pn{font-size:12.5px;font-weight:600;line-height:1.15}
+.palbtn .dots{display:flex;gap:4px}
+.palbtn .dot{width:100%;height:14px;border-radius:3px;flex:1;border:1px solid rgba(128,128,128,.25)}
+.pcgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.pcrow{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.pcrow input[type=color]{width:38px;height:30px;padding:0;border:1px solid var(--line);
+  border-radius:4px;background:var(--card);flex:0 0 auto}
+.pcrow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kv span:last-child{color:var(--muted);text-align:right}
+.people{list-style:none;margin:0 0 10px;padding:0}
+.people li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line-soft);font-size:14px}
+.people li span{flex:1}
+.people .cnt{color:var(--muted);font-size:12px}
+details.guide{border-top:1px solid var(--line-soft);padding:8px 0}
+details.guide summary{font-size:14px;font-weight:600;cursor:pointer;list-style:none}
+details.guide summary::-webkit-details-marker{display:none}
+details.guide summary::before{content:"+ ";color:var(--teal);font-weight:700}
+details.guide[open] summary::before{content:"– "}
+details.guide .gc{font-size:13.5px;color:var(--ink-2);padding:6px 0 2px}
+details.guide .gc p{margin:6px 0}
+details.guide .gc ul{margin:6px 0;padding-left:18px}
+details.guide .gc li{margin:3px 0}
+
+/* ---------- tab bar ---------- */
+#tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:var(--card);border-top:1px solid var(--line);
+  display:flex;padding-bottom:env(safe-area-inset-bottom);
+}
+#tabbar button{
+  flex:1;min-width:0;border:0;background:transparent;padding:8px 1px 9px;
+  font-size:10px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+#tabbar button span:last-child{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#tabbar button .ic{font-size:17px;line-height:1}
+#tabbar button.on{color:var(--teal);font-weight:600}
+#tabbar button.add .ic{color:#fff;background:var(--ink);border-radius:50%;width:26px;height:26px;
+  display:flex;align-items:center;justify-content:center;font-size:19px}
+html[data-theme="dark"] #tabbar button.add .ic{background:var(--teal);color:#0b131b}
+
+/* ---------- sheet (task form) ---------- */
+.sheet{position:fixed;inset:0;z-index:60;background:var(--paper);overflow-y:auto;display:none}
+.sheet.on{display:block}
+.sheet .sh{position:sticky;top:0;background:var(--ink);color:#eef1f4;
+  padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:8px}
+html[data-theme="dark"] .sheet .sh{background:#0b131b}
+.sheet .sh .t{font-weight:600;font-size:15px;flex:1}
+.sheet .sh button{background:transparent;border:1px solid rgba(255,255,255,.25);
+  color:#eef1f4;border-radius:var(--r);padding:6px 11px;font-size:13.5px}
+.sheet .sh button.pri{background:#fff;color:var(--ink);border-color:#fff;font-weight:600}
+.sheet .sc{padding:14px 12px calc(30px + env(safe-area-inset-bottom))}
+.f{margin-bottom:14px}
+.f label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.f .hint{font-size:12px;color:var(--muted);margin-top:4px}
+textarea{min-height:78px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;
+  padding:6px 11px;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.chip .g{font-size:14px}
+.chip.on{border-color:var(--teal);background:var(--teal-soft);color:var(--teal);font-weight:600}
+.qpick{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.qbtn{border:1px solid var(--line);background:var(--card);border-radius:var(--r);
+  padding:9px 8px;text-align:left;font-size:12.5px;line-height:1.3}
+.qbtn .n{font-weight:600;display:block;font-size:12.5px}
+.qbtn .a{color:var(--muted);font-size:11px}
+.qbtn.on.q1{border-color:var(--q1);background:var(--q1s);color:var(--q1)}
+.qbtn.on.q2{border-color:var(--q2);background:var(--q2s);color:var(--q2)}
+.qbtn.on.q3{border-color:var(--q3);background:var(--q3s);color:var(--q3)}
+.qbtn.on.q4{border-color:var(--q4);background:var(--q4s);color:var(--q4)}
+.qbtn.on .a{color:inherit;opacity:.85}
+.dgrid{display:flex;gap:8px}
+.dgrid>div{flex:1}
+.quickdates{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quickdates button{border:1px solid var(--line);background:var(--card);border-radius:14px;
+  padding:4px 10px;font-size:12px;color:var(--muted)}
+
+/* ---------- modal ---------- */
+#modal{position:fixed;inset:0;z-index:80;background:rgba(10,16,22,.55);
+  display:none;align-items:center;justify-content:center;padding:20px}
+#modal.on{display:flex}
+#modal .box{background:var(--card);border-radius:8px;max-width:340px;width:100%;padding:16px}
+#modal h4{margin:0 0 6px;font-size:15.5px}
+#modal p{margin:0 0 12px;font-size:13.5px;color:var(--ink-2)}
+#modal input{margin-bottom:12px}
+#modal .acts{display:flex;gap:8px;justify-content:flex-end}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:90;
+  background:var(--ink);color:#fff;padding:9px 14px;border-radius:20px;font-size:13.5px;
+  opacity:0;pointer-events:none;transition:opacity .18s;max-width:90%;text-align:center}
+html[data-theme="dark"] #toast{background:var(--teal);color:#0b131b}
+#toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header id="topbar">
+  <div>
+    <div class="brand">Task Desk</div>
+    <div class="sub" id="todayLabel"></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="bell" id="bellBtn">Due <span class="count" id="bellCount">0</span></button>
+</header>
+
+<div class="wrap">
+  <!-- ============ DASHBOARD ============ -->
+  <section class="view on" id="v-dash">
+    <h2 class="vt">Today</h2>
+    <p class="vs" id="dashSub"></p>
+    <div id="alertZone"></div>
+    <div class="bar">
+      <div class="seg" id="scopeSeg">
+        <button data-scope="today" class="on">Today</button>
+        <button data-scope="week">Next 7 days</button>
+        <button data-scope="all">Everything</button>
+      </div>
+    </div>
+    <div class="bar">
+      <div class="seg" id="orderSeg">
+        <button data-order="prio" class="on">My priority order</button>
+        <button data-order="date">Date order</button>
+      </div>
+      <button class="btn ghost sm" id="dashHideAll">Hide all</button>
+    </div>
+    <div class="bar">
+      <select id="dashQuad" class="mini grow" aria-label="Filter by urgency"></select>
+      <select id="dashWho" class="mini grow" aria-label="Filter by person"></select>
+      <label class="chk"><input type="checkbox" id="dashDone"> Show done</label>
+      <button class="btn ghost sm" id="dashExport">Share</button>
+    </div>
+    <div id="dashOut"></div>
+  </section>
+
+  <!-- ============ MATRIX ============ -->
+  <section class="view" id="v-matrix">
+    <h2 class="vt">Eisenhower matrix</h2>
+    <p class="vs">Tap a heading to open one box full width. Tap the circle to mark a task done.</p>
+    <div class="bar">
+      <select id="mxWho" class="mini grow" aria-label="Filter by person"></select>
+      <label class="chk"><input type="checkbox" id="mxDone"> Show done</label>
+      <button class="btn ghost sm" id="mxReset">All four</button>
+      <button class="btn ghost sm" id="mxExport">Share</button>
+    </div>
+    <div class="mgrid" id="mxGrid"></div>
+  </section>
+
+  <!-- ============ ALL TASKS ============ -->
+  <section class="view" id="v-list">
+    <h2 class="vt">All tasks</h2>
+    <p class="vs" id="listSub"></p>
+    <div class="bar">
+      <input type="text" id="q" class="mini grow" placeholder="Search description, person, notes">
+    </div>
+    <div class="bar">
+      <select id="sortBy" class="mini grow" aria-label="Sort order">
+        <option value="manual">My own order — drag-free, use the arrows</option>
+        <option value="due-asc">Due date — soonest first</option>
+        <option value="due-desc">Due date — latest first</option>
+        <option value="created-desc">Created — newest first</option>
+        <option value="created-asc">Created — oldest first</option>
+        <option value="quad">Urgency — box 1 to 4</option>
+        <option value="who">Person delegated to</option>
+        <option value="desc">Description A to Z</option>
+        <option value="status">Status — overdue first</option>
+      </select>
+      <select id="listStatus" class="mini grow" aria-label="Filter by status">
+        <option value="open">Open only</option>
+        <option value="all">Open and done</option>
+        <option value="done">Done only</option>
+        <option value="overdue">Overdue only</option>
+        <option value="flagged">Flagged only</option>
+        <option value="mine">Not delegated (mine)</option>
+      </select>
+    </div>
+    <div class="bar">
+      <select id="listQuad" class="mini grow" aria-label="Filter by urgency"></select>
+      <select id="listWho" class="mini grow" aria-label="Filter by person"></select>
+      <button class="btn ghost sm" id="listExport">Share</button>
+    </div>
+    <div id="listOut"></div>
+  </section>
+
+  <!-- ============ WATCH ============ -->
+  <section class="view" id="v-watch">
+    <h2 class="vt">Monitoring</h2>
+    <p class="vs" id="watchSub"></p>
+    <div class="bar">
+      <select id="wWho" class="mini grow" aria-label="Filter by person"></select>
+      <label class="chk"><input type="checkbox" id="wDone"> Show closed</label>
+      <button class="btn ghost sm" id="wExport">Share</button>
+    </div>
+    <div id="watchOut"></div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="view" id="v-set">
+    <h2 class="vt">Settings</h2>
+    <p class="vs">Everything is stored on this device only. Nothing is sent anywhere.</p>
+    <div id="setOut"></div>
+  </section>
+</div>
+
+<nav id="tabbar">
+  <button data-go="dash" class="on"><span class="ic">▤</span>Today</button>
+  <button data-go="matrix"><span class="ic">▦</span>Matrix</button>
+  <button data-go="watch"><span class="ic">◉</span>Watch</button>
+  <button data-go="new" class="add"><span class="ic">+</span>New</button>
+  <button data-go="list"><span class="ic">☰</span>All</button>
+  <button data-go="set"><span class="ic">⚙</span>Settings</button>
+</nav>
+
+<!-- ============ TASK SHEET ============ -->
+<div class="sheet" id="sheet">
+  <div class="sh">
+    <button id="shCancel">Cancel</button>
+    <div class="t" id="shTitle">New task</div>
+    <button class="pri" id="shSave">Save</button>
+  </div>
+  <div class="sc">
+    <div class="f">
+      <label for="fDesc">What needs doing</label>
+      <textarea id="fDesc" placeholder="e.g. Float GeM bid for 2 biomedical liquid waste systems"></textarea>
+    </div>
+    <div class="f">
+      <label>Urgency box</label>
+      <div class="qpick" id="fQuad"></div>
+    </div>
+    <div class="f">
+      <div class="dgrid">
+        <div>
+          <label for="fCreated">Created on</label>
+          <input type="date" id="fCreated">
+        </div>
+        <div>
+          <label for="fDue">Complete by</label>
+          <input type="date" id="fDue">
+        </div>
+      </div>
+      <div class="quickdates" id="fQuick">
+        <button data-add="0">Today</button>
+        <button data-add="1">Tomorrow</button>
+        <button data-add="3">+3 days</button>
+        <button data-add="7">+1 week</button>
+        <button data-add="30">+1 month</button>
+        <button data-add="clear">No date</button>
+      </div>
+    </div>
+    <div class="f">
+      <label>Delegated to</label>
+      <div class="chips" id="fWhos"></div>
+      <div class="hint" id="fWhoHint"></div>
+    </div>
+    <div class="f">
+      <label for="fRemind">Warn me this many days before the due date</label>
+      <input type="number" id="fRemind" min="0" max="90" step="1">
+      <div class="hint">You are always warned on the due date itself and every day it stays overdue.</div>
+    </div>
+    <div class="f">
+      <div class="swrow" style="margin-bottom:0">
+        <div><div class="lbl">Monitor this one</div>
+        <div class="sub" id="fMonSub">For work that has no fixed deadline but needs chasing</div></div>
+        <button type="button" class="sw" id="fMonitor" aria-label="Toggle monitoring"><span class="kn"></span></button>
+      </div>
+      <div id="fMonBox" class="hidden" style="margin-top:10px">
+        <label for="fReviewEvery">Remind me to check on it every (days)</label>
+        <input type="number" id="fReviewEvery" min="1" max="365" step="1">
+        <div class="hint" id="fReviewHint"></div>
+      </div>
+    </div>
+    <div class="f">
+      <label>Flags</label>
+      <div class="chips" id="fFlags"></div>
+    </div>
+    <div class="f">
+      <label for="fNotes">Notes</label>
+      <textarea id="fNotes" placeholder="Reference numbers, file numbers, who said what"></textarea>
+    </div>
+    <div class="f" id="fExtra"></div>
+  </div>
+</div>
+
+<div class="sheet" id="exSheet">
+  <div class="sh">
+    <button id="exClose">Close</button>
+    <div class="t" id="exTitle">Share</div>
+    <button class="pri" id="exCopy">Copy</button>
+  </div>
+  <div class="sc">
+    <p class="note" style="color:var(--muted);font-size:12.5px;margin:0 0 10px">
+      This is the list exactly as it is filtered on screen. Edit it here if you like before sending.</p>
+    <div class="chips" style="margin-bottom:10px">
+      <button type="button" class="chip" id="optWho">Show who it is with</button>
+      <button type="button" class="chip" id="optQuad">Show urgency box</button>
+      <button type="button" class="chip" id="optNotes">Include notes</button>
+    </div>
+    <textarea id="exText" style="min-height:300px;font-size:13px;line-height:1.5"></textarea>
+    <div class="row2" style="margin-top:10px">
+      <button class="btn ghost sm" id="exSave">Save as .txt</button>
+      <button class="btn ghost sm hidden" id="exShare">Share…</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal"><div class="box">
+  <h4 id="mTitle"></h4>
+  <p id="mText"></p>
+  <input type="text" id="mInput" class="hidden">
+  <div class="acts">
+    <button class="btn ghost sm" id="mNo">Cancel</button>
+    <button class="btn sm" id="mYes">OK</button>
+  </div>
+</div></div>
+
+<div id="toast"></div>
+<input type="file" id="fileIn" accept=".json,application/json" class="hidden">
+<script>
+/* =========================================================
+   Task Desk — offline single-file task and delegation tracker
+   All data lives in this browser only.
+   ========================================================= */
+
+var VERSION = '2.1';
+var DB_KEY = 'taskdesk_v1';
+
+var QUADS = [
+  {k:'q1', n:'Urgent & important',      a:'Do it yourself, now'},
+  {k:'q2', n:'Important, not urgent',   a:'Schedule a slot'},
+  {k:'q3', n:'Urgent, not important',   a:'Delegate it'},
+  {k:'q4', n:'Neither',                 a:'Drop it or park it'}
+];
+var QMAP = {}; QUADS.forEach(function(q){ QMAP[q.k]=q; });
+
+var FLAGS = [
+  {k:'star',  g:'\u2605', n:'Starred'},
+  {k:'esc',   g:'\u25B2', n:'Escalated'},
+  {k:'wait',  g:'\u25F7', n:'Awaiting reply'},
+  {k:'call',  g:'\u260E', n:'Needs a call'},
+  {k:'file',  g:'\u25A4', n:'Paperwork'},
+  {k:'money', g:'\u20B9', n:'Money involved'},
+  {k:'sign',  g:'\u2691', n:'Needs my sign-off'},
+  {k:'rep',   g:'\u27F3', n:'Repeats'}
+];
+var FMAP = {}; FLAGS.forEach(function(f){ FMAP[f.k]=f; });
+
+/* ---------- storage (falls back to memory if blocked) ---------- */
+var store = (function(){
+  var ok = true, mem = null;
+  try { localStorage.setItem('__td','1'); localStorage.removeItem('__td'); }
+  catch(e){ ok = false; }
+  return {
+    ok: ok,
+    read: function(){ return ok ? localStorage.getItem(DB_KEY) : mem; },
+    write: function(v){ if(ok){ try{ localStorage.setItem(DB_KEY,v); }catch(e){ ok=false; mem=v; toast('Storage full — export a backup now'); } } else { mem=v; } }
+  };
+})();
+
+var DB = null;
+
+function blankDB(){
+  return {
+    v: 1,
+    tasks: [],
+    people: [],
+    settings: { remindDays: 3, theme: 'light', firstRun: true,
+      autoBackup: { on: false, freq: 'daily' },
+      palette: { id: 'ledger', custom: ['#a92019','#0f6b6b','#9a5b00','#54657a'] },
+      surface: 'slate', surfaceStrength: 1,
+      dismiss: { day: '', keys: [] },
+      icsNotes: false },
+    meta: { created: todayISO(), lastExport: null, lastAutoExport: null }
+  };
+}
+
+function load(){
+  var raw = store.read();
+  if(!raw){ DB = blankDB(); sanitiseSettings(); save(); return; }
+  try {
+    var d = JSON.parse(raw);
+    DB = blankDB();
+    if(Array.isArray(d.tasks)) DB.tasks = d.tasks.map(normalise);
+    if(Array.isArray(d.people)) DB.people = normalisePeople(d.people);
+    if(d.settings){
+      for(var k in d.settings) DB.settings[k] = d.settings[k];
+      if(!d.settings.autoBackup || typeof d.settings.autoBackup !== 'object'){
+        DB.settings.autoBackup = { on: false, freq: 'daily' };
+      }
+      if(!d.settings.palette || typeof d.settings.palette !== 'object'){
+        DB.settings.palette = { id: 'ledger', custom: ['#a92019','#0f6b6b','#9a5b00','#54657a'] };
+      }
+    }
+    if(d.meta) for(var m in d.meta) DB.meta[m] = d.meta[m];
+  } catch(e){
+    DB = blankDB();
+    toast('Saved data could not be read \u2014 started fresh');
+  }
+  dedupeIds();
+  sanitiseSettings();
+  if(fixOrders()) save();
+}
+
+function save(){
+  try { store.write(JSON.stringify(DB)); } catch(e){}
+}
+
+/* ---------- hardening ----------
+   A backup file is just JSON sitting in Downloads; anything on the phone can
+   edit it before it is restored. Every field is therefore re-derived here
+   rather than trusted. The id matters most: it is written into a data-id
+   attribute and used inside a querySelector, so an id carrying a quote could
+   break out of either. Dates are checked for real calendar validity (not just
+   shape), and flags are narrowed to keys this build actually knows.        */
+var ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+function validDate(s){
+  if(typeof s !== 'string' || !DATE_RE.test(s)) return '';
+  var d = parseISO(s);
+  if(!d || isNaN(d.getTime())) return '';
+  if(d.getFullYear() !== +s.slice(0,4)) return '';
+  if(d.getMonth() + 1 !== +s.slice(5,7)) return '';
+  if(d.getDate() !== +s.slice(8,10)) return '';
+  return s;
+}
+function validStamp(s){
+  if(typeof s !== 'string' || !s) return '';
+  var d = new Date(s);
+  return isNaN(d.getTime()) ? '' : s;
+}
+function normalise(t){
+  t = (t && typeof t === 'object') ? t : {};
+  var rem = Number(t.remind);
+  if(!isFinite(rem) || rem < 0) rem = 3;
+  rem = Math.min(365, Math.round(rem));
+  var flags = [];
+  if(Array.isArray(t.flags)){
+    t.flags.forEach(function(f){
+      if(typeof f === 'string' && FMAP[f] && flags.indexOf(f) === -1) flags.push(f);
+    });
+  }
+  var ord = Number(t.order);
+  /* Delegation accepts either shape: the whos array this build writes, or the
+     single who string every build up to v1.6 wrote. Nothing else is trusted. */
+  var whos = [];
+  function addWho(p){
+    if(typeof p !== 'string') return;
+    var v = p.trim().slice(0, 120);
+    if(v && whos.indexOf(v) === -1 && whos.length < 20) whos.push(v);
+  }
+  if(Array.isArray(t.whos)) t.whos.forEach(addWho);
+  else addWho(t.who);
+  var revEvery = Number(t.reviewEvery);
+  if(!isFinite(revEvery) || revEvery < 1) revEvery = 7;
+  revEvery = Math.min(365, Math.round(revEvery));
+  return {
+    id: (typeof t.id === 'string' && ID_RE.test(t.id)) ? t.id : uid(),
+    desc: (typeof t.desc === 'string' ? t.desc : '').slice(0, 2000),
+    created: validDate(t.created) || todayISO(),
+    due: validDate(t.due),
+    whos: whos,
+    /* who is kept in step with whos[0] purely so a backup written here can
+       still be read by v1.6 and earlier, which know only the single field. */
+    who: whos[0] || '',
+    quad: QMAP[t.quad] ? t.quad : 'q2',
+    remind: rem,
+    flags: flags,
+    notes: (typeof t.notes === 'string' ? t.notes : '').slice(0, 5000),
+    done: !!t.done,
+    doneAt: validStamp(t.doneAt),
+    order: isFinite(ord) ? ord : null,
+    /* Monitored tasks: open-ended work that has no deadline but must be
+       chased at intervals until it is finally closed. Absent in backups
+       from v1.4 and earlier, which simply means "not monitored".        */
+    monitor: !!t.monitor,
+    reviewEvery: revEvery,
+    lastReview: validDate(t.lastReview),
+    updated: validStamp(t.updated) || nowStamp()
+  };
+}
+function normalisePeople(arr){
+  var out = [];
+  (Array.isArray(arr) ? arr : []).forEach(function(p){
+    if(typeof p !== 'string') return;
+    var v = p.trim().slice(0, 120);
+    if(v && out.indexOf(v) === -1) out.push(v);
+  });
+  return out;
+}
+function dedupeIds(){
+  var seen = {};
+  DB.tasks.forEach(function(t){
+    if(seen[t.id]) t.id = uid();
+    seen[t.id] = 1;
+  });
+}
+function sanitiseSettings(){
+  var s = DB.settings;
+  var r = Number(s.remindDays);
+  s.remindDays = (isFinite(r) && r >= 0) ? Math.min(365, Math.round(r)) : 3;
+  s.theme = (s.theme === 'dark') ? 'dark' : 'light';
+  if(!s.autoBackup || typeof s.autoBackup !== 'object') s.autoBackup = {on:false, freq:'daily'};
+  s.autoBackup.on = !!s.autoBackup.on;
+  if(['every','daily','d3','weekly'].indexOf(s.autoBackup.freq) === -1) s.autoBackup.freq = 'daily';
+  if(!s.palette || typeof s.palette !== 'object') s.palette = {id:'ledger', custom:PALETTES.ledger.c.slice()};
+  if(s.palette.id !== 'custom' && !PALETTES[s.palette.id]) s.palette.id = 'ledger';
+  var cust = Array.isArray(s.palette.custom) ? s.palette.custom : [];
+  s.palette.custom = [0,1,2,3].map(function(i){ return safeHex(cust[i], PALETTES.ledger.c[i]); });
+  s.icsNotes = !!s.icsNotes;
+  if(!s.dismiss || typeof s.dismiss !== 'object') s.dismiss = {day:'', keys:[]};
+  s.dismiss.day = validDate(s.dismiss.day);
+  var okKeys = ['overdue','checkin','warning','later','nodate','done'];
+  s.dismiss.keys = (Array.isArray(s.dismiss.keys) ? s.dismiss.keys : []).filter(function(k){
+    return okKeys.indexOf(k) > -1;
+  });
+  if(!SURFACES[s.surface]) s.surface = 'slate';
+  /* settings.texture may still be present in a v1.5-v1.7 backup; it is simply
+     ignored now that the feature is gone, and dropped on the next save. */
+  if('texture' in s) delete s.texture;
+  var ss = Number(s.surfaceStrength);
+  s.surfaceStrength = (isFinite(ss) && ss >= 0 && ss <= 2) ? ss : 1;
+}
+
+/* ---------- manual priority order ----------
+   Every task carries one number. Sorting by it gives the user's own sequence,
+   and because it is a single global number the same arrangement holds inside
+   any filtered group — today's list, one person's list, one urgency box.
+   Backups written before this field existed simply arrive with order = null
+   and get numbered on load, oldest deadline first.                         */
+function maxOrder(){
+  var m = 0;
+  DB.tasks.forEach(function(t){ if(typeof t.order === 'number' && t.order > m) m = t.order; });
+  return m;
+}
+function fixOrders(){
+  var missing = DB.tasks.filter(function(t){ return typeof t.order !== 'number'; });
+  if(missing.length){
+    missing.sort(function(a,b){
+      var ad = a.due || '9999-99-99', bd = b.due || '9999-99-99';
+      if(ad !== bd) return ad < bd ? -1 : 1;
+      return (a.created || '') < (b.created || '') ? -1 : 1;
+    });
+    var next = maxOrder() + 1;
+    missing.forEach(function(t){ t.order = next++; });
+  }
+  var seq = DB.tasks.slice().sort(function(a,b){ return a.order - b.order; });
+  var seen = {}, dup = false;
+  seq.forEach(function(t){ if(seen[t.order]) dup = true; seen[t.order] = 1; });
+  if(dup) seq.forEach(function(t,i){ t.order = i + 1; });
+  return missing.length > 0 || dup;
+}
+function byOrder(a,b){ return a.order - b.order; }
+
+function uid(){
+  return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+}
+function nowStamp(){ return new Date().toISOString(); }
+
+/* ---------- dates ---------- */
+var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var DAYN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function pad(n){ return n<10 ? '0'+n : ''+n; }
+function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function parseISO(s){ var p=String(s).split('-'); return new Date(+p[0], (+p[1])-1, +p[2]); }
+function addDaysISO(s,n){ var d=parseISO(s); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function diffDays(a,b){ return Math.round((parseISO(b)-parseISO(a))/86400000); }
+function fmtDate(s){
+  if(!s) return 'no date';
+  var d = parseISO(s);
+  return d.getDate()+' '+MON[d.getMonth()]+' '+String(d.getFullYear()).slice(2);
+}
+function fmtLong(s){
+  var d = parseISO(s);
+  return DAYN[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();
+}
+
+/* ---------- task status ---------- */
+function statusOf(t){
+  if(t.done) return 'done';
+  if(!t.due) return 'nodate';
+  var d = diffDays(todayISO(), t.due);
+  if(d < 0) return 'overdue';
+  if(d === 0) return 'today';
+  if(d <= (t.remind || 0)) return 'soon';
+  return 'later';
+}
+function dueLabel(t){
+  if(!t.due) return 'No date';
+  var d = diffDays(todayISO(), t.due);
+  if(t.done) return 'Was due '+fmtDate(t.due);
+  if(d < 0) return fmtDate(t.due)+' \u00b7 '+Math.abs(d)+'d late';
+  if(d === 0) return 'Due today';
+  if(d === 1) return 'Due tomorrow';
+  if(d <= 7) return 'In '+d+' days \u00b7 '+fmtDate(t.due);
+  return fmtDate(t.due);
+}
+function dueClass(t){
+  var s = statusOf(t);
+  if(s==='overdue') return 'd-overdue';
+  if(s==='today') return 'd-today';
+  if(s==='soon') return 'd-soon';
+  return '';
+}
+/* How overdue a monitored task's next check-in is. Never reviewed counts as
+   due immediately, so nothing can be quietly forgotten after being flagged. */
+function reviewDueIn(t){
+  if(!t.monitor || t.done) return null;
+  var base = t.lastReview || t.created;
+  if(!base) return 0;
+  var next = addDaysISO(base, t.reviewEvery || 7);
+  return diffDays(todayISO(), next);
+}
+function reviewState(t){
+  var d = reviewDueIn(t);
+  if(d === null) return '';
+  if(d < 0) return 'overdue';
+  if(d === 0) return 'today';
+  return 'ok';
+}
+/* Short form for narrow rows; the full list is used wherever there is room. */
+function whoLabel(t){
+  var w = t.whos || [];
+  if(!w.length) return '';
+  if(w.length === 1) return w[0];
+  if(w.length === 2) return w[0] + ', ' + w[1];
+  return w[0] + ' +' + (w.length - 1);
+}
+function whoFull(t){
+  var w = t.whos || [];
+  return w.length ? w.join(', ') : '';
+}
+function hasWho(t, name){
+  return (t.whos || []).indexOf(name) > -1;
+}
+/* Hiding a section is a decision about today only. The stored day stamp is
+   checked on every read, so a dismissal made last night is already gone by
+   the time the app is looked at in the morning, with no clean-up step and no
+   need for the app to have been closed and reopened. */
+function dismissState(){
+  var d = DB.settings.dismiss;
+  if(!d || typeof d !== 'object'){ d = {day:'', keys:[]}; DB.settings.dismiss = d; }
+  if(d.day !== todayISO()){
+    var had = d.keys.length;
+    d.day = todayISO(); d.keys = [];
+    if(had) save();
+  }
+  return d;
+}
+function isDismissed(k){ return dismissState().keys.indexOf(k) > -1; }
+function setDismissed(k, on){
+  var d = dismissState();
+  var i = d.keys.indexOf(k);
+  if(on && i === -1) d.keys.push(k);
+  if(!on && i > -1) d.keys.splice(i, 1);
+  save();
+}
+function isAlert(t){
+  var s = statusOf(t);
+  return s==='overdue' || s==='today' || s==='soon';
+}
+
+/* ---------- small helpers ---------- */
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function $(id){ return document.getElementById(id); }
+function toast(msg){
+  var el = $('toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('on'); }, 2200);
+}
+function taskById(id){
+  for(var i=0;i<DB.tasks.length;i++) if(DB.tasks[i].id===id) return DB.tasks[i];
+  return null;
+}
+function ask(opts){
+  return new Promise(function(res){
+    $('mTitle').textContent = opts.title || 'Confirm';
+    $('mText').textContent = opts.text || '';
+    $('mYes').textContent = opts.yes || 'OK';
+    $('mYes').className = 'btn sm' + (opts.danger ? ' danger' : '');
+    var inp = $('mInput');
+    if(opts.input){
+      inp.classList.remove('hidden');
+      inp.value = opts.value || '';
+      inp.placeholder = opts.placeholder || '';
+    } else { inp.classList.add('hidden'); }
+    $('modal').classList.add('on');
+    if(opts.input) setTimeout(function(){ inp.focus(); }, 80);
+    function done(v){
+      $('modal').classList.remove('on');
+      $('mYes').onclick = null; $('mNo').onclick = null;
+      res(v);
+    }
+    $('mYes').onclick = function(){ done(opts.input ? (inp.value.trim() || null) : true); };
+    $('mNo').onclick = function(){ done(null); };
+  });
+}
+
+/* =========================================================
+   Rendering
+   ========================================================= */
+var view = 'dash';
+var mxFocus = null;
+
+function go(v){
+  if(v === 'new'){ openSheet(null); return; }
+  view = v;
+  ['dash','matrix','watch','list','set'].forEach(function(k){
+    var el = $('v-' + k);
+    if(el) el.classList.toggle('on', k===v);
+  });
+  var tabs = document.querySelectorAll('#tabbar button');
+  for(var i=0;i<tabs.length;i++){
+    tabs[i].classList.toggle('on', tabs[i].getAttribute('data-go')===v);
+  }
+  window.scrollTo(0,0);
+  render();
+}
+
+function render(){
+  $('todayLabel').textContent = fmtLong(todayISO());
+  var alerts = DB.tasks.filter(function(t){
+    return !t.done && (isAlert(t) || (t.monitor && reviewState(t) !== 'ok'));
+  });
+  $('bellCount').textContent = alerts.length;
+  $('bellBtn').style.opacity = alerts.length ? '1' : '.6';
+  if(view==='dash') renderDash();
+  if(view==='matrix') renderMatrix();
+  if(view==='watch') renderWatch();
+  if(view==='list') renderList();
+  if(view==='set') renderSettings();
+}
+
+/* ---------- shared row markup ---------- */
+function rowHTML(t, o, i, n){
+  o = o || {};
+  var bits = [];
+  bits.push('<span class="pill qd '+t.quad+'">'+esc(QMAP[t.quad].n.split(',')[0])+'</span>');
+  var dc = dueClass(t);
+  bits.push('<span class="pill '+dc+'">'+esc(dueLabel(t))+'</span>');
+  if((t.whos||[]).length) bits.push('<span class="pill who" title="'+esc(whoFull(t))+'">\u2192 '+esc(whoLabel(t))+'</span>');
+  /* shown on deadline rows so a task appearing twice reads as deliberate;
+     pointless inside the check-in section, where the heading says it already */
+  if(!o.checkin && !t.done && t.monitor && reviewState(t) !== 'ok'){
+    var rd = reviewDueIn(t);
+    bits.push('<span class="pill d-chk">' + (rd < 0 ? 'check-in ' + Math.abs(rd) + 'd late' : 'check-in due') + '</span>');
+  }
+  if(t.flags.length){
+    var gl = t.flags.map(function(f){
+      var fm = FMAP[f]; if(!fm) return '';
+      return '<span class="gi gi-'+f+'" title="'+esc(fm.n)+'">'+fm.g+'</span>';
+    }).join('');
+    bits.push('<span class="flags">'+gl+'</span>');
+  }
+  var rank = o.rank ? '<span class="rank'+((i<3 && !t.done)?' top':'')+'">'+(i+1)+'</span>' : '';
+  var mv = '';
+  if(o.checkin && !t.done){
+    mv = '<div class="mv"><button data-rev="1" aria-label="Mark checked today" title="Checked today">\u2713</button></div>';
+  } else if(o.move){
+    mv = '<div class="mv">'
+      + '<button data-mv="up"'+(i===0?' disabled':'')+' aria-label="Move up">\u25B2</button>'
+      + '<button data-mv="down"'+(i===n-1?' disabled':'')+' aria-label="Move down">\u25BC</button>'
+      + '</div>';
+  }
+  return '<article class="row '+t.quad+(t.done?' done':'')+'" data-id="'+t.id+'">'
+    + '<span class="spine"></span>'
+    + '<button class="tick" data-act="toggle" aria-label="Mark done"><span class="box"></span></button>'
+    + '<button class="body" data-act="edit">'
+    + '<span class="desc">'+rank+esc(t.desc || '(no description)')+'</span>'
+    + '<span class="meta">'+bits.join('')+'</span>'
+    + '</button>' + mv + '</article>';
+}
+function rowsHTML(list, o, tint){
+  if(!list.length) return '';
+  var n = list.length;
+  return '<div class="rows' + (tint ? ' ' + tint : '') + '">'
+    + list.map(function(t,i){ return rowHTML(t, o, i, n); }).join('') + '</div>';
+}
+function secHTML(title, n, cls, key){
+  return '<div class="sec '+(cls||'')+'"><span class="t">'+esc(title)+'</span><span class="n">'+n+'</span>'
+    + (key ? '<button class="secx" data-dismiss="'+key+'" aria-label="Hide '+esc(title)+' until tomorrow" title="Hide until tomorrow">\u00d7</button>' : '')
+    + '</div>';
+}
+function emptyHTML(head, sub){
+  return '<div class="empty"><b>'+esc(head)+'</b>'+esc(sub)+'</div>';
+}
+
+/* ---------- filter dropdown fillers ---------- */
+function fillQuadSelect(el){
+  var cur = el.value;
+  var h = '<option value="">Any urgency</option>'
+    + '<option value="imp">Important only (boxes 1 + 2)</option>'
+    + '<option value="urg">Urgent only (boxes 1 + 3)</option>';
+  QUADS.forEach(function(q,i){
+    h += '<option value="'+q.k+'">Box '+(i+1)+' — '+esc(q.n)+'</option>';
+  });
+  el.innerHTML = h;
+  el.value = cur || '';
+}
+function fillWhoSelect(el, allLabel){
+  var cur = el.value;
+  var h = '<option value="">'+(allLabel||'Anyone')+'</option>'
+        + '<option value="__none">Not delegated</option>';
+  DB.people.forEach(function(p){ h += '<option value="'+esc(p)+'">'+esc(p)+'</option>'; });
+  el.innerHTML = h;
+  el.value = cur || '';
+}
+function quadMatch(t, f){
+  if(!f) return true;
+  if(f==='imp') return t.quad==='q1' || t.quad==='q2';
+  if(f==='urg') return t.quad==='q1' || t.quad==='q3';
+  return t.quad === f;
+}
+function whoMatch(t, f){
+  if(!f) return true;
+  if(f==='__none') return !(t.whos || []).length;
+  return hasWho(t, f);
+}
+
+/* ---------- dashboard ---------- */
+function renderDash(){
+  fillQuadSelect($('dashQuad'));
+  fillWhoSelect($('dashWho'));
+
+  var scope = document.querySelector('#scopeSeg button.on').getAttribute('data-scope');
+  var omode = document.querySelector('#orderSeg button.on').getAttribute('data-order');
+  var prio = (omode === 'prio');
+  var fq = $('dashQuad').value, fw = $('dashWho').value, showDone = $('dashDone').checked;
+
+  var pool = DB.tasks.filter(function(t){
+    if(!quadMatch(t, fq)) return false;
+    if(!whoMatch(t, fw)) return false;
+    if(t.done && !showDone) return false;
+    return true;
+  });
+
+  var today = todayISO();
+  function within(t, n){
+    if(!t.due) return false;
+    var d = diffDays(today, t.due);
+    return d >= 0 && d <= n;
+  }
+  var scoped = pool.filter(function(t){
+    if(scope === 'all') return true;
+    if(t.done) return t.doneAt ? diffDays(t.doneAt.slice(0,10), today) <= (scope==='today'?0:7) : false;
+    if(t.monitor && reviewState(t) !== 'ok') return true;
+    if(!t.due) return scope === 'all';
+    var d = diffDays(today, t.due);
+    if(scope === 'today') return d <= 0 || (d <= (t.remind||0));
+    return d < 0 || within(t, 7) || d <= (t.remind||0);
+  });
+
+  /* alert banner */
+  var od = DB.tasks.filter(function(t){ return !t.done && statusOf(t)==='overdue'; });
+  var td = DB.tasks.filter(function(t){ return !t.done && statusOf(t)==='today'; });
+  var sn = DB.tasks.filter(function(t){ return !t.done && statusOf(t)==='soon'; });
+  var az = '';
+  if(od.length){
+    az += '<div class="alert"><div class="h">'+od.length+' task'+(od.length>1?'s are':' is')+' overdue</div>'
+       + '<div class="d">Oldest: '+esc(od.sort(function(a,b){return a.due<b.due?-1:1})[0].desc.slice(0,70))+'</div></div>';
+  }
+  if(td.length || sn.length){
+    var p = [];
+    if(td.length) p.push(td.length+' due today');
+    if(sn.length) p.push(sn.length+' inside the warning window');
+    az += '<div class="alert warn"><div class="h">'+p.join(' \u00b7 ')+'</div>'
+       + '<div class="d">Warning window is set per task on the task form.</div></div>';
+  }
+  $('alertZone').innerHTML = az;
+
+  /* Due today sits first and stays on the plain card colour: it is the list
+     you are meant to work from, so nothing competes with it. Everything below
+     it is shaded and can be put away for the day. */
+  var groups = [
+    /* A deadline and a check-in are two separate facts about a task, so the
+       urgent deadline sections place it on its date regardless of monitoring,
+       and the check-in section lists it as well. A task due today that also
+       needs chasing belongs in both of today's working lists. The quieter
+       deadline sections below still stand aside for the check-in section:
+       repeating something due in three weeks helps nobody. */
+    {t:'Due today',      cls:'today',   f:function(t){return statusOf(t)==='today';}},
+    {t:'Overdue',        cls:'overdue', key:'overdue', tint:'tint-od',
+      f:function(t){return statusOf(t)==='overdue';}},
+    {t:'Needs a check-in', cls:'today', key:'checkin', tint:'tint-chk', checkinGroup:true,
+      f:function(t){return !t.done && t.monitor && reviewState(t)!=='ok';}},
+    {t:'Warning window', cls:'',        key:'warning', tint:'tint-warn',
+      f:function(t){return statusOf(t)==='soon' && !(t.monitor && reviewState(t)!=='ok');}},
+    {t:'Later',          cls:'',        key:'later',
+      f:function(t){return statusOf(t)==='later' && !(t.monitor && reviewState(t)!=='ok');}},
+    {t:'No date set',    cls:'',        key:'nodate',
+      f:function(t){return statusOf(t)==='nodate' && !(t.monitor && reviewState(t)!=='ok');}},
+    {t:'Done',           cls:'',        key:'done', doneGroup:true, f:function(t){return t.done;}}
+  ];
+  var out = '', total = 0;
+  var exGroups = [], hidden = [];
+  groups.forEach(function(g){
+    /* the check-in group always follows the manual order, whichever mode the
+       screen is in: these tasks often carry no date, so a date sort would be
+       meaningless, and it keeps Watch's arrows authoritative here */
+    var items = scoped.filter(g.f).sort((prio || g.checkinGroup) ? byOrder : function(a,b){
+      if(a.due && b.due) return a.due < b.due ? -1 : 1;
+      if(a.due) return -1; if(b.due) return 1;
+      return a.quad < b.quad ? -1 : 1;
+    });
+    if(!items.length) return;
+    if(g.key && isDismissed(g.key)){
+      hidden.push({key:g.key, name:g.t, count:items.length});
+      return;
+    }
+    total += items.length;
+    exGroups.push({name:g.t, items:items});
+    /* the check-in group gets the Watch screen's tick instead of the reorder
+       arrows: both cannot share that narrow strip, and chasing the task is
+       what you actually want to do from there */
+    var live = prio && !g.doneGroup && !g.checkinGroup;
+    out += secHTML(g.t, items.length, g.cls, g.key)
+        + rowsHTML(items, {rank: live, move: live, checkin: !!g.checkinGroup}, g.tint);
+  });
+  var scopeName = scope==='today' ? 'Today' : (scope==='week' ? 'Next 7 days' : 'Everything');
+  /* Shared text matches the screen, so a hidden section is not in it. Saying
+     so on the export keeps that from becoming a silent omission when the list
+     goes to somebody else. */
+  var exNote = describeFilters(fq, fw);
+  if(hidden.length){
+    var hn = hidden.map(function(hh){ return hh.name + ' (' + hh.count + ')'; }).join(', ');
+    exNote = (exNote ? exNote + '. ' : '') + 'Hidden on screen, not listed below: ' + hn;
+  }
+  setExportModel('Task list \u2014 ' + scopeName, exNote, exGroups);
+
+  if(!total){
+    out = hidden.length
+      ? emptyHTML('Everything is put away for today',
+          'Nothing is lost \u2014 tap a name below to bring a section back.')
+      : emptyHTML(
+          DB.tasks.length ? 'Nothing here' : 'No tasks yet',
+          DB.tasks.length ? 'Widen the scope above, or clear a filter.' : 'Tap the + button below to add your first task.'
+        );
+  }
+  if(hidden.length){
+    out += '<div class="hiddenbar"><span class="hl">Hidden until tomorrow</span>'
+      + hidden.map(function(hh){
+          return '<button class="chip" data-restore="' + hh.key + '">'
+            + esc(hh.name) + ' \u00b7 ' + hh.count + '</button>';
+        }).join('')
+      + '<button class="chip all" data-restore="__all">Bring all back</button></div>';
+  }
+  $('dashOut').innerHTML = out;
+  var openCount = DB.tasks.filter(function(t){return !t.done;}).length;
+  $('dashSub').textContent = openCount + ' open task' + (openCount===1?'':'s') + ' in total'
+    + (prio ? ' \u00b7 arrows rearrange each group' : '');
+}
+
+/* ---------- matrix ---------- */
+function renderMatrix(){
+  fillWhoSelect($('mxWho'));
+  var fw = $('mxWho').value, showDone = $('mxDone').checked;
+  var grid = $('mxGrid');
+  grid.classList.toggle('focus', !!mxFocus);
+  var resetBtn = $('mxReset');
+  if(resetBtn) resetBtn.classList.toggle('hidden', !mxFocus);
+  var html = '', mxGroups = [];
+  QUADS.forEach(function(q, i){
+    if(mxFocus && mxFocus !== q.k){
+      html += '<div class="quad '+q.k+' hide"></div>';
+      return;
+    }
+    var items = DB.tasks.filter(function(t){
+      if(t.quad !== q.k) return false;
+      if(!whoMatch(t, fw)) return false;
+      if(t.done && !showDone) return false;
+      return true;
+    }).sort(function(a,b){
+      if(a.done !== b.done) return a.done ? 1 : -1;
+      if(a.due && b.due) return a.due < b.due ? -1 : 1;
+      if(a.due) return -1; if(b.due) return 1;
+      return 0;
+    });
+    var open = items.filter(function(t){return !t.done;}).length;
+    if(items.length) mxGroups.push({name:q.n, items:items});
+    var li = items.map(function(t){
+      var st = statusOf(t);
+      var c = st==='overdue' ? ' od' : (st==='today' ? ' td' : '');
+      var sub = fmtDate(t.due) + (whoLabel(t) ? ' \u00b7 \u2192'+whoLabel(t) : '');
+      return '<div class="qitem'+(t.done?' done':'')+'" data-id="'+t.id+'">'
+        + '<button class="tick" data-act="toggle" aria-label="Mark done"><span class="box"></span></button>'
+        + '<button class="qtxt" data-act="edit">'+esc(t.desc||'(no description)')
+        + '<span class="qd'+c+'">'+esc(sub)+'</span></button></div>';
+    }).join('');
+    html += '<div class="quad '+q.k+'">'
+      + '<button class="qhead" data-quad="'+q.k+'">'
+      + '<span class="qn">'+esc(q.n)+'</span>'
+      + '<span class="qa"><span>'+esc(q.a)+'</span><span>'+open+'</span></span>'
+      + '</button>'
+      + '<div class="qlist">' + (li || '<div class="qnone">Empty</div>') + '</div>'
+      + '</div>';
+  });
+  grid.innerHTML = html;
+  setExportModel('Eisenhower matrix', describeFilters('', fw), mxGroups);
+}
+
+/* ---------- all tasks list ---------- */
+function renderList(){
+  fillQuadSelect($('listQuad'));
+  fillWhoSelect($('listWho'));
+  var q = $('q').value.trim().toLowerCase();
+  var st = $('listStatus').value;
+  var fq = $('listQuad').value, fw = $('listWho').value;
+
+  var items = DB.tasks.filter(function(t){
+    if(!quadMatch(t, fq)) return false;
+    if(!whoMatch(t, fw)) return false;
+    if(st==='open' && t.done) return false;
+    if(st==='done' && !t.done) return false;
+    if(st==='overdue' && (t.done || statusOf(t)!=='overdue')) return false;
+    if(st==='flagged' && !t.flags.length) return false;
+    if(st==='mine' && (t.whos || []).length) return false;
+    if(q){
+      var hay = (t.desc+' '+whoFull(t)+' '+t.notes).toLowerCase();
+      if(hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+
+  var sortBy = $('sortBy').value;
+  var rank = {overdue:0, today:1, soon:2, later:3, nodate:4, done:5};
+  items.sort(function(a,b){
+    switch(sortBy){
+      case 'manual': return a.order - b.order;
+      case 'due-asc':  return (a.due||'9999') < (b.due||'9999') ? -1 : 1;
+      case 'due-desc': return (a.due||'0000') > (b.due||'0000') ? -1 : 1;
+      case 'created-desc': return a.created > b.created ? -1 : 1;
+      case 'created-asc':  return a.created < b.created ? -1 : 1;
+      case 'quad': return a.quad === b.quad ? ((a.due||'9999') < (b.due||'9999') ? -1 : 1) : (a.quad < b.quad ? -1 : 1);
+      case 'who':  return ((a.whos||[])[0]||'\uffff').localeCompare((b.whos||[])[0]||'\uffff');
+      case 'desc': return a.desc.localeCompare(b.desc);
+      case 'status': return rank[statusOf(a)] - rank[statusOf(b)];
+    }
+    return 0;
+  });
+
+  $('listSub').textContent = items.length + ' shown of ' + DB.tasks.length + ' saved';
+  setExportModel('Task list \u2014 all tasks', describeFilters(fq, fw, st, q), [{name:'Tasks', items:items}]);
+  var manual = (sortBy === 'manual');
+  $('listOut').innerHTML = items.length
+    ? rowsHTML(items, {rank: manual, move: manual})
+    : emptyHTML('No matches', 'Change the filters or clear the search box.');
+}
+
+/* =========================================================
+   Formatted text export
+   Each screen records the exact groups it just drew, so "Share" always
+   produces what is on screen, filters included. A second button offers the
+   same screen unfiltered, for when you want the whole register instead.
+   ========================================================= */
+var exportModel = { title:'', note:'', groups:[] };
+function setExportModel(title, note, groups){
+  exportModel = { title:title, note:note, groups:groups };
+}
+function taskLine(t, opts){
+  var parts = [];
+  parts.push(t.done ? '[x]' : '[ ]');
+  parts.push(t.desc || '(no description)');
+  var tail = [];
+  if(t.due) tail.push('due ' + fmtDate(t.due) + (statusOf(t)==='overdue' && !t.done ? ' (LATE)' : ''));
+  if(t.monitor && !t.done){
+    var d = reviewDueIn(t);
+    tail.push(d < 0 ? 'check-in ' + Math.abs(d) + 'd overdue'
+            : d === 0 ? 'check in today' : 'check-in in ' + d + 'd');
+  }
+  if(opts.who && (t.whos||[]).length) tail.push('with ' + whoFull(t));
+  if(opts.quad) tail.push(QMAP[t.quad].n);
+  var line = '- ' + parts.join(' ');
+  if(tail.length) line += '\n    ' + tail.join(' | ');
+  if(opts.notes && t.notes) line += '\n    note: ' + t.notes.replace(/\s*\n\s*/g, ' / ');
+  return line;
+}
+function buildExportText(model, opts){
+  var L = [];
+  L.push(model.title);
+  L.push('='.repeat(Math.min(40, model.title.length)));
+  L.push(fmtLong(todayISO()));
+  if(model.note) L.push(model.note);
+  L.push('');
+  /* A task can now legitimately sit in two sections on screen. In a flat
+     block of text sent to somebody else that just reads as a mistake, so each
+     task is written once, under the first section it falls in. Its check-in
+     state still travels with it on the line beneath. */
+  var n = 0, seen = {};
+  model.groups.forEach(function(g){
+    var items = g.items.filter(function(t){
+      if(seen[t.id]) return false;
+      seen[t.id] = 1; return true;
+    });
+    if(!items.length) return;
+    L.push(g.name.toUpperCase() + ' (' + items.length + ')');
+    items.forEach(function(t){ n++; L.push(taskLine(t, opts)); });
+    L.push('');
+  });
+  if(!n) L.push('(nothing to show)');
+  L.push('-- ' + n + ' task' + (n===1?'':'s') + ' \u00b7 Task Desk');
+  return L.join('\n');
+}
+function describeFilters(fq, fw, st, q){
+  var bits = [];
+  if(fq === 'imp') bits.push('important only');
+  else if(fq === 'urg') bits.push('urgent only');
+  else if(fq && QMAP[fq]) bits.push(QMAP[fq].n);
+  if(fw === '__none') bits.push('not delegated');
+  else if(fw) bits.push('for ' + fw);
+  if(st && st !== 'open') bits.push(st === 'all' ? 'open and done' : st);
+  if(q) bits.push('matching \u201c' + q + '\u201d');
+  return bits.length ? 'Filtered: ' + bits.join(', ') : '';
+}
+var exportOpts = { who:true, quad:false, notes:false };
+function openExport(){
+  var txt = buildExportText(exportModel, exportOpts);
+  $('exTitle').textContent = exportModel.title;
+  $('exText').value = txt;
+  $('optWho').classList.toggle('on', exportOpts.who);
+  $('optQuad').classList.toggle('on', exportOpts.quad);
+  $('optNotes').classList.toggle('on', exportOpts.notes);
+  $('exShare').classList.toggle('hidden', !navigator.share);
+  $('exSheet').classList.add('on');
+  document.body.style.overflow = 'hidden';
+}
+function closeExport(){
+  $('exSheet').classList.remove('on');
+  document.body.style.overflow = '';
+}
+function refreshExport(){ $('exText').value = buildExportText(exportModel, exportOpts); }
+
+/* ---------- monitoring screen ---------- */
+function renderWatch(){
+  fillWhoSelect($('wWho'));
+  var fw = $('wWho').value, showDone = $('wDone').checked;
+  var pool = DB.tasks.filter(function(t){
+    if(!t.monitor) return false;
+    if(!whoMatch(t, fw)) return false;
+    if(t.done && !showDone) return false;
+    return true;
+  });
+  var groups = [
+    {t:'Check-in overdue', cls:'overdue', f:function(t){ return !t.done && reviewState(t)==='overdue'; }},
+    {t:'Check in today',   cls:'today',   f:function(t){ return !t.done && reviewState(t)==='today'; }},
+    {t:'Watching',         cls:'',        f:function(t){ return !t.done && reviewState(t)==='ok'; }},
+    {t:'Closed',           cls:'',        f:function(t){ return t.done; }}
+  ];
+  var out = '', total = 0, exGroups = [];
+  groups.forEach(function(g){
+    /* sorted by the shared manual order, so the arrows here move a task in
+       exactly the same sequence the Today screen reads from */
+    var items = pool.filter(g.f).sort(byOrder);
+    if(!items.length) return;
+    total += items.length;
+    exGroups.push({name:g.t, items:items});
+    out += secHTML(g.t, items.length, g.cls) + '<div class="rows">'
+        + items.map(function(t, i){ return watchRowHTML(t, i, items.length); }).join('') + '</div>';
+  });
+  setExportModel('Monitored tasks', describeFilters('', fw), exGroups);
+  $('watchOut').innerHTML = total ? out : emptyHTML(
+    'Nothing being monitored',
+    'Open any task and switch on “Monitor this one” to follow it up here until it is closed.');
+  var live = pool.filter(function(t){ return !t.done; }).length;
+  var due = pool.filter(function(t){ return !t.done && reviewState(t) !== 'ok'; }).length;
+  $('watchSub').textContent = live + ' being monitored'
+    + (due ? ' \u00b7 ' + due + ' need a check-in' : ' \u00b7 all up to date');
+}
+function watchRowHTML(t, i, n){
+  var d = reviewDueIn(t);
+  var st = reviewState(t);
+  var label;
+  if(t.done) label = 'Closed';
+  else if(d < 0) label = 'Check-in ' + Math.abs(d) + 'd overdue';
+  else if(d === 0) label = 'Check in today';
+  else label = 'Next check-in in ' + d + 'd';
+  var cls = st === 'overdue' ? 'd-overdue' : (st === 'today' ? 'd-today' : '');
+  var bits = '<span class="pill qd ' + t.quad + '">' + esc(QMAP[t.quad].n.split(',')[0]) + '</span>'
+    + '<span class="pill ' + cls + '">' + esc(label) + '</span>'
+    + ((t.whos||[]).length ? '<span class="pill who" title="' + esc(whoFull(t)) + '">\u2192 ' + esc(whoLabel(t)) + '</span>' : '')
+    + '<span class="pill">every ' + t.reviewEvery + 'd</span>'
+    + (t.due ? '<span class="pill ' + dueClass(t) + '">' + esc(dueLabel(t)) + '</span>' : '')
+    + '<span class="pill">seen ' + esc(t.lastReview ? fmtDate(t.lastReview) : 'never') + '</span>';
+  return '<article class="row ' + t.quad + (t.done ? ' done' : '') + '" data-id="' + t.id + '">'
+    + '<span class="spine"></span>'
+    + '<button class="tick" data-act="toggle" aria-label="Mark done"><span class="box"></span></button>'
+    + '<button class="body" data-act="edit"><span class="desc">' + esc(t.desc || '(no description)') + '</span>'
+    + '<span class="meta">' + bits + '</span></button>'
+    + (t.done ? '' : '<div class="mv">'
+        + '<button data-mv="up"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move up">\u25B2</button>'
+        + '<button data-mv="down"' + (i === n - 1 ? ' disabled' : '') + ' aria-label="Move down">\u25BC</button>'
+        + '</div>')
+    + '</article>';
+}
+function markReviewed(id){
+  var t = taskById(id); if(!t) return;
+  t.lastReview = todayISO();
+  t.updated = nowStamp();
+  save(); render();
+  toast('Checked in \u2014 next in ' + t.reviewEvery + ' days');
+}
+
+/* ---------- moving a task within whatever group is on screen ----------
+   IMPORTANT: this operates on the exact DOM row the user touched, never a
+   global id lookup. Both Dashboard and All tasks can have their own copy of
+   the same task's row sitting hidden in the DOM at once (switching tabs does
+   not tear the other view down), so searching the whole document by id would
+   silently grab the wrong screen's copy and swap orders that have nothing to
+   do with what's on screen. That was the cause of the erratic behaviour.   */
+function moveTask(rowEl, dir){
+  if(!rowEl || !rowEl.parentNode) return;
+  var id = rowEl.getAttribute('data-id');
+  var kids = rowEl.parentNode.children;
+  var seq = [], at = -1;
+  for(var i=0;i<kids.length;i++){
+    var k = kids[i].getAttribute && kids[i].getAttribute('data-id');
+    if(k){ if(k === id) at = seq.length; seq.push(k); }
+  }
+  var to = at + (dir === 'up' ? -1 : 1);
+  if(at < 0 || to < 0 || to >= seq.length) return;
+  var a = taskById(id), other = taskById(seq[to]);
+  if(!a || !other) return;
+  var tmp = a.order; a.order = other.order; other.order = tmp;
+  a.updated = nowStamp(); other.updated = nowStamp();
+  save();
+  if(view === 'dash') renderDash();
+  else if(view === 'watch') renderWatch();
+  else renderList();
+  var again = document.querySelector('.view.on .row[data-id="' + id + '"]');
+  if(again && again.scrollIntoView) again.scrollIntoView({block:'nearest'});
+}
+/* =========================================================
+   Drag to reorder (touch + mouse, no libraries)
+   The .mv handle is the same element that hosts the up/down arrows, so
+   dragging is only ever possible exactly where those arrows already are —
+   i.e. only in manual/priority order, never elsewhere. A short tap on the
+   handle still falls through to the ordinary data-mv click handling below;
+   only a real drag (movement past a small threshold) engages this code, so
+   the two controls share the same small hit area without fighting.
+   ========================================================= */
+var pendingDrag = null;
+var dragState = null;
+var dragEndAt = 0;   /* timestamp, not a sticky flag: a drag that produces no
+                        click must not arm a trap for the next real tap */
+
+function dragRowsOf(container){
+  return Array.prototype.filter.call(container.children, function(el){
+    return el.nodeType === 1 && el.hasAttribute('data-id');
+  });
+}
+function applyDragTransform(clientY){
+  var raw = clientY - dragState.startY - dragState.accumShift;
+  dragState.row.style.transform = 'translateY(' + raw + 'px)';
+}
+function maybeSwap(){
+  var kids = dragRowsOf(dragState.container);
+  var idx = kids.indexOf(dragState.row);
+  if(idx === -1) return false;
+  var rect = dragState.row.getBoundingClientRect();
+  var midY = rect.top + rect.height / 2;
+  if(idx < kids.length - 1){
+    var next = kids[idx + 1];
+    var nr = next.getBoundingClientRect();
+    if(midY > nr.top + nr.height / 2){
+      var before = dragState.row.offsetTop;
+      dragState.container.insertBefore(next, dragState.row);
+      dragState.accumShift += (dragState.row.offsetTop - before);
+      return true;
+    }
+  }
+  if(idx > 0){
+    var prev = kids[idx - 1];
+    var pr = prev.getBoundingClientRect();
+    if(midY < pr.top + pr.height / 2){
+      var before2 = dragState.row.offsetTop;
+      dragState.container.insertBefore(dragState.row, prev);
+      dragState.accumShift += (dragState.row.offsetTop - before2);
+      return true;
+    }
+  }
+  return false;
+}
+function finalizeDrag(){
+  var d = dragState;
+  if(!d) return;
+  d.row.style.transform = '';
+  d.row.style.position = '';
+  d.row.style.zIndex = '';
+  d.row.classList.remove('dragging');
+  try{ d.handle.releasePointerCapture(d.pointerId); }catch(e){}
+  dragEndAt = Date.now();
+
+  var kids = dragRowsOf(d.container);
+  var tasks = kids.map(function(el){ return taskById(el.getAttribute('data-id')); }).filter(Boolean);
+  if(tasks.length > 1){
+    var sorted = tasks.map(function(t){ return t.order; }).sort(function(a,b){ return a - b; });
+    tasks.forEach(function(t, i){ t.order = sorted[i]; t.updated = nowStamp(); });
+    save();
+  }
+  dragState = null;
+  if(view === 'dash') renderDash();
+  else if(view === 'watch') renderWatch();
+  else renderList();
+}
+document.addEventListener('pointerdown', function(e){
+  var handle = e.target.closest ? e.target.closest('.mv') : null;
+  if(!handle) return;
+  var row = handle.closest('.row[data-id]');
+  if(!row) return;
+  pendingDrag = {
+    row: row, handle: handle, container: row.parentNode,
+    pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, accumShift: 0
+  };
+});
+document.addEventListener('pointermove', function(e){
+  if(dragState && dragState.pointerId === e.pointerId){
+    e.preventDefault();
+    dragState.lastY = e.clientY;
+    applyDragTransform(e.clientY);
+    var guard = 0;
+    while(maybeSwap() && guard < 12){
+      applyDragTransform(dragState.lastY);
+      guard++;
+    }
+    return;
+  }
+  if(pendingDrag && pendingDrag.pointerId === e.pointerId){
+    var dx = e.clientX - pendingDrag.startX, dy = e.clientY - pendingDrag.startY;
+    if(Math.abs(dy) > 6 || Math.abs(dx) > 10){
+      dragState = pendingDrag; pendingDrag = null;
+      dragState.row.classList.add('dragging');
+      dragState.row.style.position = 'relative';
+      dragState.row.style.zIndex = '5';
+      try{ dragState.handle.setPointerCapture(dragState.pointerId); }catch(err){}
+      e.preventDefault();
+      applyDragTransform(e.clientY);
+    }
+  }
+}, {passive:false});
+document.addEventListener('pointerup', function(e){
+  if(dragState && dragState.pointerId === e.pointerId){ finalizeDrag(); }
+  pendingDrag = null;
+});
+document.addEventListener('pointercancel', function(e){
+  if(dragState && dragState.pointerId === e.pointerId){ finalizeDrag(); }
+  pendingDrag = null;
+});
+
+function sendTo(id, where){
+  var t = taskById(id); if(!t) return;
+  if(where === 'top'){
+    var min = Infinity;
+    DB.tasks.forEach(function(x){ if(x.order < min) min = x.order; });
+    t.order = (min === Infinity ? 1 : min) - 1;
+  } else {
+    t.order = maxOrder() + 1;
+  }
+  t.updated = nowStamp();
+  fixOrders(); save(); render();
+  toast(where === 'top' ? 'Moved to the top' : 'Moved to the bottom');
+}
+
+/* =========================================================
+   Task form
+   ========================================================= */
+var editingId = null;
+var formQuad = 'q2';
+var formFlags = [];
+var formMonitor = false;
+var formWhos = [];
+
+function paintWhoChips(){
+  /* Names still on a task but since removed from the People list are shown
+     too, so editing a task can never silently drop someone. */
+  var names = DB.people.slice();
+  formWhos.forEach(function(p){ if(names.indexOf(p) === -1) names.push(p); });
+  var h = names.map(function(p){
+    var off = DB.people.indexOf(p) === -1;
+    return '<button type="button" class="chip'+(formWhos.indexOf(p)>-1?' on':'')+'" data-w="'+esc(p)+'">'
+      + esc(p) + (off ? ' \u00b7 not on list' : '') + '</button>';
+  }).join('');
+  h += '<button type="button" class="chip" id="fWhoAdd">+ new name</button>';
+  $('fWhos').innerHTML = h;
+  $('fWhoHint').textContent = formWhos.length === 0
+    ? 'Nobody picked \u2014 this one stays yours. Tap any number of names to share it out.'
+    : (formWhos.length === 1 ? 'With ' + formWhos[0]
+       : 'Shared between ' + formWhos.length + ' people: ' + formWhos.join(', '));
+}
+
+function paintMonitor(t){
+  $('fMonitor').classList.toggle('on', formMonitor);
+  $('fMonBox').classList.toggle('hidden', !formMonitor);
+  $('fMonSub').textContent = formMonitor
+    ? 'On \u2014 shows on the Watch screen until it is done'
+    : 'For work that has no fixed deadline but needs chasing';
+  var hint = '';
+  if(formMonitor && t){
+    hint = t.lastReview ? 'Last checked ' + fmtDate(t.lastReview) : 'Not checked yet \u2014 it will show as due straight away';
+  } else if(formMonitor){
+    hint = 'The countdown starts from the created date.';
+  }
+  $('fReviewHint').textContent = hint;
+}
+
+function openSheet(id){
+  editingId = id;
+  var t = id ? taskById(id) : null;
+  $('shTitle').textContent = t ? 'Edit task' : 'New task';
+  $('fDesc').value = t ? t.desc : '';
+  $('fCreated').value = t ? t.created : todayISO();
+  $('fDue').value = t ? t.due : '';
+  $('fNotes').value = t ? t.notes : '';
+  $('fRemind').value = t ? t.remind : DB.settings.remindDays;
+  formQuad = t ? t.quad : 'q2';
+  formFlags = t ? t.flags.slice() : [];
+  formMonitor = t ? !!t.monitor : false;
+  $('fReviewEvery').value = t ? t.reviewEvery : 7;
+  paintMonitor(t);
+
+  formWhos = t ? (t.whos || []).slice() : [];
+  paintWhoChips();
+
+  paintQuadPick(); paintFlagChips();
+
+  var extra = '';
+  if(t){
+    extra = '<div class="row2" style="margin-bottom:8px">'
+      + '<button class="btn ghost sm" id="bDone">'+(t.done?'Mark not done':'Mark done')+'</button>'
+      + '<button class="btn ghost sm" id="bIcs">Add to phone calendar</button>'
+      + '</div>'
+      + (t.monitor && !t.done
+          ? '<button class="btn ghost sm" style="width:100%;margin-bottom:8px" id="bCheck">Checked in today</button>'
+          : '')
+      + '<div class="row2" style="margin-bottom:8px">'
+      + '<button class="btn ghost sm" id="bTop">Move to top</button>'
+      + '<button class="btn ghost sm" id="bBot">Move to bottom</button>'
+      + '</div>'
+      + '<button class="btn danger sm" style="width:100%" id="bDel">Delete this task</button>'
+      + '<div class="hint" style="margin-top:8px">Created '+esc(fmtDate(t.created))
+      + (t.done && t.doneAt ? ' \u00b7 completed '+esc(fmtDate(t.doneAt.slice(0,10))) : '')+'</div>';
+  }
+  $('fExtra').innerHTML = extra;
+  if(t){
+    $('bDone').onclick = function(){ toggleDone(t.id); closeSheet(); };
+    $('bIcs').onclick = function(){ exportICS([t]); };
+    var bChk = $('bCheck');
+    if(bChk) bChk.onclick = function(){ markReviewed(t.id); closeSheet(); };
+    $('bTop').onclick = function(){ sendTo(t.id, 'top'); closeSheet(); };
+    $('bBot').onclick = function(){ sendTo(t.id, 'bottom'); closeSheet(); };
+    $('bDel').onclick = function(){
+      ask({title:'Delete task?', text:'This removes it permanently. Export a backup first if you may need it.', yes:'Delete', danger:true})
+        .then(function(v){
+          if(!v) return;
+          DB.tasks = DB.tasks.filter(function(x){ return x.id !== t.id; });
+          save(); closeSheet(); render(); toast('Task deleted');
+        });
+    };
+  }
+  $('sheet').classList.add('on');
+  document.body.style.overflow = 'hidden';
+  if(!t) setTimeout(function(){ $('fDesc').focus(); }, 120);
+}
+function closeSheet(){
+  $('sheet').classList.remove('on');
+  document.body.style.overflow = '';
+  editingId = null;
+}
+function paintQuadPick(){
+  $('fQuad').innerHTML = QUADS.map(function(q){
+    return '<button type="button" class="qbtn '+q.k+(formQuad===q.k?' on':'')+'" data-q="'+q.k+'">'
+      + '<span class="n">'+esc(q.n)+'</span><span class="a">'+esc(q.a)+'</span></button>';
+  }).join('');
+}
+function paintFlagChips(){
+  $('fFlags').innerHTML = FLAGS.map(function(f){
+    return '<button type="button" class="chip'+(formFlags.indexOf(f.k)>-1?' on':'')+'" data-f="'+f.k+'">'
+      + '<span class="g gi gi-'+f.k+'">'+f.g+'</span>'+esc(f.n)+'</button>';
+  }).join('');
+}
+function saveSheet(){
+  var desc = $('fDesc').value.trim();
+  if(!desc){ toast('Add a description first'); $('fDesc').focus(); return; }
+  var created = $('fCreated').value || todayISO();
+  var due = $('fDue').value || '';
+  if(due && diffDays(created, due) < 0){
+    toast('Due date is before the created date — saved anyway');
+  }
+  var rem = parseInt($('fRemind').value, 10);
+  if(isNaN(rem) || rem < 0) rem = 0;
+  var revEvery = parseInt($('fReviewEvery').value, 10);
+  if(isNaN(revEvery) || revEvery < 1) revEvery = 7;
+  if(revEvery > 365) revEvery = 365;
+
+  if(editingId){
+    var t = taskById(editingId);
+    t.desc = desc; t.created = created; t.due = due;
+    t.whos = formWhos.slice(); t.who = formWhos[0] || ''; t.quad = formQuad;
+    t.remind = rem; t.flags = formFlags.slice();
+    t.monitor = formMonitor; t.reviewEvery = revEvery;
+    t.notes = $('fNotes').value.trim(); t.updated = nowStamp();
+    toast('Task updated');
+  } else {
+    DB.tasks.push(normalise({
+      id: uid(), desc: desc, created: created, due: due,
+      whos: formWhos.slice(), quad: formQuad, remind: rem,
+      flags: formFlags.slice(), notes: $('fNotes').value.trim(),
+      monitor: formMonitor, reviewEvery: revEvery,
+      done: false, order: maxOrder() + 1, updated: nowStamp()
+    }));
+    toast('Task saved');
+  }
+  save(); closeSheet(); render();
+}
+function toggleDone(id){
+  var t = taskById(id); if(!t) return;
+  t.done = !t.done;
+  t.doneAt = t.done ? nowStamp() : '';
+  t.updated = nowStamp();
+  save(); render();
+  toast(t.done ? 'Marked done — tap again to undo' : 'Moved back to open');
+}
+
+/* =========================================================
+   Settings
+   ========================================================= */
+function renderSettings(){
+  var s = DB.settings;
+  var open = DB.tasks.filter(function(t){return !t.done;}).length;
+  var late = DB.tasks.filter(function(t){return !t.done && statusOf(t)==='overdue';}).length;
+  var newestBackup = DB.meta.lastExport || '';
+  if(DB.meta.lastAutoExport && DB.meta.lastAutoExport > newestBackup) newestBackup = DB.meta.lastAutoExport;
+  var lastExp = DB.meta.lastExport ? fmtDate(DB.meta.lastExport.slice(0,10)) : 'never';
+  var staleDays = newestBackup ? diffDays(newestBackup.slice(0,10), todayISO()) : 999;
+
+  var h = '';
+
+  if(!store.ok){
+    h += '<div class="alert"><div class="h">This browser is not saving your data</div>'
+      + '<div class="d">Tasks will vanish when you close the tab. This happens in preview windows and private mode. '
+      + 'Download the file and open it directly from your phone\u2019s Files app.</div></div>';
+  } else if(staleDays > 14 && DB.tasks.length){
+    h += '<div class="alert warn"><div class="h">Backup is ' + (lastExp==='never'?'never taken':lastExp) + '</div>'
+      + '<div class="d">Browser storage can be wiped by clearing site data. Export a backup below.</div></div>';
+  }
+
+  var mode = runMode();
+  var modeText = mode === 'installed' ? 'Installed app'
+               : mode === 'browser'   ? 'Browser tab'
+               : 'Local file';
+  var cacheText = (mode === 'file') ? 'Not available from a local file'
+                : (navigator.serviceWorker && navigator.serviceWorker.controller) ? 'Active \u2014 opens without a server'
+                : swReg ? 'Installing\u2026 reload once to finish' : 'Not active yet';
+  h += '<div class="panel"><h3>App install</h3>'
+    + '<div class="kv"><span>Running as</span><span>' + esc(modeText) + '</span></div>'
+    + '<div class="kv"><span>Offline cache</span><span>' + esc(cacheText) + '</span></div>'
+    + (deferredInstall ? '<button class="btn full" id="bInstall" style="margin-top:10px">Install as an app</button>' : '')
+    + (swWaiting ? '<button class="btn full" id="bUpdate" style="margin-top:10px">Apply waiting update</button>' : '')
+    + (mode === 'file'
+        ? '<p class="note" style="margin-top:10px">Opened straight from a file, Android will not let a page install itself as an app \u2014 that needs the file to be served, even from your own phone. Everything else works exactly the same. See the setup notes that came with this file.</p>'
+        : '<p class="note" style="margin-top:10px">Once the cache is active this app opens with no internet and with nothing serving it. Tasks are stored against this address, so keep opening it the same way.</p>')
+    + '</div>';
+
+  h += '<div class="panel"><h3>Your data</h3>'
+    + '<div class="kv"><span>Tasks saved</span><span>'+DB.tasks.length+'</span></div>'
+    + '<div class="kv"><span>Still open</span><span>'+open+'</span></div>'
+    + '<div class="kv"><span>Overdue</span><span>'+late+'</span></div>'
+    + '<div class="kv"><span>Names on the list</span><span>'+DB.people.length+'</span></div>'
+    + '<div class="kv"><span>Last backup</span><span>'+esc(lastExp)+'</span></div>'
+    + '<div class="kv"><span>Storage</span><span>'+(store.ok?'This device':'Not available')+'</span></div>'
+    + '</div>';
+
+  var ab = s.autoBackup || {on:false, freq:'daily'};
+  var freqLabel = {every:'Every time you leave', daily:'Once a day', d3:'Once every 3 days', weekly:'Once a week'};
+  var lastAuto = DB.meta.lastAutoExport ? fmtDate(DB.meta.lastAutoExport.slice(0,10)) : 'never yet';
+
+  h += '<div class="panel"><h3>Backup and restore</h3>'
+    + '<p class="note">A backup is one .json file. Keep a copy somewhere safe — this app has no cloud to fall back on.</p>'
+    + '<button class="btn full" id="bExp">Export backup file</button>'
+    + '<button class="btn ghost full" id="bImp">Restore from a backup file</button>'
+    + '<div class="row2"><button class="btn ghost sm" id="bCsv">Export as CSV</button>'
+    + '<button class="btn ghost sm" id="bIcsAll">Export due dates to calendar</button></div>'
+    + '</div>';
+
+  h += '<div class="panel"><h3>Auto-backup on exit</h3>'
+    + '<div class="swrow"><div><div class="lbl">Save a backup automatically when I leave</div>'
+    + '<div class="sub">' + (ab.on ? 'On \u2014 ' + (freqLabel[ab.freq]||'Once a day') : 'Off') + '</div></div>'
+    + '<button class="sw' + (ab.on?' on':'') + '" id="bAbToggle" aria-label="Toggle auto-backup"><span class="kn"></span></button></div>'
+    + (ab.on ? '<div class="f" style="margin-bottom:6px"><label for="abFreq">How often</label>'
+        + '<select id="abFreq">'
+        + '<option value="every"' + (ab.freq==='every'?' selected':'') + '>Every time you leave the app</option>'
+        + '<option value="daily"' + (ab.freq==='daily'||!ab.freq?' selected':'') + '>Once a day at most</option>'
+        + '<option value="d3"' + (ab.freq==='d3'?' selected':'') + '>Once every 3 days at most</option>'
+        + '<option value="weekly"' + (ab.freq==='weekly'?' selected':'') + '>Once a week at most</option>'
+        + '</select></div>'
+        + '<div class="kv"><span>Last automatic backup</span><span>' + esc(lastAuto) + '</span></div>'
+      : '')
+    + '<p class="note" style="margin-top:8px">This saves to your phone\u2019s regular Downloads folder \u2014 a webpage cannot pick a different folder on its own, and it cannot run once the app is fully closed. Leaving the app (switching away or closing the tab) is what triggers it, subject to the interval above. Files build up in Downloads over time since the app cannot delete its own old ones; clear out old copies now and then.</p>'
+    + '</div>';
+
+  h += '<div class="panel"><h3>People</h3>'
+    + '<p class="note">These names fill the “Delegated to” list on the task form.</p>'
+    + '<ul class="people">'
+    + (DB.people.length ? DB.people.map(function(p,i){
+        var c = DB.tasks.filter(function(t){ return hasWho(t, p); }).length;
+        return '<li><span>'+esc(p)+'</span><span class="cnt">'+c+' task'+(c===1?'':'s')+'</span>'
+          + '<button class="btn ghost sm" data-ren="'+i+'">Rename</button>'
+          + '<button class="btn ghost sm" data-rem="'+i+'">Remove</button></li>';
+      }).join('') : '<li><span class="cnt">No names added yet</span></li>')
+    + '</ul>'
+    + '<button class="btn full" id="bAddP">Add a name</button>'
+    + '</div>';
+
+  var pal = s.palette || {id:'ledger', custom:PALETTES.ledger.c.slice()};
+  var curCols = paletteColors();
+  var surfId = SURFACES[s.surface] ? s.surface : 'slate';
+  var surfH = '<div class="panel"><h3>Appearance</h3>'
+    + '<p class="note">Tints every surface in the app \u2014 pages, cards, task lists, panels and the tab bar.</p>'
+    + '<div class="palgrid">';
+  Object.keys(SURFACES).forEach(function(sid){
+    var base = (s.theme === 'dark') ? '#18232f' : '#ffffff';
+    var sw1 = mixHex(base, SURFACES[sid].h, s.theme === 'dark' ? 0.10 : 0.10);
+    var sw2 = mixHex(s.theme === 'dark' ? '#111a23' : '#eef1f4', SURFACES[sid].h, s.theme === 'dark' ? 0.09 : 0.22);
+    surfH += '<button class="palbtn' + (surfId === sid ? ' on' : '') + '" data-surf="' + sid + '">'
+      + '<span class="pn">' + esc(SURFACES[sid].n) + '</span>'
+      + '<span class="dots"><span class="dot" style="background:' + sw2 + '"></span>'
+      + '<span class="dot" style="background:' + sw1 + '"></span></span></button>';
+  });
+  surfH += '</div>'
+    + '<div class="f" style="margin-bottom:10px"><label for="surfAmt">Tint strength</label>'
+    + '<select id="surfAmt">'
+    + '<option value="0.5"' + (s.surfaceStrength===0.5?' selected':'') + '>Barely there</option>'
+    + '<option value="1"'   + (s.surfaceStrength===1?' selected':'')   + '>Normal</option>'
+    + '<option value="1.5"' + (s.surfaceStrength===1.5?' selected':'') + '>Strong</option>'
+    + '<option value="2"'   + (s.surfaceStrength===2?' selected':'')   + '>Very strong</option>'
+    + '</select></div>'
+    + '</div>';
+  h += surfH;
+
+  var palH = '<div class="panel"><h3>Box colours</h3>'
+    + '<p class="note">Sets the four urgency box colours everywhere \u2014 the strip down each task, the pills, and the matrix. Soft pastel fills are worked out automatically and adjust themselves for dark mode.</p>'
+    + '<div class="palgrid">';
+  Object.keys(PALETTES).forEach(function(pid){
+    var pdef = PALETTES[pid];
+    palH += '<button class="palbtn' + (pal.id === pid ? ' on' : '') + '" data-pal="' + pid + '">'
+      + '<span class="pn">' + esc(pdef.n) + '</span><span class="dots">'
+      + pdef.c.map(function(cc){
+          return '<span class="dot" style="background:' + mixHex(safeHex(cc,'#54657a'), '#ffffff', 0.60) + '"></span>';
+        }).join('')
+      + '</span></button>';
+  });
+  palH += '<button class="palbtn' + (pal.id === 'custom' ? ' on' : '') + '" data-pal="custom">'
+      + '<span class="pn">Custom</span><span class="dots">'
+      + curCols.map(function(cc){
+          return '<span class="dot" style="background:' + mixHex(cc, '#ffffff', 0.60) + '"></span>';
+        }).join('')
+      + '</span></button>';
+  palH += '</div>';
+  if(pal.id === 'custom'){
+    palH += '<div class="pcgrid">';
+    ['Urgent & important','Important, not urgent','Urgent, not important','Neither'].forEach(function(nm, i){
+      palH += '<label class="pcrow"><input type="color" data-pc="' + i + '" value="' + curCols[i] + '">'
+           + '<span>' + esc(nm) + '</span></label>';
+    });
+    palH += '</div><button class="btn ghost sm" id="bPalReset" style="width:100%;margin-top:8px">Reset custom colours to default</button>';
+  }
+  palH += '</div>';
+  h += palH;
+
+  h += '<div class="panel"><h3>Preferences</h3>'
+    + '<div class="f"><label for="setRemind">Default warning window for new tasks (days before due)</label>'
+    + '<input type="number" id="setRemind" min="0" max="90" value="'+(s.remindDays)+'"></div>'
+    + '<div class="row2"><button class="btn ghost sm" id="bTheme">'+(s.theme==='dark'?'Switch to light':'Switch to dark')+'</button>'
+    + '<button class="btn ghost sm" id="bNotif">Turn on pop-up reminders</button></div>'
+    + '<div class="swrow" style="margin-top:12px"><div><div class="lbl">Include notes in calendar export</div>'
+    + '<div class="sub">' + (s.icsNotes ? 'On \u2014 notes are written into calendar entries' : 'Off \u2014 only the task title, box and person') + '</div></div>'
+    + '<button class="sw' + (s.icsNotes?' on':'') + '" id="bIcsNotes" aria-label="Toggle notes in calendar export"><span class="kn"></span></button></div>'
+    + '<p class="note">Anything you send to the phone calendar leaves Task Desk for good \u2014 most phone calendars sync to a Google or Microsoft account, so treat calendar export as putting that text online. Task titles and delegate names always go; notes are off by default.</p>'
+    + '<p class="note" style="margin-top:10px">Pop-up reminders only fire while this page is open in your browser. '
+    + 'For alarms that reach you when the app is closed, use “Export due dates to calendar” above.</p>'
+    + '</div>';
+
+  h += '<div class="panel"><h3>Housekeeping</h3>'
+    + '<button class="btn ghost full" id="bPurge">Delete done tasks older than 90 days</button>'
+    + '<button class="btn danger full" id="bWipe">Erase everything</button>'
+    + '</div>';
+
+  h += '<div class="panel"><h3>User guide</h3>' + guideHTML() + '</div>';
+
+  h += '<div class="panel"><h3>About</h3>'
+    + '<p class="note" style="margin:0">Task Desk version '+VERSION+'. Backups from version 1.0 restore here as they are. '
+    + 'One HTML file, no internet, no accounts, no tracking. '
+    + 'Copy the file anywhere; your tasks stay in the browser you opened it in, not inside the file.</p></div>';
+
+  $('setOut').innerHTML = h;
+  wireSettings();
+}
+
+function guideHTML(){
+  return ''
+  + '<details class="guide"><summary>Getting started</summary><div class="gc">'
+  + '<p>Add the names you delegate work to first, under People above. Then tap the round + button at the bottom of the screen to write your first task.</p>'
+  + '<ul><li>Tap any task to open it and change anything.</li>'
+  + '<li>Tap the circle on the left of a task to mark it done. Tap it again to undo.</li>'
+  + '<li>Everything saves the moment you tap Save. There is no sync and no sign-in.</li></ul>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>How the warnings work</summary><div class="gc">'
+  + '<p>Each task carries its own warning window. If you set 3 days, the task starts appearing in the warning list three days before it is due, stays there on the due date, and moves to Overdue the day after.</p>'
+  + '<p>The counter beside “Due” at the top of the screen adds up everything overdue, due today, or inside its warning window.</p>'
+  + '<p>A file like this cannot wake your phone up on its own. For an alarm that reaches you when the app is closed, open a task and tap “Add to phone calendar”, or export all due dates at once from Settings. Your phone calendar then does the reminding.</p>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>Deciding what to do first</summary><div class="gc">'
+  + '<p>When a lot of things land on the same day, the four urgency boxes stop being enough — you need a running order. Today opens in <b>My priority order</b>, and every task carries a small number showing its place in the queue. The first three of each group are marked darker: those are the ones the day is really for.</p>'
+  + '<p>Press and drag that same handle to reorder freely, or tap its arrows for a single step at a time — both live in the same small strip on the right of each task. The order you set holds everywhere — filter to one person or one urgency box and the sequence inside that filter stays exactly as you arranged it.</p>'
+  + '<p>To move something a long way, open it and use Move to top or Move to bottom instead of tapping the arrow twenty times.</p>'
+  + '<p>Switch to <b>Date order</b> when you want the plain chronological view back. On the All screen the same arrows appear once you choose “My own order” from the sort list.</p>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>The four urgency boxes</summary><div class="gc">'
+  + '<ul><li><b>Urgent and important</b> — do it yourself today.</li>'
+  + '<li><b>Important, not urgent</b> — put a date on it before it becomes a crisis. Most good work lives here.</li>'
+  + '<li><b>Urgent, not important</b> — the natural candidates for delegation.</li>'
+  + '<li><b>Neither</b> — park it, or drop it honestly.</li></ul>'
+  + '<p>Change a task\u2019s box on the task form and it moves in the matrix immediately.</p>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>Putting sections away for the day</summary><div class="gc">'
+  + '<p>On Today, every section except Due today carries a small \u00d7. Tapping it puts that section away, and <b>Hide all</b> next to the order buttons clears them all at once, leaving just the list you mean to work from.</p>'
+  + '<p>Nothing is deleted or changed \u2014 hidden sections appear as small buttons at the foot of the screen showing how many tasks are in each. Tap one to bring it back, or <b>Bring all back</b> for the lot.</p>'
+  + '<p>It lasts for the day only. Whatever you put away is back by itself the next morning, so an overdue pile you dismissed on Tuesday cannot quietly stay out of sight for the rest of the week.</p>'
+  + '<p>One thing to watch: Share copies what is on screen, so a hidden section is not in the text. The export says at the top which sections were left out, rather than letting them go missing without a word.</p>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>Reading the screens</summary><div class="gc">'
+  + '<p><b>Today</b> opens on what needs attention now. The three buttons at the top widen it to the next seven days or to everything you have saved.</p>'
+  + '<p><b>Matrix</b> shows the four boxes side by side. Tap a box heading to open that box full width; tap “All four” to come back.</p>'
+  + '<p><b>All</b> is the complete register with search and nine sort orders, including your own manual sequence.</p>'
+  + '<p>Tasks with no due date sit quietly under Everything, so they never crowd out dated work.</p>'
+  + '<p>Due today sits at the top on a plain background so nothing competes with it. The sections under it are shaded \u2014 pink for overdue, blue for check-ins, grey for the warning window \u2014 and those shades are mixed from whichever surface tint you have chosen, so they follow it rather than fight it.</p>'
+  + '<p>The coloured strip down the left of every task is its urgency box. Red dates are late, amber dates are today or inside the warning window.</p>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>Flags</summary><div class="gc">'
+  + '<p>Flags are free-form markers you can filter by from All tasks → Flagged only.</p><ul>'
+  + FLAGS.map(function(f){ return '<li><span class="gi gi-'+f.k+'">'+f.g+'</span> '+esc(f.n)+'</li>'; }).join('')
+  + '</ul></div></details>'
+
+  + '<details class="guide"><summary>Auto-backup on exit — how it really works</summary><div class="gc">'
+  + '<p>Turn this on in the panel above and Task Desk saves a backup by itself whenever you switch away from it or close the tab, no more often than the interval you pick.</p>'
+  + '<p>Two honest limits, because a webpage genuinely cannot do more than this on a phone: it always saves into your regular <b>Downloads</b> folder, never a folder you choose, and it cannot run on a schedule while the app is closed \u2014 only the act of leaving triggers the check. If the phone kills the app in the background rather than you switching away normally, that one save may be missed; the next time you leave it will catch up.</p>'
+  + '<p>Auto-backups are named <code>taskdesk-autobackup-\u2026json</code> so you can tell them apart from manual exports, and they pile up over time since the app has no way to delete its own old files. A weekly clear-out of Downloads is worth doing if you leave this on.</p>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>Backups — read this one</summary><div class="gc">'
+  + '<p>Your tasks live in your browser\u2019s storage for this file, not inside the HTML file itself. Emailing the file to someone does not send them your tasks.</p>'
+  + '<p>Backups from version 1.0 restore into this version without any conversion. Tasks that were saved before priority order existed are numbered automatically, earliest deadline first, and you can rearrange them from there.</p>'
+  + '<p>Clearing browsing data, clearing site data, or moving the file to a different folder can lose everything. Export a backup weekly. Restoring gives you the choice to merge with what is already there or replace it entirely.</p>'
+  + '<p>Keep the file in a fixed place — for example an app folder in internal storage — and open it from there each time so the browser recognises it as the same page.</p>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>Sharing a task between several people</summary><div class="gc">'
+  + '<p>On the task form, Delegated to is a row of name chips. Tap as many as the job needs \u2014 useful when a team gets put together for one job and dissolves afterwards. Tap a chip again to take that person off. Picking nobody leaves the task with you.</p>'
+  + '<p><b>+ new name</b> on that row adds someone to your People list and puts them on the task in one step, so you do not have to break off and go to Settings mid-entry.</p>'
+  + '<p>Lists stay readable by showing one or two names in full and \u201cDr Rao +2\u201d beyond that; the full list is in the task itself and in anything you share as text. Filtering by a person finds every task they are on, shared or not.</p>'
+  + '<p>Removing someone in Settings takes them off their tasks but leaves everyone else in place, and never deletes a task.</p>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>Monitoring open-ended work</summary><div class="gc">'
+  + '<p>Some work has no deadline but still cannot be forgotten \u2014 a file with another department, a vendor who owes a reply, a case that needs chasing until it closes. Open any task and switch on <b>Monitor this one</b>, then set how often you want to be prodded about it.</p>'
+  + '<p>Monitored tasks live on the <b>Watch</b> screen and stay there until you mark them done, whether or not they ever had a completion date. When a check-in falls due they also appear on Today under \u201cNeeds a check-in\u201d and are counted in the Due badge at the top.</p>'
+  + '<p>A deadline and a check-in are separate things, so a monitored task that is also due today appears twice on Today: once under Due today, once under Needs a check-in. That is deliberate \u2014 it is both a job for today and something to chase, and each list should be complete on its own. Deadline rows carry a blue \u201ccheck-in due\u201d tag so the repeat reads as intended. Tasks due further off are not repeated; the check-in section alone covers those. Text you share lists each task once whatever the screen shows.</p>'
+  + '<p>The two screens do different jobs. <b>Today</b> is where you act: the tick on a \u201cNeeds a check-in\u201d row means \u201cI have chased this today\u201d and resets the clock without closing the task. <b>Watch</b> is where you arrange: its arrows set the order these tasks appear in, and because that order is shared, moving something up on Watch moves it up on Today as well.</p>'
+  + '<p>You can also chase a task from inside it \u2014 open any monitored task and use <b>Checked in today</b>. That is the way to do it for a task whose deadline has already passed, since those sit under Overdue on Today rather than in the check-in group.</p>'
+  + '<p>A task never checked shows as due straight away, counting from the date it was created.</p>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>Sharing a list with someone</summary><div class="gc">'
+  + '<p>Every list screen has a <b>Share</b> button. It turns whatever is on screen \u2014 filters and all \u2014 into plain text you can paste into WhatsApp, email or a note.</p>'
+  + '<p>The usual way to brief one person: go to All, set the person filter to their name, tap Share. You get just their items. Three switches let you add or drop who each task is with, the urgency box, and the notes.</p>'
+  + '<p>The text is editable before you send it, so you can trim anything not meant for them. Copy puts it on the clipboard, Save writes a .txt into Downloads, and Share hands it to your phone\u2019s share sheet if it has one.</p>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>Colours</summary><div class="gc">'
+  + '<p>Settings \u2192 Appearance tints every surface in the app \u2014 pages, cards, task lists, panels, the tab bar \u2014 from one pastel choice, with a strength control if you want it barely there or quite pronounced.</p>'
+  + '<p>Settings \u2192 Box colours changes the four urgency colours across every screen at once. Six ready-made sets are there, or pick Custom and set each of the four yourself.</p>'
+  + '<p>You choose one strong colour per box; the pale pastel fill behind it is worked out from that automatically, and worked out again separately for dark mode, so a colour picked once stays readable in both.</p>'
+  + '<p>Flag icons keep their own fixed colours and are not affected by the palette — a red sign-off flag stays red whichever set you choose.</p>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>Putting it on your home screen</summary><div class="gc">'
+  + '<p>Open the file in Chrome from your Files app, then use the browser menu and choose “Add to Home screen”. It will open full screen like an app and still work with the phone in flight mode.</p>'
+  + '<p>An app icon is built into the file, so the shortcut should show a dark tile with a teal tick rather than the blank system page icon. Some launchers and some browsers ignore icons on local files and fall back to the plain one — that is the launcher\u2019s decision, not something the file can force. If you get the blank icon, try adding the shortcut from Chrome specifically.</p>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>Installing as an app</summary><div class="gc">'
+  + '<p>Android only offers a proper app install when a page is <i>served</i> rather than opened as a file \u2014 a browser security rule, not something the file can talk its way around. Served once from your own phone, Task Desk installs, caches itself, and then opens with the server switched off and the phone in flight mode.</p>'
+  + '<p>Settings \u2192 App install shows which way it is currently running and whether the offline cache has taken hold.</p>'
+  + '<p><b>The part that catches people out:</b> a browser keeps stored data separately for every address. Tasks saved while the file was opened from storage are <i>not</i> visible to the installed app, which counts as a different address. Export a backup first, restore it after installing, and check it arrived before entering anything new.</p>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>Where your data can travel</summary><div class="gc">'
+  + '<p>Task Desk itself never sends anything anywhere — it has no network code in it at all. There are exactly three ways information can leave, and all three are things you trigger by hand:</p>'
+  + '<ul><li><b>Backups and CSV</b> land in your Downloads folder as plain readable text. On Android, Downloads is shared storage that other apps with storage permission can read. If the task list carries names or anything sensitive, move backups somewhere private rather than leaving them there.</li>'
+  + '<li><b>Calendar export</b> is the big one. Entries you add to the phone calendar leave this app permanently, and most phone calendars sync to a Google or Microsoft account. Task titles and delegate names always go across; notes are excluded unless you switch them on in Settings.</li>'
+  + '<li><b>Pop-up reminders</b> are drawn by the browser on your device and go nowhere.</li></ul>'
+  + '</div></details>';
+}
+
+/* =========================================================
+   Export / import / calendar
+   ========================================================= */
+function download(name, text, mime){
+  var blob = new Blob([text], {type: mime || 'text/plain;charset=utf-8'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+}
+function stamp(){
+  var d = new Date();
+  return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());
+}
+function exportJSON(){
+  DB.meta.lastExport = nowStamp();
+  save();
+  download('taskdesk-backup-'+stamp()+'.json', JSON.stringify(DB, null, 2), 'application/json');
+  toast('Backup file created');
+  renderSettings();
+}
+/* ---------- silent auto-backup, triggered when the page is about to be left ---------- */
+var FREQ_HOURS = { every: 0, daily: 20, d3: 68, weekly: 156 };
+var lastAutoRun = 0;
+function autoBackupIfDue(){
+  var ab = DB.settings.autoBackup;
+  if(!ab || !ab.on) return;
+  if(!DB.tasks.length) return;
+  /* visibilitychange and pagehide can both fire on the way out; with the
+     'every time' setting the interval gate is zero, so without this the
+     app wrote two identical files every time you closed it. */
+  if(Date.now() - lastAutoRun < 5000) return;
+  var need = FREQ_HOURS[ab.freq] != null ? FREQ_HOURS[ab.freq] : FREQ_HOURS.daily;
+  var last = DB.meta.lastAutoExport ? new Date(DB.meta.lastAutoExport).getTime() : 0;
+  var hoursSince = (Date.now() - last) / 3600000;
+  if(last && hoursSince < need) return;
+  try {
+    lastAutoRun = Date.now();
+    download('taskdesk-autobackup-'+stamp()+'.json', JSON.stringify(DB, null, 2), 'application/json');
+    DB.meta.lastAutoExport = nowStamp();
+    save();
+  } catch(e){ /* best effort only — never block the user leaving the page */ }
+}
+function csvCell(v){
+  v = String(v == null ? '' : v);
+  return '"' + v.replace(/"/g,'""').replace(/\r?\n/g,' ') + '"';
+}
+function exportCSV(){
+  var head = ['Description','Urgency box','Created','Due','Delegated to','Warn days before','Flags','Status','Notes'];
+  var lines = [head.map(csvCell).join(',')];
+  DB.tasks.forEach(function(t){
+    lines.push([
+      t.desc, QMAP[t.quad].n, t.created, t.due, whoFull(t), t.remind,
+      t.flags.map(function(f){ return FMAP[f] ? FMAP[f].n : f; }).join('; '),
+      t.done ? 'Done' : statusOf(t), t.notes
+    ].map(csvCell).join(','));
+  });
+  download('taskdesk-tasks-'+stamp()+'.csv', '\ufeff'+lines.join('\r\n'), 'text/csv;charset=utf-8');
+  toast('CSV created');
+}
+function icsEsc(s){
+  return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+}
+function fold(line){
+  if(line.length <= 73) return line;
+  var out = line.slice(0,73), rest = line.slice(73);
+  while(rest.length > 72){ out += '\r\n ' + rest.slice(0,72); rest = rest.slice(72); }
+  return out + '\r\n ' + rest;
+}
+function exportICS(list){
+  var dated = list.filter(function(t){ return t.due && !t.done; });
+  if(!dated.length){ toast('Nothing with a future due date to export'); return; }
+  var now = new Date();
+  var dtstamp = now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'
+              + pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
+  var L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Task Desk//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  dated.forEach(function(t){
+    var d0 = t.due.replace(/-/g,'');
+    var d1 = addDaysISO(t.due, 1).replace(/-/g,'');
+    L.push('BEGIN:VEVENT');
+    L.push('UID:'+t.id+'@taskdesk');
+    L.push('DTSTAMP:'+dtstamp);
+    L.push('DTSTART;VALUE=DATE:'+d0);
+    L.push('DTEND;VALUE=DATE:'+d1);
+    L.push(fold('SUMMARY:'+icsEsc('Task due: '+t.desc.slice(0,120))));
+    /* Calendar entries leave this app entirely: once imported they live in
+       the phone's calendar, which for most people syncs to a cloud account.
+       Notes are the most sensitive field, so they are opt-in only.        */
+    var desc = QMAP[t.quad].n + ((t.whos||[]).length ? ' | Delegated to ' + whoFull(t) : ' | Not delegated');
+    if(t.notes && DB.settings.icsNotes) desc += ' | ' + t.notes;
+    L.push(fold('DESCRIPTION:'+icsEsc(desc)));
+    L.push('TRANSP:TRANSPARENT');
+    if(t.remind > 0){
+      var hrs = t.remind * 24 - 9;
+      L.push('BEGIN:VALARM','TRIGGER:-PT'+hrs+'H','ACTION:DISPLAY',
+             fold('DESCRIPTION:'+icsEsc('Coming up in '+t.remind+' day(s): '+t.desc.slice(0,90))),'END:VALARM');
+    }
+    L.push('BEGIN:VALARM','TRIGGER:PT9H','ACTION:DISPLAY',
+           fold('DESCRIPTION:'+icsEsc('Due today: '+t.desc.slice(0,90))),'END:VALARM');
+    L.push('END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  download('taskdesk-'+stamp()+'.ics', L.join('\r\n'), 'text/calendar;charset=utf-8');
+  toast(dated.length + ' due date' + (dated.length===1?'':'s') + ' exported — open the file to add them');
+}
+function importFile(file){
+  var r = new FileReader();
+  r.onload = function(){
+    var d;
+    try { d = JSON.parse(r.result); }
+    catch(e){ toast('That file is not a Task Desk backup'); return; }
+    if(!d || !Array.isArray(d.tasks)){ toast('That file has no tasks in it'); return; }
+    ask({
+      title: 'Restore ' + d.tasks.length + ' tasks',
+      text: 'Type MERGE to add them to what you already have, or REPLACE to wipe this device and use the file instead.',
+      input: true, placeholder: 'MERGE or REPLACE', yes: 'Restore'
+    }).then(function(v){
+      if(!v) return;
+      v = v.toUpperCase();
+      if(v === 'REPLACE'){
+        DB.tasks = d.tasks.map(normalise);
+        DB.people = Array.isArray(d.people) ? normalisePeople(d.people) : DB.people;
+        if(d.settings) for(var k in d.settings) DB.settings[k] = d.settings[k];
+        dedupeIds(); sanitiseSettings(); fixOrders();
+        save(); applyTheme(); render();
+        toast('Restored ' + DB.tasks.length + ' tasks');
+      } else if(v === 'MERGE'){
+        var have = {}; DB.tasks.forEach(function(t){ have[t.id] = t; });
+        var added = 0, updated = 0;
+        d.tasks.map(normalise).forEach(function(t){
+          if(have[t.id]){
+            if(t.updated > have[t.id].updated){
+              for(var k in t) have[t.id][k] = t[k];
+              updated++;
+            }
+          } else { DB.tasks.push(t); added++; }
+        });
+        normalisePeople(d.people).forEach(function(p){ if(DB.people.indexOf(p) === -1) DB.people.push(p); });
+        dedupeIds(); sanitiseSettings(); fixOrders();
+        save(); applyTheme(); render();
+        toast(added + ' added, ' + updated + ' updated');
+      } else {
+        toast('Nothing changed — type MERGE or REPLACE exactly');
+      }
+    });
+  };
+  r.readAsText(file);
+}
+
+/* =========================================================
+   Settings wiring
+   ========================================================= */
+function wireSettings(){
+  var inst = $('bInstall');
+  if(inst){
+    inst.onclick = function(){
+      if(!deferredInstall) return;
+      deferredInstall.prompt();
+      deferredInstall.userChoice.then(function(){ deferredInstall = null; renderSettings(); })['catch'](function(){});
+    };
+  }
+  var upd = $('bUpdate');
+  if(upd){
+    upd.onclick = function(){
+      if(!swWaiting) return;
+      swWaiting.postMessage('skipWaiting');
+      setTimeout(function(){ location.reload(); }, 300);
+    };
+  }
+  $('bExp').onclick = exportJSON;
+  $('bCsv').onclick = exportCSV;
+  $('bIcsAll').onclick = function(){ exportICS(DB.tasks); };
+  $('bImp').onclick = function(){ $('fileIn').value = ''; $('fileIn').click(); };
+
+  $('bAddP').onclick = function(){
+    ask({title:'Add a name', text:'This name appears in the “Delegated to” list.', input:true, placeholder:'e.g. Dr Sharma', yes:'Add'})
+      .then(function(v){
+        if(!v) return;
+        if(DB.people.indexOf(v) > -1){ toast('That name is already on the list'); return; }
+        DB.people.push(v); save(); renderSettings(); toast('Added ' + v);
+      });
+  };
+  var rens = $('setOut').querySelectorAll('[data-ren]');
+  for(var i=0;i<rens.length;i++){
+    (function(btn){
+      btn.onclick = function(){
+        var idx = +btn.getAttribute('data-ren'), old = DB.people[idx];
+        ask({title:'Rename', text:'Tasks already given to ' + old + ' will follow the new name.', input:true, value:old, yes:'Rename'})
+          .then(function(v){
+            if(!v || v === old) return;
+            DB.people[idx] = v;
+            DB.tasks.forEach(function(t){
+              var w = t.whos || [];
+              var i = w.indexOf(old);
+              if(i > -1){
+                /* if the new name is already on the task, renaming would
+                   duplicate it, so drop the old entry instead */
+                if(w.indexOf(v) > -1) w.splice(i, 1); else w[i] = v;
+                t.who = w[0] || '';
+              }
+            });
+            save(); renderSettings(); toast('Renamed');
+          });
+      };
+    })(rens[i]);
+  }
+  var rems = $('setOut').querySelectorAll('[data-rem]');
+  for(var j=0;j<rems.length;j++){
+    (function(btn){
+      btn.onclick = function(){
+        var idx = +btn.getAttribute('data-rem'), nm = DB.people[idx];
+        var c = DB.tasks.filter(function(t){ return hasWho(t, nm); }).length;
+        ask({
+          title:'Remove ' + nm + '?',
+          text: c ? c + ' task(s) mention this person. They are taken off those tasks; anyone else sharing a task stays on it, and no task is deleted.' : 'The name is removed from the list.',
+          yes:'Remove', danger:true
+        }).then(function(v){
+          if(!v) return;
+          DB.people.splice(idx,1);
+          DB.tasks.forEach(function(t){
+            var w = t.whos || [];
+            var i = w.indexOf(nm);
+            if(i > -1){ w.splice(i, 1); t.who = w[0] || ''; }
+          });
+          save(); renderSettings(); toast('Removed');
+        });
+      };
+    })(rems[j]);
+  }
+
+  $('setRemind').onchange = function(){
+    var n = parseInt(this.value, 10);
+    if(isNaN(n) || n < 0) n = 0;
+    DB.settings.remindDays = n; save(); toast('Default warning window: ' + n + ' day(s)');
+  };
+  var icsN = $('bIcsNotes');
+  if(icsN){
+    icsN.onclick = function(){
+      DB.settings.icsNotes = !DB.settings.icsNotes;
+      save(); renderSettings();
+      toast(DB.settings.icsNotes ? 'Notes will be included in calendar export' : 'Notes kept out of calendar export');
+    };
+  }
+  $('bTheme').onclick = function(){
+    DB.settings.theme = DB.settings.theme === 'dark' ? 'light' : 'dark';
+    save(); applyTheme(); renderSettings();
+  };
+  var surfBtns = $('setOut').querySelectorAll('[data-surf]');
+  for(var si=0; si<surfBtns.length; si++){
+    (function(btn){
+      btn.onclick = function(){
+        DB.settings.surface = btn.getAttribute('data-surf');
+        save(); applySurface(); renderSettings();
+      };
+    })(surfBtns[si]);
+  }
+  var sAmt = $('surfAmt');
+  if(sAmt){
+    sAmt.onchange = function(){
+      DB.settings.surfaceStrength = parseFloat(this.value);
+      save(); applySurface(); renderSettings();
+    };
+  }
+  var palBtns = $('setOut').querySelectorAll('[data-pal]');
+  for(var pi=0; pi<palBtns.length; pi++){
+    (function(btn){
+      btn.onclick = function(){
+        if(!DB.settings.palette) DB.settings.palette = {id:'ledger', custom:PALETTES.ledger.c.slice()};
+        DB.settings.palette.id = btn.getAttribute('data-pal');
+        if(DB.settings.palette.id === 'custom' && !Array.isArray(DB.settings.palette.custom)){
+          DB.settings.palette.custom = paletteColors();
+        }
+        save(); applyPalette(); renderSettings();
+      };
+    })(palBtns[pi]);
+  }
+  var pcs = $('setOut').querySelectorAll('[data-pc]');
+  for(var ci=0; ci<pcs.length; ci++){
+    (function(inp){
+      inp.oninput = function(){
+        var idx = parseInt(inp.getAttribute('data-pc'), 10);
+        if(!DB.settings.palette.custom) DB.settings.palette.custom = paletteColors();
+        DB.settings.palette.custom[idx] = safeHex(inp.value, PALETTES.ledger.c[idx]);
+        DB.settings.palette.id = 'custom';
+        save(); applyPalette();
+      };
+    })(pcs[ci]);
+  }
+  var palReset = $('bPalReset');
+  if(palReset){
+    palReset.onclick = function(){
+      DB.settings.palette.custom = PALETTES.ledger.c.slice();
+      save(); applyPalette(); renderSettings();
+      toast('Custom colours reset');
+    };
+  }
+
+  var abT = $('bAbToggle');
+  if(abT){
+    abT.onclick = function(){
+      if(!DB.settings.autoBackup) DB.settings.autoBackup = {on:false, freq:'daily'};
+      DB.settings.autoBackup.on = !DB.settings.autoBackup.on;
+      if(DB.settings.autoBackup.on && !DB.settings.autoBackup.freq) DB.settings.autoBackup.freq = 'daily';
+      save(); renderSettings();
+      toast(DB.settings.autoBackup.on ? 'Auto-backup turned on' : 'Auto-backup turned off');
+    };
+  }
+  var abF = $('abFreq');
+  if(abF){
+    abF.onchange = function(){
+      DB.settings.autoBackup.freq = this.value;
+      save(); renderSettings();
+    };
+  }
+  $('bNotif').onclick = function(){
+    if(!('Notification' in window)){ toast('This browser has no pop-up reminders'); return; }
+    Notification.requestPermission().then(function(p){
+      toast(p === 'granted' ? 'Pop-ups on — they show while the page is open' : 'Pop-ups stayed off');
+      if(p === 'granted') notifyDue();
+    });
+  };
+  $('bPurge').onclick = function(){
+    var cut = addDaysISO(todayISO(), -90);
+    var old = DB.tasks.filter(function(t){ return t.done && t.doneAt && t.doneAt.slice(0,10) < cut; });
+    if(!old.length){ toast('Nothing old enough to clear'); return; }
+    ask({title:'Clear ' + old.length + ' task(s)?', text:'Only tasks completed more than 90 days ago are removed.', yes:'Clear', danger:true})
+      .then(function(v){
+        if(!v) return;
+        DB.tasks = DB.tasks.filter(function(t){ return !(t.done && t.doneAt && t.doneAt.slice(0,10) < cut); });
+        save(); renderSettings(); toast('Cleared ' + old.length);
+      });
+  };
+  $('bWipe').onclick = function(){
+    ask({title:'Erase everything?', text:'Type ERASE to delete every task, every name and every setting on this device. Export a backup first if there is any doubt.', input:true, placeholder:'ERASE', yes:'Erase', danger:true})
+      .then(function(v){
+        if(v !== 'ERASE'){ if(v) toast('Nothing erased'); return; }
+        DB = blankDB(); save(); applyTheme(); render(); toast('Everything erased');
+      });
+  };
+}
+
+/* =========================================================
+   Colour palettes for the four urgency boxes
+   One accent colour per box is stored; the soft pastel fill behind it is
+   derived, so light and dark themes both stay legible from the same setting
+   and a custom colour never has to be picked twice.
+   ========================================================= */
+var PALETTES = {
+  ledger:  {n:'Ledger (default)', c:['#a92019','#0f6b6b','#9a5b00','#54657a']},
+  meadow:  {n:'Meadow',           c:['#2e7d32','#00695c','#827717','#4e6470']},
+  blossom: {n:'Blossom',          c:['#b4326e','#7b4bb7','#b06a1f','#6b7b8c']},
+  ocean:   {n:'Ocean',            c:['#1565a0','#00796b','#4a5fa5','#5a6b7c']},
+  sand:    {n:'Sand',             c:['#9c5b2c','#7a6a2f','#8a4b3a','#6b6156']},
+  vivid:   {n:'Vivid',            c:['#c62828','#1976d2','#ef6c00','#6a1b9a']}
+};
+/* Surface tints recolour the whole app, not just the urgency boxes: page,
+   cards, rows, panels, sheets and the tab bar all derive from one hue. */
+var SURFACES = {
+  slate:    {n:'Cool grey (default)', h:'#8aa0b4'},
+  cream:    {n:'Cream',               h:'#c9a86a'},
+  mint:     {n:'Mint',                h:'#68b48f'},
+  rose:     {n:'Rose',                h:'#d18a9c'},
+  sky:      {n:'Sky',                 h:'#7aa8d8'},
+  sand:     {n:'Sand',                h:'#c19a76'},
+  lavender: {n:'Lavender',            h:'#a394d0'},
+  sage:     {n:'Sage',                h:'#9aab84'}
+};
+var HEX_RE = /^#[0-9a-fA-F]{6}$/;
+function safeHex(v, fallback){ return (typeof v === 'string' && HEX_RE.test(v)) ? v.toLowerCase() : fallback; }
+function hexToRgb(h){
+  return [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+}
+function mixHex(a, b, t){
+  var A = hexToRgb(a), B = hexToRgb(b), o = '#';
+  for(var i=0;i<3;i++){
+    var v = Math.round(A[i] + (B[i] - A[i]) * t);
+    if(v < 0) v = 0; if(v > 255) v = 255;
+    o += (v < 16 ? '0' : '') + v.toString(16);
+  }
+  return o;
+}
+function paletteColors(){
+  var p = DB.settings.palette || {};
+  var base = (p.id === 'custom' && Array.isArray(p.custom)) ? p.custom : (PALETTES[p.id] ? PALETTES[p.id].c : PALETTES.ledger.c);
+  var out = [];
+  for(var i=0;i<4;i++) out.push(safeHex(base[i], PALETTES.ledger.c[i]));
+  return out;
+}
+function applySurface(){
+  var s = DB.settings;
+  var sid = SURFACES[s.surface] ? s.surface : 'slate';
+  var hue = SURFACES[sid].h;
+  var dark = s.theme === 'dark';
+  var root = document.documentElement;
+  var amt = (typeof s.surfaceStrength === 'number') ? s.surfaceStrength : 1;
+  if(amt < 0) amt = 0; if(amt > 2) amt = 2;
+
+  var cardCol;
+  if(dark){
+    cardCol = mixHex('#18232f', hue, 0.06 * amt);
+    root.style.setProperty('--paper',     mixHex('#111a23', hue, 0.05 * amt));
+    root.style.setProperty('--card',      cardCol);
+    root.style.setProperty('--line',      mixHex('#2c3a48', hue, 0.10 * amt));
+    root.style.setProperty('--line-soft', mixHex('#22303d', hue, 0.08 * amt));
+  } else {
+    cardCol = mixHex('#ffffff', hue, 0.045 * amt);
+    root.style.setProperty('--paper',     mixHex('#eef1f4', hue, 0.14 * amt));
+    root.style.setProperty('--card',      cardCol);
+    root.style.setProperty('--line',      mixHex('#d3dae1', hue, 0.16 * amt));
+    root.style.setProperty('--line-soft', mixHex('#e6ebef', hue, 0.14 * amt));
+  }
+  /* Section tints are mixed into whatever the card colour currently is, rather
+     than being fixed pastels. That way they follow the chosen surface tint and
+     stay legible in dark mode instead of glowing against it. Due today is
+     deliberately left as the plain card colour. */
+  root.style.setProperty('--tint-od',   mixHex(cardCol, '#d1607f', dark ? 0.26 : 0.14));
+  root.style.setProperty('--tint-chk',  mixHex(cardCol, '#5183cf', dark ? 0.26 : 0.13));
+  root.style.setProperty('--tint-warn', mixHex(cardCol, '#7f8b99', dark ? 0.28 : 0.15));
+  root.style.setProperty('--chk-ink', dark ? '#8fbaf5' : '#2a5da6');
+}
+function applyPalette(){
+  var cols = paletteColors();
+  var dark = DB.settings.theme === 'dark';
+  var root = document.documentElement;
+  for(var i=0;i<4;i++){
+    var hex = cols[i];
+    var accent = dark ? mixHex(hex, '#ffffff', 0.42) : hex;
+    var soft   = dark ? mixHex(hex, '#0b131b', 0.80) : mixHex(hex, '#ffffff', 0.88);
+    root.style.setProperty('--q'+(i+1), accent);
+    root.style.setProperty('--q'+(i+1)+'s', soft);
+  }
+}
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', DB.settings.theme === 'dark' ? 'dark' : 'light');
+  applySurface();
+  applyPalette();
+}
+
+function notifyDue(){
+  if(!('Notification' in window) || Notification.permission !== 'granted') return;
+  var od = DB.tasks.filter(function(t){ return !t.done && statusOf(t) === 'overdue'; }).length;
+  var td = DB.tasks.filter(function(t){ return !t.done && statusOf(t) === 'today'; }).length;
+  var sn = DB.tasks.filter(function(t){ return !t.done && statusOf(t) === 'soon'; }).length;
+  if(!od && !td && !sn) return;
+  var parts = [];
+  if(od) parts.push(od + ' overdue');
+  if(td) parts.push(td + ' due today');
+  if(sn) parts.push(sn + ' coming up');
+  try { new Notification('Task Desk', {body: parts.join(', '), tag: 'taskdesk-due'}); } catch(e){}
+}
+
+/* =========================================================
+   Progressive web app plumbing
+   All of this is optional. Opened straight off the filesystem the browser
+   forbids service workers, so every branch below simply does nothing and the
+   app behaves exactly as the single-file version always has.
+   ========================================================= */
+var deferredInstall = null;
+var swReg = null;
+var swWaiting = null;
+
+function isStandalone(){
+  try {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+           navigator.standalone === true;
+  } catch(e){ return false; }
+}
+function runMode(){
+  if(location.protocol === 'file:') return 'file';
+  return isStandalone() ? 'installed' : 'browser';
+}
+function registerSW(){
+  if(!('serviceWorker' in navigator)) return;
+  if(location.protocol === 'file:') return;   /* not permitted, and not needed */
+  navigator.serviceWorker.register('sw.js').then(function(reg){
+    swReg = reg;
+    if(reg.waiting) swWaiting = reg.waiting;
+    reg.addEventListener('updatefound', function(){
+      var nw = reg.installing;
+      if(!nw) return;
+      nw.addEventListener('statechange', function(){
+        if(nw.state === 'installed' && navigator.serviceWorker.controller){
+          swWaiting = nw;
+          if(view === 'set') renderSettings();
+          toast('An update is ready \u2014 see Settings');
+        }
+      });
+    });
+    if(view === 'set') renderSettings();
+  })['catch'](function(){ /* stays a plain page; nothing breaks */ });
+}
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredInstall = e;
+  if(view === 'set') renderSettings();
+});
+window.addEventListener('appinstalled', function(){
+  deferredInstall = null;
+  if(view === 'set') renderSettings();
+  toast('Installed \u2014 open it from your home screen');
+});
+
+/* =========================================================
+   Events and start-up
+   ========================================================= */
+document.addEventListener('click', function(e){
+  if(Date.now() - dragEndAt < 400){ e.preventDefault(); e.stopPropagation(); return; }
+  var b = e.target.closest ? e.target.closest('button') : null;
+  if(!b) return;
+
+  if(b.parentNode && b.parentNode.id === 'tabbar'){ go(b.getAttribute('data-go')); return; }
+
+  if(b.id === 'bellBtn'){
+    go('dash');
+    document.querySelectorAll('#scopeSeg button').forEach(function(x){ x.classList.remove('on'); });
+    document.querySelector('#scopeSeg button[data-scope="today"]').classList.add('on');
+    render();
+    return;
+  }
+  if(b.hasAttribute('data-dismiss')){
+    setDismissed(b.getAttribute('data-dismiss'), true);
+    renderDash();
+    return;
+  }
+  if(b.hasAttribute('data-restore')){
+    var rk = b.getAttribute('data-restore');
+    if(rk === '__all'){
+      var ds = dismissState();
+      ds.keys = [];
+      save();
+    } else {
+      setDismissed(rk, false);
+    }
+    renderDash();
+    return;
+  }
+  if(b.id === 'dashHideAll'){
+    var st = dismissState();
+    var all = ['overdue','checkin','warning','later','nodate','done'];
+    var anyLeft = all.some(function(k){ return st.keys.indexOf(k) === -1; });
+    if(anyLeft){
+      st.keys = all.slice();
+      toast('Hidden until tomorrow \u2014 Due today stays');
+    } else {
+      st.keys = [];
+      toast('All sections back');
+    }
+    save();
+    renderDash();
+    return;
+  }
+  if(b.hasAttribute('data-rev')){
+    var rrow = b.closest('.row[data-id]');
+    if(rrow) markReviewed(rrow.getAttribute('data-id'));
+    return;
+  }
+  if(b.hasAttribute('data-mv')){
+    var mrow = b.closest('.row[data-id]');
+    if(mrow) moveTask(mrow, b.getAttribute('data-mv'));
+    return;
+  }
+  if(b.parentNode && b.parentNode.id === 'orderSeg'){
+    document.querySelectorAll('#orderSeg button').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on'); renderDash(); return;
+  }
+  if(b.parentNode && b.parentNode.id === 'scopeSeg'){
+    document.querySelectorAll('#scopeSeg button').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on'); renderDash(); return;
+  }
+
+  var act = b.getAttribute('data-act');
+  if(act){
+    var host = b.closest('[data-id]');
+    if(!host) return;
+    var id = host.getAttribute('data-id');
+    if(act === 'toggle') toggleDone(id);
+    if(act === 'edit') openSheet(id);
+    return;
+  }
+
+  if(b.classList.contains('qhead')){
+    var qk = b.getAttribute('data-quad');
+    mxFocus = (mxFocus === qk) ? null : qk;
+    renderMatrix(); return;
+  }
+  if(b.id === 'mxReset'){ mxFocus = null; renderMatrix(); return; }
+
+  if(b.hasAttribute('data-q')){ formQuad = b.getAttribute('data-q'); paintQuadPick(); return; }
+  if(b.hasAttribute('data-f')){
+    var fk = b.getAttribute('data-f'), i = formFlags.indexOf(fk);
+    if(i > -1) formFlags.splice(i,1); else formFlags.push(fk);
+    paintFlagChips(); return;
+  }
+  if(b.hasAttribute('data-add')){
+    var v = b.getAttribute('data-add');
+    $('fDue').value = (v === 'clear') ? '' : addDaysISO(todayISO(), parseInt(v,10));
+    return;
+  }
+  if(b.id === 'dashExport' || b.id === 'listExport' || b.id === 'mxExport' || b.id === 'wExport'){
+    openExport(); return;
+  }
+  if(b.id === 'exClose'){ closeExport(); return; }
+  if(b.id === 'optWho'){ exportOpts.who = !exportOpts.who; b.classList.toggle('on', exportOpts.who); refreshExport(); return; }
+  if(b.id === 'optQuad'){ exportOpts.quad = !exportOpts.quad; b.classList.toggle('on', exportOpts.quad); refreshExport(); return; }
+  if(b.id === 'optNotes'){ exportOpts.notes = !exportOpts.notes; b.classList.toggle('on', exportOpts.notes); refreshExport(); return; }
+  if(b.id === 'exCopy'){
+    var ta = $('exText');
+    ta.select(); ta.setSelectionRange(0, 999999);
+    var done = false;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ta.value).then(function(){ toast('Copied'); }).catch(function(){
+        try { document.execCommand('copy'); toast('Copied'); } catch(e){ toast('Select the text and copy manually'); }
+      });
+      done = true;
+    }
+    if(!done){
+      try { document.execCommand('copy'); toast('Copied'); } catch(e){ toast('Select the text and copy manually'); }
+    }
+    return;
+  }
+  if(b.id === 'exSave'){
+    download('taskdesk-list-' + stamp() + '.txt', $('exText').value, 'text/plain;charset=utf-8');
+    toast('Saved to Downloads'); return;
+  }
+  if(b.id === 'exShare'){
+    if(navigator.share){
+      navigator.share({title: exportModel.title, text: $('exText').value}).catch(function(){});
+    }
+    return;
+  }
+  if(b.id === 'fWhoAdd'){
+    ask({title:'Add a name', text:'It joins your People list and is picked for this task.',
+         input:true, placeholder:'e.g. Dr Sharma', yes:'Add'})
+      .then(function(v){
+        if(!v) return;
+        if(DB.people.indexOf(v) === -1){ DB.people.push(v); save(); }
+        if(formWhos.indexOf(v) === -1) formWhos.push(v);
+        paintWhoChips();
+      });
+    return;
+  }
+  if(b.hasAttribute('data-w')){
+    var nm = b.getAttribute('data-w');
+    var wi = formWhos.indexOf(nm);
+    if(wi > -1) formWhos.splice(wi, 1); else formWhos.push(nm);
+    paintWhoChips();
+    return;
+  }
+  if(b.id === 'fMonitor'){
+    formMonitor = !formMonitor;
+    paintMonitor(editingId ? taskById(editingId) : null);
+    return;
+  }
+  if(b.id === 'shSave'){ saveSheet(); return; }
+  if(b.id === 'shCancel'){ closeSheet(); return; }
+});
+
+['dashQuad','dashWho','dashDone'].forEach(function(id){
+  document.addEventListener('change', function(e){ if(e.target.id === id) renderDash(); });
+});
+document.addEventListener('change', function(e){
+  if(e.target.id === 'wWho' || e.target.id === 'wDone') renderWatch();
+  if(e.target.id === 'mxWho' || e.target.id === 'mxDone') renderMatrix();
+  if(e.target.id === 'sortBy' || e.target.id === 'listStatus' ||
+     e.target.id === 'listQuad' || e.target.id === 'listWho') renderList();
+  if(e.target.id === 'fileIn' && e.target.files && e.target.files[0]) importFile(e.target.files[0]);
+});
+document.addEventListener('input', function(e){ if(e.target.id === 'q') renderList(); });
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape'){
+    if($('modal').classList.contains('on')) $('mNo').click();
+    else if($('exSheet').classList.contains('on')) closeExport();
+    else if($('sheet').classList.contains('on')) closeSheet();
+  }
+});
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden){ autoBackupIfDue(); }
+  else { render(); }
+});
+window.addEventListener('pagehide', function(){ autoBackupIfDue(); });
+
+(function init(){
+  load();
+  applyTheme();
+  if(DB.settings.firstRun && !DB.tasks.length){
+    DB.settings.firstRun = false;
+    DB.tasks.push(normalise({
+      desc:'Read the user guide in Settings, then delete this task',
+      created: todayISO(), due: todayISO(), quad:'q2', remind:1
+    }));
+    save();
+  }
+  render();
+  registerSW();
+  setTimeout(notifyDue, 1500);
+  setInterval(function(){ render(); }, 60*60*1000);
+})();
+</script>
+</body>
+</html>

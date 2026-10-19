@@ -1,0 +1,13 @@
+{
+  "appId": "com.taskdesk.app",
+  "appName": "Task Desk",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false,
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}
