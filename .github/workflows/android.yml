@@ -91,13 +91,17 @@ jobs:
 
       - name: Build the release APK
         env:
-          # versionCode must increase on every build or Android refuses the
-          # upgrade; versionName is what the user sees and tracks the app.
-          ANDROID_VERSION_CODE: ${{ 20100 + github.run_number }}
+          # versionName is what the user sees and tracks the app.
           ANDROID_VERSION_NAME: ${{ env.APP_VERSION }}
         working-directory: android
         run: |
+          set -euo pipefail
           chmod +x gradlew
+          # versionCode must increase on every build or Android refuses the
+          # upgrade. Workflow expressions cannot do arithmetic, so the offset
+          # that keeps these ahead of any earlier numbering is applied here.
+          export ANDROID_VERSION_CODE="$(( 20100 + GITHUB_RUN_NUMBER ))"
+          echo "versionCode=$ANDROID_VERSION_CODE versionName=$ANDROID_VERSION_NAME"
           ./gradlew assembleRelease --no-daemon --stacktrace
 
       - name: Collect the APK
