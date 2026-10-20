@@ -2,18 +2,35 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#16212e">
 <title>Task Desk</title>
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAFUUlEQVR42rWXbYhc5RXHf+d5njt3MndnJ+uyL7HRmNhYbRQiWgShKbQqhVDfMBIQQym1hWIp+EH7waqgxSpF1E+1lSL9knbVNAmVVk1E0JoWKqZrQrPmZXeT1N1k47qbye7M7L33Of1wZ5Ju1szMyubAA8NceP7/c87/nOccITMD+N7V1/aBeQiR21H9GiAsjSkiQ6juBP/cyeF9JxqY0vjRc8W628S434mYy1GPqrKUJiIgBlV/VH3ywMTI/rcAIwC9l1/3HQncrgzYpyBmCb0/FwXUixiLGDRObjl59OPd0v/V9T0+TfciZgXqPYjlopqmiDGoHzPWrreFUu/jYtx30dSDWAGMydzXi0JADKgX40rqvTpFN4l6rWeJxEOl5nFGyAcyP4eL8bOphkRQr4push1d/c/X75fEK6WC5YUtvUShYe9ojdAJiJAkCWnq8b71UfVY2zSTkrGQLlePtIhAJVZuujRg881Foryw9YMyIkK1WmP58uU4azPP5MIyExGSNGVqaoowDFtVk7r/V3sjBadnPbM1xTnD6fIZNm+6i2ef+gUzs1WMEZox8F6JCnkefvRJtg5so1TqJE19M0EsjI01jQJd+lo831yzj2nqKRY7eH37X9j97vuLTkGxWGzmfWsCDTWHYUi5XKbd5ihCO/lvj0DD8mHYAjWLWAP0fHCpa0e9XxwBEWFuLmby86mmelCg2BERBMFCz0VIKjVIPSafQ4xpj4CIEMcxK1b08+AdGxGR+uVy3kOX/f/69jcYGx+fR0KMIZmpcNldt1BY2cfhV7ajcZy1W9XmBKw1lMsz/PTu23nskZ+1TJO1lqd+9Rw9Pd0kSYrYDLxz7SpW37cRV4wY37WH6QPDuEIebUUgTT3FjoiBbTtJ07StCBSLHZnyRdA4xUXLuPKBe3DFiGN/3sXpT0Zwy8KzWnCtKiAIAsbGxnn61y8uSgNiDXG5ytofbeKS669m8qMDDP9hJ2LtvEeurTIMgoC+nu4LfAetX9moggx8lu4b13Hpxm9S+2yawy+/RlKp4qJl2cO7mDL0qnw+W134PCvkA0fgDOo1YyOCn0vIdXWy5vt34qICh/+4jen/HCEoFdE0XWQjApwIG1b2YkXOkVDFWsPQ+GeMT58hF+YwYS6LRG2Oq36ymdLX13DqH4Mc2/EOrqOwoAe0JOCMMF2LeeiGq/nlrd+AanzukajbK7WUF8IC5R27mTo4Cl7p3XAj/d++icqnExx8aQBNEkw+XDwBr5B3hn+dmOTtA6PEXs8KUY0QVGp8eNsGVl17Ff6aNex75mWqE5Osvv97iHOM/OmvzIx++oWhvyABBVKfgXtVOqzln2OnuHPHe/NSICKktTm6h46z/tEfk+vtYt3Pf0h8+gyFr/Rx6oOPGPvb3wmK0QXBG/uAzsu3gc6CoRBmYArknaMzFxAFjo76iZylVCxQOXyMwSd/Q3lohPCSEoWV/cz+9wQHXxpArGk1V6qNuvqeONvJBM5Ulb5Ox5v/nmX/8TlyTuql9gVHFZPPUT05yak9gxTXriK6rJ+Dvx1gavATXFQA75t3+57V1x0xYq5QVRUwiYdKvHAobXqLNaS1OWw+JFrZT3n4eKsh1ouIePUjRpBXs7cya7LOQOcyQyHX/iykqccEARonTA8NtzFBqyJGBHl1aRcTycSpXtteTMz4ob0TpGwRMSJiLGj6pXcSpRm4gqYixooYIWXL+KG9ExYwM9MnjxRK3XsQ8y0xtksuwiwqIiLGGkWPqo/vnRjdtwswtu6tmZ2aOBQt79mK4hHpBrqXfj33vwf/g4mR/YONrfx/KHyhUZUaApkAAAAASUVORK5CYII=">
 <link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
-<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Task Desk">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="application-name" content="Task Desk">
-<link rel="manifest" href="manifest.webmanifest">
 <style>
+/* ---------- native app shell ----------
+   This runs in its own window, not a browser tab. Zoom, the text-selection
+   callout and the rubber-band overscroll glow are all browser furniture and
+   are turned off here; inputs keep normal selection so editing still works. */
+html{
+  overscroll-behavior:none;
+  touch-action:manipulation;
+}
+body{
+  overscroll-behavior:none;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  -webkit-tap-highlight-color:transparent;
+}
+input,textarea,select,[contenteditable]{
+  -webkit-user-select:text;
+  user-select:text;
+  -webkit-touch-callout:default;
+}
 :root{
   --ink:#16212e;
   --ink-2:#2b3a4a;
@@ -610,8 +627,8 @@ html[data-theme="dark"] #toast{background:var(--teal);color:#0b131b}
 <input type="file" id="fileIn" accept=".json,application/json" class="hidden">
 <script>
 /* =========================================================
-   Task Desk — offline single-file task and delegation tracker
-   All data lives in this browser only.
+   Task Desk — offline task and delegation tracker
+   All data lives on this device only.
    ========================================================= */
 
 var VERSION = '2.1';
@@ -695,11 +712,12 @@ function load(){
 
 function save(){
   try { store.write(JSON.stringify(DB)); } catch(e){}
+  queueReschedule();
 }
 
 /* ---------- hardening ----------
-   A backup file is just JSON sitting in Downloads; anything on the phone can
-   edit it before it is restored. Every field is therefore re-derived here
+   A backup file is just JSON, and one restored from outside the app may have
+   been edited by anything in between. Every field is therefore re-derived here
    rather than trusted. The id matters most: it is written into a data-id
    attribute and used inside a querySelector, so an id carrying a quote could
    break out of either. Dates are checked for real calendar validity (not just
@@ -791,6 +809,7 @@ function sanitiseSettings(){
   var r = Number(s.remindDays);
   s.remindDays = (isFinite(r) && r >= 0) ? Math.min(365, Math.round(r)) : 3;
   s.theme = (s.theme === 'dark') ? 'dark' : 'light';
+  s.notify = !!s.notify;
   if(!s.autoBackup || typeof s.autoBackup !== 'object') s.autoBackup = {on:false, freq:'daily'};
   s.autoBackup.on = !!s.autoBackup.on;
   if(['every','daily','d3','weekly'].indexOf(s.autoBackup.freq) === -1) s.autoBackup.freq = 'daily';
@@ -1412,7 +1431,7 @@ function openExport(){
   $('optWho').classList.toggle('on', exportOpts.who);
   $('optQuad').classList.toggle('on', exportOpts.quad);
   $('optNotes').classList.toggle('on', exportOpts.notes);
-  $('exShare').classList.toggle('hidden', !navigator.share);
+  $('exShare').classList.toggle('hidden', !(NATIVE || navigator.share));
   $('exSheet').classList.add('on');
   document.body.style.overflow = 'hidden';
 }
@@ -1827,29 +1846,17 @@ function renderSettings(){
   var h = '';
 
   if(!store.ok){
-    h += '<div class="alert"><div class="h">This browser is not saving your data</div>'
-      + '<div class="d">Tasks will vanish when you close the tab. This happens in preview windows and private mode. '
-      + 'Download the file and open it directly from your phone\u2019s Files app.</div></div>';
+    h += '<div class="alert"><div class="h">This device is not saving your data</div>'
+      + '<div class="d">Tasks will be lost when the app closes. Reinstalling Task Desk usually clears this. '
+      + 'Send yourself a backup now if there is anything here you cannot lose.</div></div>';
   } else if(staleDays > 14 && DB.tasks.length){
     h += '<div class="alert warn"><div class="h">Backup is ' + (lastExp==='never'?'never taken':lastExp) + '</div>'
-      + '<div class="d">Browser storage can be wiped by clearing site data. Export a backup below.</div></div>';
+      + '<div class="d">Everything lives on this phone only, and uninstalling the app erases it. Save a backup below.</div></div>';
   }
 
-  var mode = runMode();
-  var modeText = mode === 'installed' ? 'Installed app'
-               : mode === 'browser'   ? 'Browser tab'
-               : 'Local file';
-  var cacheText = (mode === 'file') ? 'Not available from a local file'
-                : (navigator.serviceWorker && navigator.serviceWorker.controller) ? 'Active \u2014 opens without a server'
-                : swReg ? 'Installing\u2026 reload once to finish' : 'Not active yet';
-  h += '<div class="panel"><h3>App install</h3>'
-    + '<div class="kv"><span>Running as</span><span>' + esc(modeText) + '</span></div>'
-    + '<div class="kv"><span>Offline cache</span><span>' + esc(cacheText) + '</span></div>'
-    + (deferredInstall ? '<button class="btn full" id="bInstall" style="margin-top:10px">Install as an app</button>' : '')
-    + (swWaiting ? '<button class="btn full" id="bUpdate" style="margin-top:10px">Apply waiting update</button>' : '')
-    + (mode === 'file'
-        ? '<p class="note" style="margin-top:10px">Opened straight from a file, Android will not let a page install itself as an app \u2014 that needs the file to be served, even from your own phone. Everything else works exactly the same. See the setup notes that came with this file.</p>'
-        : '<p class="note" style="margin-top:10px">Once the cache is active this app opens with no internet and with nothing serving it. Tasks are stored against this address, so keep opening it the same way.</p>')
+  h += '<div class="panel"><h3>Version</h3>'
+    + '<div class="kv"><span>Task Desk</span><span>' + esc(VERSION) + '</span></div>'
+    + '<div class="kv"><span>Reminders</span><span>' + (s.notify ? 'On' : 'Off') + '</span></div>'
     + '</div>';
 
   h += '<div class="panel"><h3>Your data</h3>'
@@ -1866,11 +1873,12 @@ function renderSettings(){
   var lastAuto = DB.meta.lastAutoExport ? fmtDate(DB.meta.lastAutoExport.slice(0,10)) : 'never yet';
 
   h += '<div class="panel"><h3>Backup and restore</h3>'
-    + '<p class="note">A backup is one .json file. Keep a copy somewhere safe — this app has no cloud to fall back on.</p>'
-    + '<button class="btn full" id="bExp">Export backup file</button>'
-    + '<button class="btn ghost full" id="bImp">Restore from a backup file</button>'
-    + '<div class="row2"><button class="btn ghost sm" id="bCsv">Export as CSV</button>'
-    + '<button class="btn ghost sm" id="bIcsAll">Export due dates to calendar</button></div>'
+    + '<p class="note">A backup is one .json file. Save a copy somewhere off this phone — Task Desk has no cloud to fall back on.</p>'
+    + '<button class="btn full" id="bExp">Save or send a backup</button>'
+    + '<button class="btn ghost full" id="bImp">Restore from a file</button>'
+    + '<div class="row2"><button class="btn ghost sm" id="bCsv">Save as CSV</button>'
+    + '<button class="btn ghost sm" id="bIcsAll">Send due dates to calendar</button></div>'
+    + (NATIVE ? '<div class="lbl" style="margin-top:14px">Backups saved in the app</div>' + backupListHTML() : '')
     + '</div>';
 
   h += '<div class="panel"><h3>Auto-backup on exit</h3>'
@@ -1886,7 +1894,7 @@ function renderSettings(){
         + '</select></div>'
         + '<div class="kv"><span>Last automatic backup</span><span>' + esc(lastAuto) + '</span></div>'
       : '')
-    + '<p class="note" style="margin-top:8px">This saves to your phone\u2019s regular Downloads folder \u2014 a webpage cannot pick a different folder on its own, and it cannot run once the app is fully closed. Leaving the app (switching away or closing the tab) is what triggers it, subject to the interval above. Files build up in Downloads over time since the app cannot delete its own old ones; clear out old copies now and then.</p>'
+    + '<p class="note" style="margin-top:8px">Backups are kept inside Task Desk\u2019s own storage, where nothing else on the phone can read them. They are listed under Backup and restore above, and you can bring one back or delete it from there. This runs when you leave the app, no more often than the interval above \u2014 it cannot run while the app is fully closed, so treat it as a safety net rather than a schedule. Uninstalling the app deletes these along with everything else, so send yourself a copy now and then.</p>'
     + '</div>';
 
   h += '<div class="panel"><h3>People</h3>'
@@ -1961,14 +1969,15 @@ function renderSettings(){
   h += '<div class="panel"><h3>Preferences</h3>'
     + '<div class="f"><label for="setRemind">Default warning window for new tasks (days before due)</label>'
     + '<input type="number" id="setRemind" min="0" max="90" value="'+(s.remindDays)+'"></div>'
-    + '<div class="row2"><button class="btn ghost sm" id="bTheme">'+(s.theme==='dark'?'Switch to light':'Switch to dark')+'</button>'
-    + '<button class="btn ghost sm" id="bNotif">Turn on pop-up reminders</button></div>'
+    + '<button class="btn ghost full" id="bTheme">'+(s.theme==='dark'?'Switch to light':'Switch to dark')+'</button>'
+    + '<div class="swrow" style="margin-top:12px"><div><div class="lbl">Reminders</div>'
+    + '<div class="sub">' + (s.notify ? 'On \u2014 due dates and check-ins' : 'Off') + '</div></div>'
+    + '<button class="sw' + (s.notify?' on':'') + '" id="bNotif" aria-label="Toggle reminders"><span class="kn"></span></button></div>'
     + '<div class="swrow" style="margin-top:12px"><div><div class="lbl">Include notes in calendar export</div>'
     + '<div class="sub">' + (s.icsNotes ? 'On \u2014 notes are written into calendar entries' : 'Off \u2014 only the task title, box and person') + '</div></div>'
     + '<button class="sw' + (s.icsNotes?' on':'') + '" id="bIcsNotes" aria-label="Toggle notes in calendar export"><span class="kn"></span></button></div>'
     + '<p class="note">Anything you send to the phone calendar leaves Task Desk for good \u2014 most phone calendars sync to a Google or Microsoft account, so treat calendar export as putting that text online. Task titles and delegate names always go; notes are off by default.</p>'
-    + '<p class="note" style="margin-top:10px">Pop-up reminders only fire while this page is open in your browser. '
-    + 'For alarms that reach you when the app is closed, use “Export due dates to calendar” above.</p>'
+    + '<p class="note" style="margin-top:10px">Reminders arrive at 9am on the day a task is due, again at the start of its warning window, and when a monitored task is ready for a check-in. They reach you with Task Desk closed. Ticking a task off removes its reminders.</p>'
     + '</div>';
 
   h += '<div class="panel"><h3>Housekeeping</h3>'
@@ -1980,8 +1989,8 @@ function renderSettings(){
 
   h += '<div class="panel"><h3>About</h3>'
     + '<p class="note" style="margin:0">Task Desk version '+VERSION+'. Backups from version 1.0 restore here as they are. '
-    + 'One HTML file, no internet, no accounts, no tracking. '
-    + 'Copy the file anywhere; your tasks stay in the browser you opened it in, not inside the file.</p></div>';
+    + 'No internet, no accounts, no tracking. Your tasks are stored on this phone and go nowhere else '
+    + 'unless you send a backup, a CSV or a calendar entry yourself.</p></div>';
 
   $('setOut').innerHTML = h;
   wireSettings();
@@ -1999,7 +2008,7 @@ function guideHTML(){
   + '<details class="guide"><summary>How the warnings work</summary><div class="gc">'
   + '<p>Each task carries its own warning window. If you set 3 days, the task starts appearing in the warning list three days before it is due, stays there on the due date, and moves to Overdue the day after.</p>'
   + '<p>The counter beside “Due” at the top of the screen adds up everything overdue, due today, or inside its warning window.</p>'
-  + '<p>A file like this cannot wake your phone up on its own. For an alarm that reaches you when the app is closed, open a task and tap “Add to phone calendar”, or export all due dates at once from Settings. Your phone calendar then does the reminding.</p>'
+  + '<p>Switch on <b>Reminders</b> in Settings and Task Desk tells you at 9am on the day a task is due, and again when its warning window opens. Those arrive with the app closed. If you would rather the reminding happened in your calendar, open a task and tap “Add to phone calendar”, or send all your due dates across at once from Settings.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Deciding what to do first</summary><div class="gc">'
@@ -2039,16 +2048,17 @@ function guideHTML(){
   + '</ul></div></details>'
 
   + '<details class="guide"><summary>Auto-backup on exit — how it really works</summary><div class="gc">'
-  + '<p>Turn this on in the panel above and Task Desk saves a backup by itself whenever you switch away from it or close the tab, no more often than the interval you pick.</p>'
-  + '<p>Two honest limits, because a webpage genuinely cannot do more than this on a phone: it always saves into your regular <b>Downloads</b> folder, never a folder you choose, and it cannot run on a schedule while the app is closed \u2014 only the act of leaving triggers the check. If the phone kills the app in the background rather than you switching away normally, that one save may be missed; the next time you leave it will catch up.</p>'
-  + '<p>Auto-backups are named <code>taskdesk-autobackup-\u2026json</code> so you can tell them apart from manual exports, and they pile up over time since the app has no way to delete its own old files. A weekly clear-out of Downloads is worth doing if you leave this on.</p>'
+  + '<p>Turn this on in the panel above and Task Desk saves a backup by itself whenever you leave the app, no more often than the interval you pick.</p>'
+  + '<p>These are kept in Task Desk’s own private storage, not in a shared folder, so nothing else on the phone can read them. They are listed under <b>Backup and restore</b> with the date each was taken, and each has Restore, Send and Delete beside it.</p>'
+  + '<p>One honest limit: it cannot run on a schedule while the app is fully closed — only the act of leaving triggers the check. If Android shuts the app down in the background rather than you leaving it normally, that one save may be missed, and the next time you leave will catch up.</p>'
+  + '<p><b>The thing to remember:</b> these backups live inside the app, so uninstalling Task Desk deletes them too. Use <b>Send</b> now and then to put a copy somewhere else — your email, Drive, or wherever you keep things.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Backups — read this one</summary><div class="gc">'
-  + '<p>Your tasks live in your browser\u2019s storage for this file, not inside the HTML file itself. Emailing the file to someone does not send them your tasks.</p>'
-  + '<p>Backups from version 1.0 restore into this version without any conversion. Tasks that were saved before priority order existed are numbered automatically, earliest deadline first, and you can rearrange them from there.</p>'
-  + '<p>Clearing browsing data, clearing site data, or moving the file to a different folder can lose everything. Export a backup weekly. Restoring gives you the choice to merge with what is already there or replace it entirely.</p>'
-  + '<p>Keep the file in a fixed place — for example an app folder in internal storage — and open it from there each time so the browser recognises it as the same page.</p>'
+  + '<p>Your tasks are stored inside Task Desk on this phone. They are not in the cloud and not on any other device, so this app is the only copy unless you make another one.</p>'
+  + '<p><b>Uninstalling the app erases everything</b>, including the backups it keeps in its own storage. Clearing the app’s storage from Android Settings does the same. Those are the two ways to lose the lot.</p>'
+  + '<p>So: use <b>Save or send a backup</b> every week or so and put the file somewhere off the phone — email it to yourself, drop it in Drive, whatever you already use. Restoring gives you the choice to merge with what is there or replace it entirely.</p>'
+  + '<p>Backups from version 1.0 restore into this version without any conversion. Tasks saved before priority order existed are numbered automatically, earliest deadline first, and you can rearrange them from there.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Sharing a task between several people</summary><div class="gc">'
@@ -2070,7 +2080,7 @@ function guideHTML(){
   + '<details class="guide"><summary>Sharing a list with someone</summary><div class="gc">'
   + '<p>Every list screen has a <b>Share</b> button. It turns whatever is on screen \u2014 filters and all \u2014 into plain text you can paste into WhatsApp, email or a note.</p>'
   + '<p>The usual way to brief one person: go to All, set the person filter to their name, tap Share. You get just their items. Three switches let you add or drop who each task is with, the urgency box, and the notes.</p>'
-  + '<p>The text is editable before you send it, so you can trim anything not meant for them. Copy puts it on the clipboard, Save writes a .txt into Downloads, and Share hands it to your phone\u2019s share sheet if it has one.</p>'
+  + '<p>The text is editable before you send it, so you can trim anything not meant for them. <b>Copy</b> puts it on the clipboard, <b>Share</b> passes the text straight to WhatsApp, email or anything else on the share sheet, and <b>Save as .txt</b> makes a file and offers the same sheet so you can file it away.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Colours</summary><div class="gc">'
@@ -2080,36 +2090,19 @@ function guideHTML(){
   + '<p>Flag icons keep their own fixed colours and are not affected by the palette — a red sign-off flag stays red whichever set you choose.</p>'
   + '</div></details>'
 
-  + '<details class="guide"><summary>Putting it on your home screen</summary><div class="gc">'
-  + '<p>Open the file in Chrome from your Files app, then use the browser menu and choose “Add to Home screen”. It will open full screen like an app and still work with the phone in flight mode.</p>'
-  + '<p>An app icon is built into the file, so the shortcut should show a dark tile with a teal tick rather than the blank system page icon. Some launchers and some browsers ignore icons on local files and fall back to the plain one — that is the launcher\u2019s decision, not something the file can force. If you get the blank icon, try adding the shortcut from Chrome specifically.</p>'
-  + '</div></details>'
 
-  + '<details class="guide"><summary>Installing as an app</summary><div class="gc">'
-  + '<p>Android only offers a proper app install when a page is <i>served</i> rather than opened as a file \u2014 a browser security rule, not something the file can talk its way around. Served once from your own phone, Task Desk installs, caches itself, and then opens with the server switched off and the phone in flight mode.</p>'
-  + '<p>Settings \u2192 App install shows which way it is currently running and whether the offline cache has taken hold.</p>'
-  + '<p><b>The part that catches people out:</b> a browser keeps stored data separately for every address. Tasks saved while the file was opened from storage are <i>not</i> visible to the installed app, which counts as a different address. Export a backup first, restore it after installing, and check it arrived before entering anything new.</p>'
-  + '</div></details>'
 
   + '<details class="guide"><summary>Where your data can travel</summary><div class="gc">'
   + '<p>Task Desk itself never sends anything anywhere — it has no network code in it at all. There are exactly three ways information can leave, and all three are things you trigger by hand:</p>'
-  + '<ul><li><b>Backups and CSV</b> land in your Downloads folder as plain readable text. On Android, Downloads is shared storage that other apps with storage permission can read. If the task list carries names or anything sensitive, move backups somewhere private rather than leaving them there.</li>'
-  + '<li><b>Calendar export</b> is the big one. Entries you add to the phone calendar leave this app permanently, and most phone calendars sync to a Google or Microsoft account. Task titles and delegate names always go across; notes are excluded unless you switch them on in Settings.</li>'
-  + '<li><b>Pop-up reminders</b> are drawn by the browser on your device and go nowhere.</li></ul>'
+  + '<ul><li><b>Backups and CSV</b> are plain readable text. Automatic backups stay in Task Desk’s private storage where nothing else can reach them, but the moment you use Save or Send you choose where the file goes — and once it is in email or Drive it is out of this app’s hands. If the task list carries names or anything sensitive, pick that destination with care.</li>'
+  + '<li><b>Calendar entries</b> are the big one. Anything you add to the phone calendar leaves this app permanently, and most phone calendars sync to a Google or Microsoft account. Task titles and delegate names always go across; notes are excluded unless you switch them on in Settings.</li>'
+  + '<li><b>Reminders</b> are produced by your phone itself and go nowhere. Their text can appear on the lock screen, so a task title may be readable without unlocking.</li></ul>'
   + '</div></details>';
 }
 
 /* =========================================================
    Export / import / calendar
    ========================================================= */
-function download(name, text, mime){
-  var blob = new Blob([text], {type: mime || 'text/plain;charset=utf-8'});
-  var url = URL.createObjectURL(blob);
-  var a = document.createElement('a');
-  a.href = url; a.download = name;
-  document.body.appendChild(a); a.click();
-  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
-}
 function stamp(){
   var d = new Date();
   return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());
@@ -2117,8 +2110,7 @@ function stamp(){
 function exportJSON(){
   DB.meta.lastExport = nowStamp();
   save();
-  download('taskdesk-backup-'+stamp()+'.json', JSON.stringify(DB, null, 2), 'application/json');
-  toast('Backup file created');
+  saveOut('taskdesk-backup-'+stamp()+'.json', JSON.stringify(DB, null, 2), 'application/json', 'Backup');
   renderSettings();
 }
 /* ---------- silent auto-backup, triggered when the page is about to be left ---------- */
@@ -2138,7 +2130,10 @@ function autoBackupIfDue(){
   if(last && hoursSince < need) return;
   try {
     lastAutoRun = Date.now();
-    download('taskdesk-autobackup-'+stamp()+'.json', JSON.stringify(DB, null, 2), 'application/json');
+    var body = JSON.stringify(DB, null, 2);
+    var fname = 'taskdesk-autobackup-'+stamp()+'.json';
+    if(NATIVE) backupWrite(fname, body).then(function(){ backupCache = null; })['catch'](function(){});
+    else webDownload(fname, body, 'application/json');
     DB.meta.lastAutoExport = nowStamp();
     save();
   } catch(e){ /* best effort only — never block the user leaving the page */ }
@@ -2157,8 +2152,7 @@ function exportCSV(){
       t.done ? 'Done' : statusOf(t), t.notes
     ].map(csvCell).join(','));
   });
-  download('taskdesk-tasks-'+stamp()+'.csv', '\ufeff'+lines.join('\r\n'), 'text/csv;charset=utf-8');
-  toast('CSV created');
+  saveOut('taskdesk-tasks-'+stamp()+'.csv', '\ufeff'+lines.join('\r\n'), 'text/csv;charset=utf-8', 'Task list (CSV)');
 }
 function icsEsc(s){
   return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
@@ -2202,14 +2196,18 @@ function exportICS(list){
     L.push('END:VEVENT');
   });
   L.push('END:VCALENDAR');
-  download('taskdesk-'+stamp()+'.ics', L.join('\r\n'), 'text/calendar;charset=utf-8');
-  toast(dated.length + ' due date' + (dated.length===1?'':'s') + ' exported — open the file to add them');
+  saveOut('taskdesk-'+stamp()+'.ics', L.join('\r\n'), 'text/calendar;charset=utf-8',
+          dated.length + ' due date' + (dated.length===1?'':'s'));
 }
 function importFile(file){
   var r = new FileReader();
-  r.onload = function(){
+  r.onload = function(){ applyBackupData(r.result); };
+  r.readAsText(file);
+}
+function applyBackupData(raw){
+  (function(){
     var d;
-    try { d = JSON.parse(r.result); }
+    try { d = JSON.parse(raw); }
     catch(e){ toast('That file is not a Task Desk backup'); return; }
     if(!d || !Array.isArray(d.tasks)){ toast('That file has no tasks in it'); return; }
     ask({
@@ -2245,34 +2243,68 @@ function importFile(file){
         toast('Nothing changed — type MERGE or REPLACE exactly');
       }
     });
-  };
-  r.readAsText(file);
+  })();
+}
+
+/* The app's own backup folder is private storage, which Android's file picker
+   cannot browse, so the list has to be offered inside the app. */
+var backupCache = null, backupLoading = false;
+function refreshBackupList(){
+  if(!NATIVE) return;
+  backupLoading = true;
+  backupList().then(function(list){
+    backupCache = list; backupLoading = false;
+    if(view === 'set') renderSettings();
+  });
+}
+function fmtBytes(n){
+  if(!n) return '';
+  return n < 1024 ? n + ' B' : (n < 1048576 ? Math.round(n/1024) + ' KB' : (n/1048576).toFixed(1) + ' MB');
+}
+function backupListHTML(){
+  if(!NATIVE) return '';
+  if(backupCache === null){
+    if(!backupLoading) refreshBackupList();
+    return '<p class="note">Looking for saved backups\u2026</p>';
+  }
+  if(!backupCache.length) return '<p class="note">No backups saved inside the app yet.</p>';
+  return '<ul class="people">' + backupCache.map(function(f){
+    var when = f.mtime ? fmtDate(new Date(f.mtime).toISOString().slice(0,10)) : '';
+    return '<li><span>' + esc(when || f.name) + '</span>'
+      + '<span class="cnt">' + esc(fmtBytes(f.size)) + '</span>'
+      + '<button class="btn ghost sm" data-bkrest="' + esc(f.name) + '">Restore</button>'
+      + '<button class="btn ghost sm" data-bksend="' + esc(f.name) + '">Send</button>'
+      + '<button class="btn ghost sm" data-bkdel="' + esc(f.name) + '">Delete</button></li>';
+  }).join('') + '</ul>';
 }
 
 /* =========================================================
    Settings wiring
    ========================================================= */
 function wireSettings(){
-  var inst = $('bInstall');
-  if(inst){
-    inst.onclick = function(){
-      if(!deferredInstall) return;
-      deferredInstall.prompt();
-      deferredInstall.userChoice.then(function(){ deferredInstall = null; renderSettings(); })['catch'](function(){});
-    };
-  }
-  var upd = $('bUpdate');
-  if(upd){
-    upd.onclick = function(){
-      if(!swWaiting) return;
-      swWaiting.postMessage('skipWaiting');
-      setTimeout(function(){ location.reload(); }, 300);
-    };
-  }
   $('bExp').onclick = exportJSON;
   $('bCsv').onclick = exportCSV;
   $('bIcsAll').onclick = function(){ exportICS(DB.tasks); };
   $('bImp').onclick = function(){ $('fileIn').value = ''; $('fileIn').click(); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-bkrest]'), function(b){
+    b.onclick = function(){
+      var name = b.getAttribute('data-bkrest');
+      backupRead(name).then(applyBackupData)['catch'](function(){ toast('Could not read that backup'); });
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-bkdel]'), function(b){
+    b.onclick = function(){
+      var name = b.getAttribute('data-bkdel');
+      backupDelete(name).then(function(){ refreshBackupList(); toast('Backup deleted'); });
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-bksend]'), function(b){
+    b.onclick = function(){
+      var name = b.getAttribute('data-bksend');
+      backupRead(name).then(function(txt){ saveOut(name, txt, 'application/json', 'Backup'); })
+        ['catch'](function(){ toast('Could not read that backup'); });
+    };
+  });
 
   $('bAddP').onclick = function(){
     ask({title:'Add a name', text:'This name appears in the “Delegated to” list.', input:true, placeholder:'e.g. Dr Sharma', yes:'Add'})
@@ -2415,10 +2447,17 @@ function wireSettings(){
     };
   }
   $('bNotif').onclick = function(){
-    if(!('Notification' in window)){ toast('This browser has no pop-up reminders'); return; }
-    Notification.requestPermission().then(function(p){
-      toast(p === 'granted' ? 'Pop-ups on — they show while the page is open' : 'Pop-ups stayed off');
-      if(p === 'granted') notifyDue();
+    if(DB.settings.notify){
+      DB.settings.notify = false; save(); renderSettings();
+      cancelAllReminders();
+      toast('Reminders off');
+      return;
+    }
+    askReminderPermission().then(function(ok){
+      if(!ok){ toast('Android kept notifications switched off'); return; }
+      DB.settings.notify = true; save(); renderSettings();
+      scheduleReminders();
+      toast('Reminders on');
     });
   };
   $('bPurge').onclick = function(){
@@ -2538,69 +2577,227 @@ function applyTheme(){
   applyPalette();
 }
 
-function notifyDue(){
-  if(!('Notification' in window) || Notification.permission !== 'granted') return;
-  var od = DB.tasks.filter(function(t){ return !t.done && statusOf(t) === 'overdue'; }).length;
-  var td = DB.tasks.filter(function(t){ return !t.done && statusOf(t) === 'today'; }).length;
-  var sn = DB.tasks.filter(function(t){ return !t.done && statusOf(t) === 'soon'; }).length;
-  if(!od && !td && !sn) return;
-  var parts = [];
-  if(od) parts.push(od + ' overdue');
-  if(td) parts.push(td + ' due today');
-  if(sn) parts.push(sn + ' coming up');
-  try { new Notification('Task Desk', {body: parts.join(', '), tag: 'taskdesk-due'}); } catch(e){}
-}
-
 /* =========================================================
-   Progressive web app plumbing
-   All of this is optional. Opened straight off the filesystem the browser
-   forbids service workers, so every branch below simply does nothing and the
-   app behaves exactly as the single-file version always has.
+   Native platform bridge
+   Everything below talks to the Android shell through Capacitor. Opened as a
+   plain page instead - which is how the layout gets checked during
+   development - every call falls back to a browser equivalent, so a missing
+   shell can never break the app.
    ========================================================= */
-var deferredInstall = null;
-var swReg = null;
-var swWaiting = null;
+var CAP = window.Capacitor || null;
+var NATIVE = !!(CAP && typeof CAP.isNativePlatform === 'function' && CAP.isNativePlatform());
+function plug(n){ return (CAP && CAP.Plugins && CAP.Plugins[n]) ? CAP.Plugins[n] : null; }
 
-function isStandalone(){
-  try {
-    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
-           navigator.standalone === true;
-  } catch(e){ return false; }
+/* Automatic backups go in a folder belonging to this app rather than the
+   shared Downloads folder, so no other app on the phone can read them. */
+var BACKUP_DIR = 'backups';
+var SHARE_DIR  = 'CACHE';
+var DATA_DIR   = 'DATA';
+
+function fsWrite(dir, path, text){
+  var F = plug('Filesystem');
+  if(!F) return Promise.reject(new Error('no file access'));
+  return F.writeFile({ path:path, data:text, directory:dir, encoding:'utf8', recursive:true });
 }
-function runMode(){
-  if(location.protocol === 'file:') return 'file';
-  return isStandalone() ? 'installed' : 'browser';
+
+/* Fallback for the page opened outside the app shell. */
+function webDownload(name, text, mime){
+  try{
+    var blob = new Blob([text], {type: mime || 'text/plain;charset=utf-8'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+  }catch(e){}
 }
-function registerSW(){
-  if(!('serviceWorker' in navigator)) return;
-  if(location.protocol === 'file:') return;   /* not permitted, and not needed */
-  navigator.serviceWorker.register('sw.js').then(function(reg){
-    swReg = reg;
-    if(reg.waiting) swWaiting = reg.waiting;
-    reg.addEventListener('updatefound', function(){
-      var nw = reg.installing;
-      if(!nw) return;
-      nw.addEventListener('statechange', function(){
-        if(nw.state === 'installed' && navigator.serviceWorker.controller){
-          swWaiting = nw;
-          if(view === 'set') renderSettings();
-          toast('An update is ready \u2014 see Settings');
-        }
-      });
+
+/* A file meant to be kept or sent: written to scratch space, then handed to
+   Android's share sheet so it can go to Drive, email, Files or anywhere else.
+   Creating a link and clicking it - the way a web page saves a file - does
+   nothing at all inside an app, which is why none of this uses that. */
+function saveOut(name, text, mime, what){
+  if(!NATIVE){ webDownload(name, text, mime); return; }
+  var F = plug('Filesystem'), S = plug('Share');
+  if(!F || !S){ toast('Sharing is not available'); return; }
+  fsWrite(SHARE_DIR, name, text)
+    .then(function(){ return F.getUri({ directory: SHARE_DIR, path: name }); })
+    .then(function(r){
+      return S.share({ title: what || 'Task Desk', files: [r.uri], dialogTitle: what || 'Send file' });
+    })
+    ['catch'](function(e){
+      /* Dismissing the share sheet rejects as well; that is not a failure. */
+      var m = (e && (e.message || e.errorMessage)) || '';
+      if(/cancel|dismiss/i.test(m)) return;
+      toast('Could not create the file');
     });
-    if(view === 'set') renderSettings();
-  })['catch'](function(){ /* stays a plain page; nothing breaks */ });
 }
-window.addEventListener('beforeinstallprompt', function(e){
-  e.preventDefault();
-  deferredInstall = e;
-  if(view === 'set') renderSettings();
-});
-window.addEventListener('appinstalled', function(){
-  deferredInstall = null;
-  if(view === 'set') renderSettings();
-  toast('Installed \u2014 open it from your home screen');
-});
+
+/* ---------- the app's own backup folder ---------- */
+function backupWrite(name, text){ return fsWrite(DATA_DIR, BACKUP_DIR + '/' + name, text); }
+function backupList(){
+  var F = plug('Filesystem');
+  if(!F) return Promise.resolve([]);
+  return F.readdir({ directory: DATA_DIR, path: BACKUP_DIR }).then(function(r){
+    var files = (r && r.files) || [];
+    return files.map(function(f){
+      return (typeof f === 'string') ? { name: f, size: 0, mtime: 0 }
+                                     : { name: f.name, size: f.size || 0, mtime: f.mtime || 0 };
+    }).filter(function(f){ return /\.json$/i.test(f.name); })
+      .sort(function(a, b){ return (b.mtime || 0) - (a.mtime || 0); });
+  })['catch'](function(){ return []; });
+}
+function backupRead(name){
+  var F = plug('Filesystem');
+  if(!F) return Promise.reject(new Error('no file access'));
+  return F.readFile({ directory: DATA_DIR, path: BACKUP_DIR + '/' + name, encoding: 'utf8' })
+    .then(function(r){ return r.data; });
+}
+function backupDelete(name){
+  var F = plug('Filesystem');
+  if(!F) return Promise.resolve();
+  return F.deleteFile({ directory: DATA_DIR, path: BACKUP_DIR + '/' + name })['catch'](function(){});
+}
+
+/* ---------- clipboard and plain-text sharing ---------- */
+function copyText(text){
+  var C = plug('Clipboard');
+  if(C && C.write) return C.write({ string: text }).then(function(){ return true; })['catch'](function(){ return false; });
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    return navigator.clipboard.writeText(text).then(function(){ return true; })['catch'](function(){ return false; });
+  try { return Promise.resolve(document.execCommand('copy')); } catch(e){ return Promise.resolve(false); }
+}
+function shareText(title, text){
+  var S = plug('Share');
+  if(S && S.share) return S.share({ title: title, text: text, dialogTitle: 'Share list' });
+  if(navigator.share) return navigator.share({ title: title, text: text });
+  return Promise.reject(new Error('no share'));
+}
+
+/* ---------- reminders that fire with the app closed ---------- */
+var REMIND_HOUR = 9;
+var MAX_SCHEDULED = 60;
+
+function hashId(str){
+  var h = 5381;
+  for(var i = 0; i < str.length; i++){ h = ((h * 33) ^ str.charCodeAt(i)) >>> 0; }
+  return h % 2000000000;
+}
+/* Built from local date parts, then converted by toISOString. The plugin
+   reads the result as UTC, so the alarm lands on the intended local hour. */
+function atHour(dateISO, hour){
+  var d = parseISO(dateISO);
+  if(!d || isNaN(d.getTime())) return null;
+  d.setHours(hour, 0, 0, 0);
+  return d;
+}
+function plannedReminders(){
+  var out = [], now = Date.now();
+  DB.tasks.forEach(function(t){
+    if(t.done) return;
+    var label = (t.desc || 'Task').slice(0, 120);
+    if(t.due){
+      var dueAt = atHour(t.due, REMIND_HOUR);
+      if(dueAt && dueAt.getTime() > now)
+        out.push({ at: dueAt, id: hashId(t.id + '|due'), title: 'Due today', body: label });
+      if(t.remind > 0){
+        var warnAt = atHour(addDaysISO(t.due, -t.remind), REMIND_HOUR);
+        if(warnAt && warnAt.getTime() > now)
+          out.push({ at: warnAt, id: hashId(t.id + '|warn'),
+                     title: 'Due in ' + t.remind + ' day' + (t.remind === 1 ? '' : 's'), body: label });
+      }
+    }
+    if(t.monitor){
+      var base = t.lastReview || t.created;
+      if(base){
+        var chkAt = atHour(addDaysISO(base, t.reviewEvery || 7), REMIND_HOUR);
+        if(chkAt && chkAt.getTime() > now)
+          out.push({ at: chkAt, id: hashId(t.id + '|chk'), title: 'Needs a check-in', body: label });
+      }
+    }
+  });
+  out.sort(function(a, b){ return a.at - b.at; });
+  return out.slice(0, MAX_SCHEDULED);
+}
+function cancelAllReminders(){
+  var LN = plug('LocalNotifications');
+  if(!LN) return Promise.resolve();
+  return LN.getPending().then(function(p){
+    var pend = (p && p.notifications) || [];
+    return pend.length ? LN.cancel({ notifications: pend }) : null;
+  })['catch'](function(){});
+}
+function scheduleReminders(){
+  if(!NATIVE) return;
+  var LN = plug('LocalNotifications');
+  if(!LN) return;
+  cancelAllReminders().then(function(){
+    if(!DB.settings.notify) return null;
+    var list = plannedReminders();
+    if(!list.length) return null;
+    return LN.schedule({
+      notifications: list.map(function(n){
+        return {
+          id: n.id,
+          title: n.title,
+          body: n.body,
+          smallIcon: 'ic_stat_taskdesk',
+          schedule: { at: n.at.toISOString(), allowWhileIdle: true }
+        };
+      })
+    });
+  })['catch'](function(){});
+}
+/* save() runs on every add, edit, tick and delete, so hanging the rescheduling
+   off it is what keeps the alarms honest without dotting calls everywhere. */
+var reschedTimer = null;
+function queueReschedule(){
+  if(!NATIVE) return;
+  if(reschedTimer) clearTimeout(reschedTimer);
+  reschedTimer = setTimeout(scheduleReminders, 800);
+}
+function askReminderPermission(){
+  var LN = plug('LocalNotifications');
+  if(!LN) return Promise.resolve(false);
+  return LN.checkPermissions().then(function(r){
+    if(r && r.display === 'granted') return true;
+    return LN.requestPermissions().then(function(r2){ return !!(r2 && r2.display === 'granted'); });
+  })['catch'](function(){ return false; });
+}
+
+/* ---------- shell wiring ---------- */
+function handleBack(){
+  if($('modal').classList.contains('on')){ var no = $('mNo'); if(no) no.click(); return; }
+  if($('exSheet').classList.contains('on')){ closeExport(); return; }
+  if($('sheet').classList.contains('on')){ closeSheet(); return; }
+  if(view !== 'dash'){ go('dash'); return; }
+  var A = plug('App');
+  if(A && A.exitApp) A.exitApp();
+}
+function initNativeShell(){
+  /* Long-press anywhere but a field would otherwise raise the system
+     text-selection callout over the app's own controls. */
+  document.addEventListener('contextmenu', function(e){
+    var t = e.target, tag = (t && t.tagName) ? t.tagName.toLowerCase() : '';
+    if(tag === 'input' || tag === 'textarea' || (t && t.isContentEditable)) return;
+    e.preventDefault();
+  });
+  if(!NATIVE) return;
+  var SB = plug('StatusBar');
+  if(SB){
+    try { SB.setBackgroundColor({ color: '#16212E' }); } catch(e){}
+    try { SB.setStyle({ style: 'DARK' }); } catch(e){}
+  }
+  var A = plug('App');
+  if(A && A.addListener){
+    A.addListener('backButton', handleBack);
+    A.addListener('pause', function(){ autoBackupIfDue(); });
+  }
+}
+function hideSplash(){
+  var S = plug('SplashScreen');
+  if(S && S.hide){ try { S.hide(); } catch(e){} }
+}
 
 /* =========================================================
    Events and start-up
@@ -2708,26 +2905,17 @@ document.addEventListener('click', function(e){
   if(b.id === 'exCopy'){
     var ta = $('exText');
     ta.select(); ta.setSelectionRange(0, 999999);
-    var done = false;
-    if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(ta.value).then(function(){ toast('Copied'); }).catch(function(){
-        try { document.execCommand('copy'); toast('Copied'); } catch(e){ toast('Select the text and copy manually'); }
-      });
-      done = true;
-    }
-    if(!done){
-      try { document.execCommand('copy'); toast('Copied'); } catch(e){ toast('Select the text and copy manually'); }
-    }
+    copyText(ta.value).then(function(ok){
+      toast(ok ? 'Copied' : 'Select the text and copy manually');
+    });
     return;
   }
   if(b.id === 'exSave'){
-    download('taskdesk-list-' + stamp() + '.txt', $('exText').value, 'text/plain;charset=utf-8');
-    toast('Saved to Downloads'); return;
+    saveOut('taskdesk-list-' + stamp() + '.txt', $('exText').value, 'text/plain;charset=utf-8', 'List');
+    return;
   }
   if(b.id === 'exShare'){
-    if(navigator.share){
-      navigator.share({title: exportModel.title, text: $('exText').value}).catch(function(){});
-    }
+    shareText(exportModel.title, $('exText').value)['catch'](function(){});
     return;
   }
   if(b.id === 'fWhoAdd'){
@@ -2782,20 +2970,28 @@ document.addEventListener('visibilitychange', function(){
 window.addEventListener('pagehide', function(){ autoBackupIfDue(); });
 
 (function init(){
-  load();
-  applyTheme();
-  if(DB.settings.firstRun && !DB.tasks.length){
-    DB.settings.firstRun = false;
-    DB.tasks.push(normalise({
-      desc:'Read the user guide in Settings, then delete this task',
-      created: todayISO(), due: todayISO(), quad:'q2', remind:1
-    }));
-    save();
+  /* The splash screen is dismissed by code rather than on a timer, so it must
+     come down even if something above it throws, or the app would never
+     appear at all. The timer is a second line of defence for the same thing. */
+  setTimeout(hideSplash, 4000);
+  try {
+    initNativeShell();
+    load();
+    applyTheme();
+    if(DB.settings.firstRun && !DB.tasks.length){
+      DB.settings.firstRun = false;
+      DB.tasks.push(normalise({
+        desc:'Read the user guide in Settings, then delete this task',
+        created: todayISO(), due: todayISO(), quad:'q2', remind:1
+      }));
+      save();
+    }
+    render();
+    scheduleReminders();
+    setInterval(function(){ render(); }, 60*60*1000);
+  } finally {
+    hideSplash();
   }
-  render();
-  registerSW();
-  setTimeout(notifyDue, 1500);
-  setInterval(function(){ render(); }, 60*60*1000);
 })();
 </script>
 </body>

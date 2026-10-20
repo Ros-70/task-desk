@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Task Desk APK
 
 on:
   push:
@@ -6,6 +6,10 @@ on:
 
 permissions:
   contents: write
+
+env:
+  # The app's version. Bump this here when the app itself changes.
+  APP_VERSION: '2.1'
 
 # If a new push happens while an older build for the same branch is still
 # waiting or running, drop the older one. Only the newest APK is of interest.
@@ -87,8 +91,10 @@ jobs:
 
       - name: Build the release APK
         env:
-          ANDROID_VERSION_CODE: ${{ github.run_number }}
-          ANDROID_VERSION_NAME: 2.1.${{ github.run_number }}
+          # versionCode must increase on every build or Android refuses the
+          # upgrade; versionName is what the user sees and tracks the app.
+          ANDROID_VERSION_CODE: ${{ 20100 + github.run_number }}
+          ANDROID_VERSION_NAME: ${{ env.APP_VERSION }}
         working-directory: android
         run: |
           chmod +x gradlew
@@ -98,14 +104,14 @@ jobs:
         run: |
           set -euo pipefail
           # Always the same file name, so the download link never changes.
-          mv android/app/build/outputs/apk/release/app-release.apk task-desk.apk
-          ls -lh task-desk.apk
+          mv android/app/build/outputs/apk/release/app-release.apk "task-desk-${APP_VERSION}.apk"
+          ls -lh "task-desk-${APP_VERSION}.apk"
 
       - name: Upload the APK as a build artifact
         uses: actions/upload-artifact@v5
         with:
-          name: task-desk-apk-build-${{ github.run_number }}
-          path: task-desk.apk
+          name: task-desk-${{ env.APP_VERSION }}-build-${{ github.run_number }}
+          path: task-desk-${{ env.APP_VERSION }}.apk
           if-no-files-found: error
 
       - name: Publish the APK to the "latest" release
@@ -114,12 +120,12 @@ jobs:
           tag_name: latest
           name: Latest APK
           body: |
-            **Task Desk** — version 2.1.${{ github.run_number }}
+            **Task Desk** — version ${{ env.APP_VERSION }} (build ${{ github.run_number }})
 
             Built from commit ${{ github.sha }} on branch `${{ github.ref_name }}`.
 
-            Download `task-desk.apk` below on your Android phone and open it to install.
-          files: task-desk.apk
+            Download `task-desk-${{ env.APP_VERSION }}.apk` below on your Android phone and open it to install.
+          files: task-desk-${{ env.APP_VERSION }}.apk
           prerelease: false
           make_latest: true
 
@@ -128,9 +134,9 @@ jobs:
           {
             echo "## APK ready"
             echo
-            echo "**Version:** 2.1.${{ github.run_number }}"
+            echo "**Version:** ${{ env.APP_VERSION }} (build ${{ github.run_number }})"
             echo
-            echo "Download \`task-desk.apk\` from the **Artifacts** section at the bottom"
+            echo "Download \`task-desk-${{ env.APP_VERSION }}.apk\` from the **Artifacts** section at the bottom"
             echo "of this page, or from the **Latest APK** release on the repository's Releases page."
             echo
             if [ "${{ steps.signing.outputs.permanent_key }}" = "true" ]; then
