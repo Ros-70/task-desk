@@ -15,20 +15,6 @@ over the old app and your tasks stay put.
 
 ---
 
-## Step 0 — make sure the workflows are on the main branch
-
-GitHub only shows the **Run workflow** button for workflows that live on the
-repository's default branch (usually `main`).
-
-If this project arrived on a different branch, merge it into `main` first. On
-github.com the repository will offer a **Compare & pull request** button; use it,
-then press **Merge pull request**.
-
-If the Actions tab already lists **Create a permanent signing key**, you can skip
-this step.
-
----
-
 ## Step 1 — create the key
 
 1. Go to the **Actions** tab of this repository.
@@ -75,7 +61,7 @@ That download is a zip file. Unzip it. It contains a file called
 
 ## Step 3 — build a fresh APK with the new key
 
-1. Go to **Actions** → **Build Android APK** → **Run workflow** → **Run workflow**.
+1. Go to **Actions** → **Build Task Desk APK** → **Run workflow** → **Run workflow**.
 2. When it finishes, open the run. The summary at the top should say
    *"Signed with your permanent key."*
 3. **Uninstall Task Desk from your phone one last time**, then install this new
@@ -98,4 +84,5 @@ happening.)
 
 **You lost the key folder.** Run Step 1 again to make a new one and replace the
 four secrets. You will have to uninstall the app from your phone once more, so
-export a backup from **Settings → Backup and restore** inside the app first.
+use **Settings → Backup and restore → Save or send a backup** inside the app
+first, and send the file somewhere off the phone.
