@@ -84,5 +84,5 @@ happening.)
 
 **You lost the key folder.** Run Step 1 again to make a new one and replace the
 four secrets. You will have to uninstall the app from your phone once more, so
-use **Settings → Backup and restore → Save or send a backup** inside the app
+use **Settings → Backup and restore → Send a backup** inside the app
 first, and send the file somewhere off the phone.

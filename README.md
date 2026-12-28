@@ -9,7 +9,7 @@ anything else on your own computer.
 
 - **App name:** Task Desk
 - **App ID:** `com.taskdesk.app`
-- **Version:** 2.2
+- **Version:** 2.3
 - **Minimum Android version:** 6.0 (Marshmallow)
 
 ## Getting the app onto your phone
@@ -19,7 +19,7 @@ Every push builds a fresh APK and attaches it to a release called **Latest APK**
 1. On your phone, open this repository on github.com.
 2. Tap **Releases** in the right-hand column (or add `/releases/latest` to the
    repository address).
-3. Under **Assets**, tap **`task-desk-2.2.apk`** to download it.
+3. Under **Assets**, tap **`task-desk-2.3.apk`** to download it.
 4. Open the downloaded file. Android will ask whether to allow installing apps
    from this source — say yes, then tap **Install**.
 
@@ -56,7 +56,7 @@ Tasks are stored inside the app on this phone, and nowhere else. They are not
 uploaded anywhere and are not inside any file in this repository.
 
 **Uninstalling the app erases them**, along with the automatic backups the app
-keeps in its own storage. Use **Settings → Backup and restore → Save or send a
+keeps in its own storage. Use **Settings → Backup and restore → Send a
 backup** regularly and put the file somewhere off the phone.
 
 ## Native behaviour

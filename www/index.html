@@ -12,619 +12,511 @@
 <meta name="application-name" content="Task Desk">
 <style>
 /* ---------- native app shell ----------
-   This runs in its own window, not a browser tab. Zoom, the text-selection
-   callout and the rubber-band overscroll glow are all browser furniture and
-   are turned off here; inputs keep normal selection so editing still works. */
-html{
-  overscroll-behavior:none;
-  touch-action:manipulation;
-}
+   Zoom, the text-selection callout and the overscroll glow are turned off;
+   inputs keep normal selection so editing still works. */
+html{overscroll-behavior:none;touch-action:manipulation}
 body{
-  overscroll-behavior:none;
-  -webkit-user-select:none;
-  user-select:none;
-  -webkit-touch-callout:none;
-  -webkit-tap-highlight-color:transparent;
+  overscroll-behavior:none;-webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;
 }
 input,textarea,select,[contenteditable]{
-  -webkit-user-select:text;
-  user-select:text;
-  -webkit-touch-callout:default;
+  -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;
 }
+/* paper, soft, line and the four box colours are set from Settings by
+   applySurface and applyPalette; the values here are the defaults */
 :root{
-  --ink:#16212e;
-  --ink-2:#2b3a4a;
-  --paper:#eef1f4;
-  --card:#ffffff;
-  --line:#d3dae1;
-  --line-soft:#e6ebef;
-  --muted:#5d6b7a;
-  --teal:#0f6b6b;
-  --teal-soft:#e2f0ef;
-  --red:#a92019;
-  --red-soft:#fbe8e6;
-  --amber:#9a5b00;
-  --amber-soft:#fdf0dd;
-  --slate:#54657a;
-  --slate-soft:#e8edf2;
+  --ink:#16212e; --ink-2:#2b3a4a; --muted:#566473;
+  --paper:#ffffff; --soft:#eef2f5; --line:#e1e6eb;
+  --teal:#0f6b6b; --teal-soft:#ddefed; --on:#ffffff;
+  --red:#a92019; --red-soft:#fbeae8;
+  --amber:#8a5200;
+  --hero:#16212e;
   --q1:#a92019; --q1s:#fbe8e6;
   --q2:#0f6b6b; --q2s:#e2f0ef;
   --q3:#9a5b00; --q3s:#fdf0dd;
   --q4:#54657a; --q4s:#e8edf2;
-  --fc-star:#8a5a2b;
-  --fc-sign:#b3261e;
-  --fc-esc:#1c5fb0;
-  --fc-money:#1f7a3d;
-  --fc-call:#a68a00;
-  --fc-file:var(--ink-2);
-  --fc-rep:#7c4fd1;
-  --fc-wait:#c23b7a;
-  --shadow:0 1px 0 rgba(22,33,46,.06);
-  --r:6px;
+  --fc-star:#8a5a2b; --fc-sign:#b3261e; --fc-esc:#1c5fb0; --fc-money:#1f7a3d;
+  --fc-call:#7d6900; --fc-file:var(--ink-2); --fc-rep:#7c4fd1; --fc-wait:#c23b7a;
+  --r:12px;
 }
 html[data-theme="dark"]{
   color-scheme:dark;
-  --ink:#e8edf2;
-  --ink-2:#c3ced9;
-  --paper:#111a23;
-  --card:#18232f;
-  --line:#2c3a48;
-  --line-soft:#22303d;
-  --muted:#93a3b3;
-  --teal:#4fbfb2; --teal-soft:#12312f;
-  --red:#f0837a; --red-soft:#3a1815;
-  --amber:#e0a44c; --amber-soft:#33240d;
-  --slate:#9fb0c2; --slate-soft:#202c39;
-  --q1:#f0837a; --q1s:#3a1815;
-  --q2:#4fbfb2; --q2s:#12312f;
-  --q3:#e0a44c; --q3s:#33240d;
-  --q4:#9fb0c2; --q4s:#202c39;
-  --fc-star:#c99a5b;
-  --fc-sign:#f0837a;
-  --fc-esc:#6ab0f5;
-  --fc-money:#5fd38d;
-  --fc-call:#e8d34c;
-  --fc-file:var(--ink-2);
-  --fc-rep:#b79aef;
-  --fc-wait:#e893c0;
-  --shadow:none;
+  --ink:#e8edf2; --ink-2:#c3ced9; --muted:#9fb0c0;
+  --paper:#111a23; --soft:#1c2834; --line:#2a3846;
+  --teal:#5cc9bc; --teal-soft:#17403d; --on:#0b131b;
+  --red:#f5938b; --red-soft:#3a1d1b;
+  --amber:#e8b261;
+  --hero:#1c2834;
+  --fc-star:#c99a5b; --fc-sign:#f0837a; --fc-esc:#6ab0f5; --fc-money:#5fd38d;
+  --fc-call:#e8d34c; --fc-rep:#b79aef; --fc-wait:#e893c0;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
-  background:var(--paper);
-  color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  font-size:15px;
-  line-height:1.45;
-  -webkit-text-size-adjust:100%;
-  padding-bottom:calc(64px + env(safe-area-inset-bottom));
+  background:var(--paper);color:var(--ink);
+  font-family:Roboto,-apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.35;-webkit-text-size-adjust:100%;
+  padding-bottom:calc(92px + env(safe-area-inset-bottom));
 }
+body.insettings{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
 .wrap{max-width:600px;margin:0 auto}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-a{color:var(--teal)}
+.i{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.vis{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-/* ---------- top bar ---------- */
-#topbar{
-  position:sticky;top:0;z-index:40;
-  background:var(--ink);color:#eef1f4;
-  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
-  display:flex;align-items:center;gap:10px;
-  border-bottom:1px solid rgba(255,255,255,.08);
-}
-html[data-theme="dark"] #topbar{background:#0b131b}
-#topbar .brand{font-weight:600;letter-spacing:.2px;font-size:16px}
-#topbar .sub{font-size:12px;color:#9fb2c4;margin-left:2px}
-#topbar .spacer{flex:1}
-.bell{
-  background:transparent;border:1px solid rgba(255,255,255,.22);color:#eef1f4;
-  border-radius:var(--r);padding:5px 9px;font-size:13px;display:flex;align-items:center;gap:6px;
-}
-.bell .count{background:var(--red);color:#fff;border-radius:9px;padding:0 6px;font-size:12px;font-weight:600}
-html[data-theme="dark"] .bell .count{color:#2a0d0b}
-
-/* ---------- views ---------- */
-.view{display:none;padding:12px 12px 20px}
+/* ---------- screen heading ---------- */
+.view{display:none}
 .view.on{display:block}
-h2.vt{font-size:19px;margin:2px 0 2px;font-weight:600;letter-spacing:-.2px}
-p.vs{margin:0 0 12px;color:var(--muted);font-size:13px}
-
-/* ---------- controls ---------- */
-.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;align-items:center}
-.seg{display:flex;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--card)}
-.seg button{
-  border:0;background:transparent;padding:7px 12px;font-size:13px;color:var(--muted);
-  border-right:1px solid var(--line-soft);
-}
-.seg button:last-child{border-right:0}
-.seg button.on{background:var(--ink);color:#fff;font-weight:500}
-html[data-theme="dark"] .seg button.on{background:var(--teal);color:#0b131b}
-select,input[type=text],input[type=date],input[type=number],textarea{
-  background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-  padding:8px 9px;font-size:14px;width:100%;
-}
-select{padding-right:26px}
-.mini{font-size:13px;padding:6px 8px;width:auto;max-width:100%}
-.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);
-  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:6px 10px}
-.chk input{width:16px;height:16px;margin:0;accent-color:var(--teal)}
-.grow{flex:1;min-width:110px}
-
-/* ---------- section headings ---------- */
-.sec{margin:18px 0 8px;display:flex;align-items:baseline;gap:8px;
-  border-bottom:1px solid var(--line);padding-bottom:5px}
-.sec .t{font-size:13px;font-weight:600;letter-spacing:.3px}
-.sec .n{font-size:12px;color:var(--muted);margin-left:auto;font-variant-numeric:tabular-nums}
-.sec.overdue .t{color:var(--red)}
-.sec.today .t{color:var(--amber)}
+.vh{position:sticky;top:0;z-index:20;background:var(--paper);display:flex;align-items:center;
+  padding:calc(14px + env(safe-area-inset-top)) 8px 8px 20px}
+.vh>div{flex:1;min-width:0}
+h2.vt{font-size:28px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.3px}
+p.vs{margin:2px 0 0;color:var(--muted);font-size:14px}
+.vh.sub{padding-left:8px;gap:4px}
+.vh.sub h2{font-size:20px;letter-spacing:0}
+.ib{width:44px;height:44px;border:0;border-radius:22px;background:transparent;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;padding:0;flex:none;position:relative}
+.ib.act::after{content:"";position:absolute;right:8px;top:8px;width:9px;height:9px;border-radius:50%;
+  background:var(--teal);border:2px solid var(--paper);box-sizing:content-box}
+.sum{margin:2px 20px 12px;font-size:15px;font-weight:500}
+.sum i{font-style:normal;color:var(--muted)}
+.sum b{color:var(--red);font-weight:500}
+.seg{display:flex;padding:3px;border-radius:12px;background:var(--soft)}
+#scopeSeg{margin:0 20px}
+.seg button{flex:1;height:40px;border:0;border-radius:9px;background:transparent;font-size:14px;font-weight:500;color:var(--muted);padding:0 4px}
+.seg button.on{background:var(--paper);color:var(--ink);font-weight:700}
+.fbar{display:flex;align-items:center;gap:10px;margin:12px 20px 0;padding:4px 4px 4px 14px;border-radius:12px;
+  background:var(--teal-soft);color:var(--teal);font-size:14px;font-weight:500}
+.fbar span{flex:1;min-width:0;overflow-wrap:anywhere}
+.fbar button{height:40px;border:0;background:transparent;color:var(--teal);font-weight:700;font-size:14px;padding:0 12px}
+.search{margin:2px 20px 12px;height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:12px;background:var(--soft);color:var(--muted)}
+.search input[type=text]{min-height:0;border-radius:0;flex:1;min-width:0;border:0;background:transparent;font-size:16px;color:var(--ink);padding:0;height:100%;outline:0}
+.search:focus-within{outline:2px solid var(--teal)}
+.ordline{display:flex;justify-content:space-between;gap:10px;padding:0 20px 8px;font-size:14px;color:var(--muted);border-bottom:1px solid var(--line)}
+.fbar+.ordline{margin-top:12px}
 
 /* ---------- task rows ---------- */
-.rows{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.rows.tint-od{background:var(--tint-od)}
-.rows.tint-chk{background:var(--tint-chk)}
-.rows.tint-warn{background:var(--tint-warn)}
-.sec .secx{border:0;background:transparent;color:var(--muted);font-size:18px;line-height:1;
-  padding:0 0 2px 10px;margin:0}
-.hiddenbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:16px;
-  padding-top:10px;border-top:1px dashed var(--line)}
-.hiddenbar .hl{font-size:12px;color:var(--muted);margin-right:2px}
-.hiddenbar .chip{padding:5px 10px;font-size:12px}
-.hiddenbar .chip.all{border-color:var(--teal);color:var(--teal);font-weight:600}
-.row{display:flex;gap:0;border-bottom:1px solid var(--line-soft);position:relative}
-.row:last-child{border-bottom:0}
-.row .spine{width:4px;flex:0 0 4px;background:var(--q4)}
-.row.q1 .spine{background:var(--q1)}
-.row.q2 .spine{background:var(--q2)}
-.row.q3 .spine{background:var(--q3)}
-.row.q4 .spine{background:var(--q4)}
-.tick{
-  flex:0 0 auto;background:transparent;border:0;padding:11px 8px 11px 10px;
-  display:flex;align-items:flex-start;
-}
-.tick .box{
-  width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);
-  display:block;position:relative;
-}
-.row.done .tick .box{background:var(--teal);border-color:var(--teal)}
-.row.done .tick .box::after{
-  content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;
-  border:solid #fff;border-width:0 2px 2px 0;transform:rotate(42deg);
-}
-html[data-theme="dark"] .row.done .tick .box::after{border-color:#0b131b}
-.body{flex:1;min-width:0;padding:10px 10px 10px 0;text-align:left;background:transparent;border:0}
-.row.done .body .desc{text-decoration:line-through;color:var(--muted)}
-.desc{display:block;font-size:14.5px;line-height:1.35;word-break:break-word}
-.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;align-items:center}
-.pill{font-size:11.5px;padding:1px 6px;border-radius:3px;border:1px solid var(--line);
-  color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-.pill.d-overdue{background:var(--red-soft);border-color:var(--red);color:var(--red);font-weight:600}
-.pill.d-today{background:var(--amber-soft);border-color:var(--amber);color:var(--amber);font-weight:600}
-.pill.d-soon{background:var(--card);border-color:var(--amber);color:var(--amber)}
-.pill.who{background:var(--slate-soft);border-color:transparent;color:var(--slate)}
-.pill.d-chk{background:var(--tint-chk);border-color:var(--chk-ink);color:var(--chk-ink);font-weight:600}
-.pill.qd{border-color:transparent;font-weight:600}
-.pill.qd.q1{background:var(--q1s);color:var(--q1)}
-.pill.qd.q2{background:var(--q2s);color:var(--q2)}
-.pill.qd.q3{background:var(--q3s);color:var(--q3)}
-.pill.qd.q4{background:var(--q4s);color:var(--q4)}
-.flags{display:inline-flex;gap:4px;font-size:13px;align-items:center}
-.gi{display:inline-block;line-height:1}
-.gi-star{color:var(--fc-star)}
-.gi-sign{color:var(--fc-sign)}
-.gi-esc{color:var(--fc-esc)}
-.gi-money{color:var(--fc-money)}
-.gi-call{color:var(--fc-call)}
-.gi-file{color:var(--fc-file)}
-.gi-rep{color:var(--fc-rep)}
-.gi-wait{color:var(--fc-wait)}
-.mv{display:flex;flex-direction:column;flex:0 0 32px;border-left:1px solid var(--line-soft)}
-.mv button{border:0;background:transparent;color:var(--muted);font-size:11px;line-height:1;
-  padding:0;flex:1;display:flex;align-items:center;justify-content:center}
-.mv button:disabled{opacity:.2}
-.mv button:first-child{border-bottom:1px solid var(--line-soft)}
-.mv{touch-action:none}
+.sec{display:flex;align-items:center;min-height:44px;padding:8px 20px 0;font-size:14px;font-weight:700}
+.sec .t{flex:1}
+.sec .n{font-weight:500;color:var(--muted)}
+.sec.overdue .t{color:var(--red)}
+.sec .secx{width:44px;height:36px;margin-right:-14px;border:0;background:transparent;color:var(--muted);
+  display:flex;align-items:center;justify-content:center;padding:0}
 .rows{position:relative}
-.rows:has(.row.dragging){overflow:visible}
-.row.dragging{box-shadow:0 5px 16px rgba(22,33,46,.22);border-radius:4px;background:var(--card);opacity:.97}
-html[data-theme="dark"] .row.dragging{box-shadow:0 5px 16px rgba(0,0,0,.55)}
-.rank{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:18px;
-  border-radius:4px;background:var(--slate-soft);color:var(--slate);font-size:11px;font-weight:700;
-  margin-right:6px;font-variant-numeric:tabular-nums;position:relative;top:-1px}
-.rank.top{background:var(--ink);color:var(--card)}
-html[data-theme="dark"] .rank.top{background:var(--teal);color:#0b131b}
-.row.done .rank{opacity:.4}
-.empty{padding:22px 14px;text-align:center;color:var(--muted);font-size:13.5px;
-  background:var(--card);border:1px dashed var(--line);border-radius:var(--r)}
-.empty b{display:block;color:var(--ink);font-weight:600;margin-bottom:3px;font-size:14px}
-
-/* ---------- alert banner ---------- */
-.alert{border:1px solid var(--red);background:var(--red-soft);border-radius:var(--r);
-  padding:10px 12px;margin-bottom:12px}
-.alert.warn{border-color:var(--amber);background:var(--amber-soft)}
-.alert .h{font-weight:600;font-size:14px;color:var(--red);margin-bottom:2px}
-.alert.warn .h{color:var(--amber)}
-.alert .d{font-size:13px;color:var(--ink-2)}
+.row{display:flex;align-items:center;padding:6px 6px 6px 8px;border-bottom:1px solid var(--line);position:relative}
+.tick{width:44px;height:48px;flex:none;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center}
+.tick .box{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--q4);display:block;position:relative}
+.q1 .tick .box{border-color:var(--q1)}
+.q2 .tick .box{border-color:var(--q2)}
+.q3 .tick .box{border-color:var(--q3)}
+.done .tick .box{background:var(--teal);border-color:var(--teal)}
+.done .tick .box::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;
+  border:solid var(--on);border-width:0 2px 2px 0;transform:rotate(42deg)}
+.body{flex:1;min-width:0;padding:3px 4px;min-height:44px;text-align:left;background:transparent;border:0;color:var(--ink)}
+.desc{display:block;font-size:16px;font-weight:500;overflow-wrap:anywhere}
+.row.done .desc{text-decoration:line-through;color:var(--muted);font-weight:400}
+.meta{display:block;font-size:14px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.meta .r{color:var(--red);font-weight:500}
+.meta .a{color:var(--amber);font-weight:500}
+.flags{display:inline-flex;gap:5px;vertical-align:-3px;margin-left:6px}
+.gi{display:inline-flex}
+.gi-star{color:var(--fc-star)}.gi-sign{color:var(--fc-sign)}.gi-esc{color:var(--fc-esc)}.gi-money{color:var(--fc-money)}
+.gi-call{color:var(--fc-call)}.gi-file{color:var(--fc-file)}.gi-rep{color:var(--fc-rep)}.gi-wait{color:var(--fc-wait)}
+.mv{flex:none;touch-action:none}
+.mv button{width:44px;height:48px;border:0;background:transparent;color:var(--muted);padding:0;display:flex;align-items:center;justify-content:center}
+.chk1{flex:none;height:44px;margin:0 8px 0 4px;padding:0 14px;border:0;border-radius:22px;background:var(--teal-soft);color:var(--teal);font-size:14px;font-weight:700}
+.row.dragging{box-shadow:0 5px 18px rgba(10,16,22,.28);border-radius:12px;background:var(--paper)}
+.hiddenbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 20px}
+.hiddenbar .hl{font-size:14px;color:var(--muted);width:100%}
+.empty{padding:44px 28px;text-align:center;color:var(--muted);font-size:15px}
+.empty b{display:block;color:var(--ink);font-weight:700;margin-bottom:4px;font-size:18px}
 
 /* ---------- matrix ---------- */
-.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mgrid.focus{grid-template-columns:1fr}
-.quad{border:1px solid var(--line);border-radius:var(--r);background:var(--card);
-  display:flex;flex-direction:column;overflow:hidden}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:8px 16px 0}
+.mgrid.focus{grid-template-columns:minmax(0,1fr)}
+.fbar+.mgrid{padding-top:12px}
+.quad{border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
 .quad.hide{display:none}
-.qhead{padding:8px 9px;border-bottom:1px solid var(--line-soft);text-align:left;
-  background:transparent;border-left:0;border-right:0;border-top:0;width:100%}
+.qhead{padding:11px 12px;text-align:left;border:0;width:100%;min-height:62px;color:var(--ink)}
 .quad.q1 .qhead{background:var(--q1s)}
 .quad.q2 .qhead{background:var(--q2s)}
 .quad.q3 .qhead{background:var(--q3s)}
 .quad.q4 .qhead{background:var(--q4s)}
-.qhead .qn{font-size:12.5px;font-weight:700;line-height:1.2}
-.quad.q1 .qhead .qn{color:var(--q1)}
-.quad.q2 .qhead .qn{color:var(--q2)}
-.quad.q3 .qhead .qn{color:var(--q3)}
-.quad.q4 .qhead .qn{color:var(--q4)}
-.qhead .qa{font-size:11px;color:var(--muted);margin-top:1px;display:flex;justify-content:space-between;gap:6px}
-.qlist{padding:4px 0;min-height:44px;max-height:37vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.mgrid.focus .qlist{max-height:62vh}
-.qitem{display:flex;gap:6px;padding:6px 8px;border-bottom:1px solid var(--line-soft);align-items:flex-start}
+.qn{display:block;font-size:14px;font-weight:700;line-height:1.2}
+.q1 .qn{color:var(--q1)}.q2 .qn{color:var(--q2)}.q3 .qn{color:var(--q3)}.q4 .qn{color:var(--q4)}
+.qa{font-size:13px;color:var(--ink-2);margin-top:3px;display:flex;justify-content:space-between;gap:6px}
+.qlist{min-height:52px;max-height:34vh;overflow-y:auto;overscroll-behavior:contain}
+.mgrid.focus .qlist{max-height:none}
+.qitem{display:flex;align-items:flex-start;padding:4px 8px 4px 0;border-bottom:1px solid var(--line)}
 .qitem:last-child{border-bottom:0}
-.qitem .tick{padding:1px 0 0 0}
-.qitem .tick .box{width:17px;height:17px}
-.qitem .qtxt{font-size:12.5px;line-height:1.3;flex:1;min-width:0;text-align:left;
-  background:transparent;border:0;padding:0;word-break:break-word}
-.qitem.done .qtxt{text-decoration:line-through;color:var(--muted)}
-.qitem .qd{font-size:10.5px;color:var(--muted);display:block;margin-top:2px}
-.qitem .qd.od{color:var(--red);font-weight:600}
-.qitem .qd.td{color:var(--amber);font-weight:600}
-.qnone{padding:10px 9px;font-size:12px;color:var(--muted)}
+.qitem .tick{width:38px;height:44px}
+.qitem .tick .box{width:19px;height:19px;border-width:2px}
+.qitem .tick .box::after{left:4px!important;top:0!important}
+.qtxt{font-size:14px;font-weight:500;line-height:1.3;flex:1;min-width:0;min-height:44px;text-align:left;background:transparent;border:0;padding:9px 0 7px;overflow-wrap:anywhere;color:var(--ink)}
+.qitem.done .qtxt{text-decoration:line-through;color:var(--muted);font-weight:400}
+.qtxt .qd{font-size:13px;font-weight:400;color:var(--muted);display:block;margin-top:2px}
+.qtxt .od{color:var(--red);font-weight:500}
+.qtxt .td{color:var(--amber);font-weight:500}
+.qnone{padding:16px 12px;font-size:14px;color:var(--muted)}
+
+/* ---------- controls ---------- */
+select,input[type=text],input[type=date],input[type=number],textarea{
+  background:var(--paper);border:1px solid var(--muted);border-radius:var(--r);
+  padding:11px 13px;font-size:16px;width:100%;min-height:48px}
+textarea{min-height:80px;resize:vertical;display:block}
+#fDesc{font-size:17px}
+.chk{display:flex;align-items:center;gap:12px;min-height:44px;font-size:16px;font-weight:500}
+.f>label.chk{display:flex;font-size:16px;font-weight:500;margin:0}
+.chk input{width:22px;height:22px;margin:0;accent-color:var(--teal)}
+.btn{background:var(--teal);color:var(--on);border:1px solid var(--teal);border-radius:var(--r);
+  min-height:48px;padding:10px 16px;font-size:15px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:500}
+.btn.danger{background:transparent;color:var(--red);border-color:var(--red)}
+.btn.big{min-height:52px;border-radius:16px;font-size:17px;width:100%}
+.btn.full{width:100%;margin-bottom:8px;display:block}
+.btn.sm{min-height:44px;padding:8px 14px;font-size:14px}
+.row2{display:flex;gap:8px}
+.row2>*{flex:1;min-width:0}
+.sw{width:50px;height:30px;border-radius:15px;background:var(--muted);border:0;position:relative;flex:none;padding:0}
+.sw::before{content:"";position:absolute;inset:-7px 0}
+.sw .kn{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw.on{background:var(--teal)}
+.sw.on .kn{left:23px}
+html[data-theme="dark"] .sw .kn{background:#0b131b}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:14px;min-height:44px}
+.swrow .lbl{font-size:16px;font-weight:500}
+.swrow .sub{font-size:14px;color:var(--muted);margin-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 15px;border-radius:22px;font-size:14px;font-weight:500;border:1px solid var(--line);
+  background:var(--paper);color:var(--ink);display:inline-flex;align-items:center;gap:7px;position:relative}
+.chip.on{border-color:var(--teal);background:var(--teal-soft);color:var(--teal);font-weight:700}
+.chip.pick input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:0;border:0}
+.chip.pick input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
 
 /* ---------- settings ---------- */
-.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);
-  padding:12px;margin-bottom:12px}
-.panel h3{margin:0 0 3px;font-size:14.5px;font-weight:600}
-.panel .note{color:var(--muted);font-size:12.5px;margin:0 0 10px}
-.btn{background:var(--ink);color:#fff;border:1px solid var(--ink);border-radius:var(--r);
-  padding:9px 12px;font-size:14px;font-weight:500}
-html[data-theme="dark"] .btn{background:var(--teal);border-color:var(--teal);color:#0b131b}
-.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-html[data-theme="dark"] .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
-.btn.danger{background:transparent;color:var(--red);border-color:var(--red)}
-.btn.full{width:100%;margin-bottom:8px}
-.btn.sm{padding:6px 10px;font-size:13px}
-.row2{display:flex;gap:8px}
-.row2>*{flex:1}
-.kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;
-  padding:6px 0;border-bottom:1px solid var(--line-soft)}
-.kv:last-child{border-bottom:0}
-.swrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
-.swrow .lbl{font-size:13.5px}
-.swrow .sub{font-size:12px;color:var(--muted);margin-top:1px}
-.sw{width:42px;height:24px;border-radius:12px;background:var(--line);border:0;position:relative;flex:0 0 auto}
-.sw .kn{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;
-  box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
-.sw.on{background:var(--teal)}
-.sw.on .kn{left:20px}
-.palgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
-.palbtn{border:1px solid var(--line);background:var(--card);border-radius:var(--r);
-  padding:9px 9px;text-align:left;display:flex;flex-direction:column;gap:7px}
+.sp{display:none}
+.sp.on{display:block}
+.sp .panel{padding:14px 20px 6px;border-bottom:1px solid var(--line)}
+.sp .panel:last-child{border-bottom:0}
+.panel h3{margin:0 0 4px;font-size:16px;font-weight:700}
+.note{color:var(--muted);font-size:14px;margin:0 0 12px}
+.hero{margin:8px 20px 14px;padding:18px;border-radius:16px;background:var(--hero);color:#fff}
+.hero .k{font-size:14px;color:#c3ced9}
+.hero .v{font-size:24px;font-weight:700;margin-top:2px}
+.hero .btn{margin-top:14px;background:#fff;border-color:#fff;color:#16212e;min-height:44px}
+.srow{display:flex;align-items:center;gap:16px;width:100%;min-height:64px;text-align:left;padding:11px 16px 11px 20px;border:0;
+  border-bottom:1px solid var(--line);background:transparent;color:var(--ink)}
+.srow>.i:first-child{color:var(--teal)}
+.srow.bad,.srow.bad>.i:first-child{color:var(--red)}
+.srow>.i:last-child{color:var(--muted)}
+.srow span{flex:1;min-width:0}
+.srow b,.srow small{display:block}
+.srow b{font-size:16px;font-weight:500}
+.srow small{font-size:14px;color:var(--muted);margin-top:1px}
+.foot{padding:16px 20px;font-size:14px;color:var(--muted)}
+.alert{margin:8px 20px 12px;border:1px solid var(--red);background:var(--red-soft);border-radius:var(--r);padding:12px 14px}
+.alert .h{font-weight:700;font-size:15px;color:var(--red);margin-bottom:2px}
+.alert .d{font-size:14px;color:var(--ink-2)}
+.palgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.palbtn{border:1px solid var(--line);background:var(--paper);border-radius:var(--r);min-height:62px;
+  padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:8px;color:var(--ink)}
 .palbtn.on{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
-.palbtn .pn{font-size:12.5px;font-weight:600;line-height:1.15}
-.palbtn .dots{display:flex;gap:4px}
-.palbtn .dot{width:100%;height:14px;border-radius:3px;flex:1;border:1px solid rgba(128,128,128,.25)}
-.pcgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
-.pcrow{display:flex;align-items:center;gap:8px;font-size:12.5px}
-.pcrow input[type=color]{width:38px;height:30px;padding:0;border:1px solid var(--line);
-  border-radius:4px;background:var(--card);flex:0 0 auto}
-.pcrow span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.palbtn .pn{font-size:14px;font-weight:500}
+.palbtn .dots{display:flex;gap:4px;width:100%}
+.palbtn .dot{height:14px;border-radius:4px;flex:1;border:1px solid rgba(128,128,128,.3)}
+.pcgrid{display:grid;gap:8px}
+.pcrow{display:flex;align-items:center;gap:12px;font-size:14px}
+.pcrow input[type=color]{width:52px;height:44px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--paper);flex:none}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0}
 .kv span:last-child{color:var(--muted);text-align:right}
-.people{list-style:none;margin:0 0 10px;padding:0}
-.people li{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line-soft);font-size:14px}
-.people li span{flex:1}
-.people .cnt{color:var(--muted);font-size:12px}
-details.guide{border-top:1px solid var(--line-soft);padding:8px 0}
-details.guide summary{font-size:14px;font-weight:600;cursor:pointer;list-style:none}
+.people{list-style:none;margin:0 0 12px;padding:0}
+.people li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.people li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.people li .cnt{flex:none;color:var(--muted);font-size:14px}
+.people .acts{display:flex;gap:8px;width:100%}
+.people .acts .btn{flex:1}
+details.guide{border-bottom:1px solid var(--line)}
+details.guide summary{font-size:16px;font-weight:500;padding:14px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
 details.guide summary::-webkit-details-marker{display:none}
-details.guide summary::before{content:"+ ";color:var(--teal);font-weight:700}
-details.guide[open] summary::before{content:"– "}
-details.guide .gc{font-size:13.5px;color:var(--ink-2);padding:6px 0 2px}
-details.guide .gc p{margin:6px 0}
-details.guide .gc ul{margin:6px 0;padding-left:18px}
-details.guide .gc li{margin:3px 0}
+details.guide summary::after{content:"+";color:var(--teal);font-weight:700}
+details.guide[open] summary::after{content:"\2013"}
+details.guide .gc{font-size:15px;line-height:1.5;color:var(--ink-2);padding-bottom:10px}
+details.guide .gc p{margin:0 0 10px}
+details.guide .gc ul{margin:0 0 10px;padding-left:20px}
+details.guide .gc li{margin:4px 0}
+details.guide .gi{vertical-align:-3px;margin-right:4px}
 
 /* ---------- tab bar ---------- */
-#tabbar{
-  position:fixed;left:0;right:0;bottom:0;z-index:40;
-  background:var(--card);border-top:1px solid var(--line);
-  display:flex;padding-bottom:env(safe-area-inset-bottom);
-}
-#tabbar button{
-  flex:1;min-width:0;border:0;background:transparent;padding:8px 1px 9px;
-  font-size:10px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;
-}
-#tabbar button span:last-child{overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#tabbar button .ic{font-size:17px;line-height:1}
-#tabbar button.on{color:var(--teal);font-weight:600}
-#tabbar button.add .ic{color:#fff;background:var(--ink);border-radius:50%;width:26px;height:26px;
-  display:flex;align-items:center;justify-content:center;font-size:19px}
-html[data-theme="dark"] #tabbar button.add .ic{background:var(--teal);color:#0b131b}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--paper);border-top:1px solid var(--line);
+  display:flex;align-items:center;padding:6px 6px calc(8px + env(safe-area-inset-bottom))}
+body.insettings #tabbar{display:none}
+#tabbar button{flex:1;min-width:0;height:60px;border:0;background:transparent;padding:0;font-size:12px;font-weight:500;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative}
+#tabbar button.on{color:var(--teal);font-weight:700}
+#tabbar button.add{flex:0 0 60px;margin:0 6px;border-radius:20px;background:var(--teal);color:var(--on)}
+#bellCount{position:absolute;top:5px;left:calc(50% + 5px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);
+  color:var(--on);font-size:11px;font-weight:700;line-height:18px;text-align:center}
 
-/* ---------- sheet (task form) ---------- */
-.sheet{position:fixed;inset:0;z-index:60;background:var(--paper);overflow-y:auto;display:none}
-.sheet.on{display:block}
-.sheet .sh{position:sticky;top:0;background:var(--ink);color:#eef1f4;
-  padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:8px}
-html[data-theme="dark"] .sheet .sh{background:#0b131b}
-.sheet .sh .t{font-weight:600;font-size:15px;flex:1}
-.sheet .sh button{background:transparent;border:1px solid rgba(255,255,255,.25);
-  color:#eef1f4;border-radius:var(--r);padding:6px 11px;font-size:13.5px}
-.sheet .sh button.pri{background:#fff;color:#16212e;border-color:#fff;font-weight:600}
-.sheet .sc{padding:14px 12px calc(30px + env(safe-area-inset-bottom))}
-.f{margin-bottom:14px}
-.f label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
-.f .hint{font-size:12px;color:var(--muted);margin-top:4px}
-textarea{min-height:78px;resize:vertical}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:20px;
-  padding:6px 11px;font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:5px}
-.chip .g{font-size:14px}
-.chip.on{border-color:var(--teal);background:var(--teal-soft);color:var(--teal);font-weight:600}
-.qpick{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.qbtn{border:1px solid var(--line);background:var(--card);border-radius:var(--r);
-  padding:9px 8px;text-align:left;font-size:12.5px;line-height:1.3}
-.qbtn .n{font-weight:600;display:block;font-size:12.5px}
-.qbtn .a{color:var(--muted);font-size:11px}
-.qbtn.on.q1{border-color:var(--q1);background:var(--q1s);color:var(--q1)}
-.qbtn.on.q2{border-color:var(--q2);background:var(--q2s);color:var(--q2)}
-.qbtn.on.q3{border-color:var(--q3);background:var(--q3s);color:var(--q3)}
-.qbtn.on.q4{border-color:var(--q4);background:var(--q4s);color:var(--q4)}
-.qbtn.on .a{color:inherit;opacity:.85}
-.dgrid{display:flex;gap:8px}
-.dgrid>div{flex:1}
-.quickdates{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.quickdates button{border:1px solid var(--line);background:var(--card);border-radius:14px;
-  padding:4px 10px;font-size:12px;color:var(--muted)}
+/* ---------- full-screen form ---------- */
+.sheet{position:fixed;inset:0;z-index:60;background:var(--paper);overflow-y:auto;display:none;flex-direction:column}
+.sheet.on{display:flex}
+.sheet .sh{position:sticky;top:0;z-index:2;background:var(--paper);padding:calc(8px + env(safe-area-inset-top)) 20px 6px 8px;display:flex;align-items:center;gap:4px;flex:none}
+.sheet .sh .t{font-weight:700;font-size:20px;flex:1}
+.sheet .sc{padding:8px 20px 22px;flex:1 0 auto;width:100%;max-width:600px;margin:0 auto}
+.sheet .sf{position:sticky;bottom:0;z-index:2;flex:none;background:var(--paper);border-top:1px solid var(--line);
+  padding:10px 20px calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px}
+.f{margin-bottom:22px}
+.f>label,.f>.lab,.dgrid label,#fMonBox label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+.hint{font-size:14px;color:var(--muted);margin-top:7px}
+.qpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.qbtn{text-align:left;padding:10px 12px;min-height:62px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.qbtn .n{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700}
+.qbtn .n::before{content:"";width:10px;height:10px;border-radius:50%;flex:none}
+.qbtn.q1 .n::before{background:var(--q1)}.qbtn.q2 .n::before{background:var(--q2)}
+.qbtn.q3 .n::before{background:var(--q3)}.qbtn.q4 .n::before{background:var(--q4)}
+.qbtn .a{display:block;font-size:13px;color:var(--ink-2);margin-top:3px}
+.qbtn.on.q1{box-shadow:inset 0 0 0 2px var(--q1);background:var(--q1s)}
+.qbtn.on.q2{box-shadow:inset 0 0 0 2px var(--q2);background:var(--q2s)}
+.qbtn.on.q3{box-shadow:inset 0 0 0 2px var(--q3);background:var(--q3s)}
+.qbtn.on.q4{box-shadow:inset 0 0 0 2px var(--q4);background:var(--q4s)}
+#fMore{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 0;border:0;border-top:1px solid var(--line);background:transparent;color:var(--ink)}
+#fMore span{flex:1}
+#fMore b,#fMore small{display:block}
+#fMore b{font-size:16px;font-weight:500}
+#fMore small{font-size:14px;color:var(--muted)}
+#fMore .i{color:var(--muted)}
+#fMore[aria-expanded=true] .i{transform:rotate(180deg)}
+#fMoreBox{padding-top:8px}
+#fExtra{border-top:1px solid var(--line);padding-top:18px;margin:0}
+#fExtra .row2{margin-bottom:8px}
 
-/* ---------- modal ---------- */
-#modal{position:fixed;inset:0;z-index:80;background:rgba(10,16,22,.55);
-  display:none;align-items:center;justify-content:center;padding:20px}
+/* ---------- filter sheet ---------- */
+.fsheet{position:fixed;inset:0;z-index:55;background:rgba(10,16,22,.5);display:none;align-items:flex-end}
+.fsheet.on{display:flex}
+.fsheet>div{width:100%;max-width:600px;margin:0 auto;max-height:88vh;overflow-y:auto;background:var(--paper);border-radius:22px 22px 0 0;
+  padding:18px 20px calc(16px + env(safe-area-inset-bottom))}
+.fsheet h3{margin:0 0 14px;font-size:20px}
+.fsheet .f{margin-bottom:16px}
+
+/* ---------- modal, toast, warning ---------- */
+#modal{position:fixed;inset:0;z-index:80;background:rgba(10,16,22,.55);display:none;align-items:center;justify-content:center;padding:20px}
 #modal.on{display:flex}
-#modal .box{background:var(--card);border-radius:8px;max-width:340px;width:100%;padding:16px}
-#modal h4{margin:0 0 6px;font-size:15.5px}
-#modal p{margin:0 0 12px;font-size:13.5px;color:var(--ink-2)}
-#modal input{margin-bottom:12px}
+#modal .box{background:var(--paper);border-radius:20px;max-width:360px;width:100%;padding:20px}
+#modal h4{margin:0 0 6px;font-size:18px}
+#modal p{margin:0 0 16px;font-size:15px;color:var(--ink-2);overflow-wrap:anywhere}
+#modal input{margin-bottom:16px}
 #modal .acts{display:flex;gap:8px;justify-content:flex-end}
-
-/* ---------- toast ---------- */
-#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:78px;z-index:90;
-  background:var(--ink);color:#fff;padding:9px 14px;border-radius:20px;font-size:13.5px;
-  opacity:0;pointer-events:none;transition:opacity .18s;max-width:90%;text-align:center}
-html[data-theme="dark"] #toast{background:var(--teal);color:#0b131b}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom));z-index:90;
+  background:#16212e;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;
+  opacity:0;pointer-events:none;transition:opacity .18s;width:max-content;max-width:90%;text-align:center}
+html[data-theme="dark"] #toast{background:#e8edf2;color:#0b131b}
 #toast.on{opacity:1}
-#toast.act.on{pointer-events:auto;display:flex;align-items:center;gap:12px;width:max-content;text-align:left}
-#toast button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:14px;
-  padding:6px 14px;font-size:13.5px;font-weight:600}
-#warnBar{background:var(--red-soft);color:var(--red);border-bottom:1px solid var(--red);padding:10px 14px;font-size:13.5px}
+#toast.act.on{pointer-events:auto;display:flex;align-items:center;gap:14px;text-align:left;padding:5px 6px 5px 18px}
+#toast button{border:0;background:transparent;color:#7fdccf;min-height:44px;padding:0 14px;font-size:15px;font-weight:700}
+html[data-theme="dark"] #toast button{color:#0f6b6b}
+#warnBar{background:var(--red-soft);color:var(--red);border-bottom:1px solid var(--red);padding:12px 20px;font-size:14px}
 #warnBar b{display:block}
-#warnBar button{margin-top:7px}
+#warnBar button{margin-top:9px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 :focus-visible{outline:2px solid var(--teal);outline-offset:1px}
 .hidden{display:none!important}
 </style>
 </head>
 <body>
-<header id="topbar">
-  <div>
-    <div class="brand">Task Desk</div>
-    <div class="sub" id="todayLabel"></div>
-  </div>
-  <div class="spacer"></div>
-  <button class="bell" id="bellBtn">Due <span class="count" id="bellCount">0</span></button>
-</header>
 <div id="warnBar" class="hidden" role="alert"></div>
-
 <div class="wrap">
-  <!-- ============ DASHBOARD ============ -->
   <section class="view on" id="v-dash">
-    <h2 class="vt">Today</h2>
-    <p class="vs" id="dashSub"></p>
-    <div id="alertZone"></div>
-    <div class="bar">
-      <div class="seg" id="scopeSeg">
-        <button data-scope="today" class="on">Today</button>
-        <button data-scope="week">Next 7 days</button>
-        <button data-scope="all">Everything</button>
-      </div>
+    <div class="vh"><div><h2 class="vt">Today</h2><p class="vs" id="todayLabel"></p></div>
+      <button class="ib" aria-label="Filter and sort" title="Filter and sort" data-fs="dash" id="fb-dash"><span data-ic="filter"></span></button>
+      <button class="ib" aria-label="Share this list" title="Share this list" id="dashExport"><span data-ic="share"></span></button>
+      <button class="ib" aria-label="Settings" title="Settings" data-go="set"><span data-ic="gear"></span></button></div>
+    <div class="sum" id="dashSum"></div>
+    <div class="seg" id="scopeSeg">
+      <button data-scope="today" class="on">Today</button>
+      <button data-scope="week">Next 7 days</button>
+      <button data-scope="all">Everything</button>
     </div>
-    <div class="bar">
-      <div class="seg" id="orderSeg">
-        <button data-order="prio" class="on">My priority order</button>
-        <button data-order="date">Date order</button>
-      </div>
-      <button class="btn ghost sm" id="dashHideAll">Hide all</button>
-    </div>
-    <div class="bar">
-      <select id="dashQuad" class="mini grow" aria-label="Filter by urgency"></select>
-      <select id="dashWho" class="mini grow" aria-label="Filter by person"></select>
-      <label class="chk"><input type="checkbox" id="dashDone"> Show done</label>
-      <button class="btn ghost sm" id="dashExport">Share</button>
-    </div>
+    <div class="fbar hidden" id="fbar-dash"><span></span><button data-fclear="dash">Clear</button></div>
     <div id="dashOut"></div>
   </section>
 
-  <!-- ============ MATRIX ============ -->
   <section class="view" id="v-matrix">
-    <h2 class="vt">Eisenhower matrix</h2>
-    <p class="vs">Tap a heading to open one box full width. Tap the circle to mark a task done.</p>
-    <div class="bar">
-      <select id="mxWho" class="mini grow" aria-label="Filter by person"></select>
-      <label class="chk"><input type="checkbox" id="mxDone"> Show done</label>
-      <button class="btn ghost sm" id="mxReset">All four</button>
-      <button class="btn ghost sm" id="mxExport">Share</button>
-    </div>
+    <div class="vh"><div><h2 class="vt">Matrix</h2><p class="vs" id="mxSub"></p></div>
+      <button class="btn ghost sm hidden" id="mxReset">All four</button><button class="ib" aria-label="Filter" title="Filter" data-fs="matrix" id="fb-matrix"><span data-ic="filter"></span></button>
+      <button class="ib" aria-label="Share this list" title="Share this list" id="mxExport"><span data-ic="share"></span></button>
+      <button class="ib" aria-label="Settings" title="Settings" data-go="set"><span data-ic="gear"></span></button></div>
+    <div class="fbar hidden" id="fbar-matrix"><span></span><button data-fclear="matrix">Clear</button></div>
     <div class="mgrid" id="mxGrid"></div>
   </section>
 
-  <!-- ============ ALL TASKS ============ -->
-  <section class="view" id="v-list">
-    <h2 class="vt">All tasks</h2>
-    <p class="vs" id="listSub"></p>
-    <div class="bar">
-      <input type="text" id="q" class="mini grow" placeholder="Search description, person, notes">
-    </div>
-    <div class="bar">
-      <select id="sortBy" class="mini grow" aria-label="Sort order">
-        <option value="manual">My own order — drag or use the arrows</option>
-        <option value="due-asc">Due date — soonest first</option>
-        <option value="due-desc">Due date — latest first</option>
-        <option value="created-desc">Created — newest first</option>
-        <option value="created-asc">Created — oldest first</option>
-        <option value="quad">Urgency — box 1 to 4</option>
-        <option value="who">Person delegated to</option>
-        <option value="desc">Description A to Z</option>
-        <option value="status">Status — overdue first</option>
-      </select>
-      <select id="listStatus" class="mini grow" aria-label="Filter by status">
-        <option value="open">Open only</option>
-        <option value="all">Open and done</option>
-        <option value="done">Done only</option>
-        <option value="overdue">Overdue only</option>
-        <option value="flagged">Flagged only</option>
-        <option value="mine">Not delegated (mine)</option>
-      </select>
-    </div>
-    <div class="bar">
-      <select id="listQuad" class="mini grow" aria-label="Filter by urgency"></select>
-      <select id="listWho" class="mini grow" aria-label="Filter by person"></select>
-      <button class="btn ghost sm" id="listExport">Share</button>
-    </div>
-    <div id="listOut"></div>
-  </section>
-
-  <!-- ============ WATCH ============ -->
   <section class="view" id="v-watch">
-    <h2 class="vt">Monitoring</h2>
-    <p class="vs" id="watchSub"></p>
-    <div class="bar">
-      <select id="wWho" class="mini grow" aria-label="Filter by person"></select>
-      <label class="chk"><input type="checkbox" id="wDone"> Show closed</label>
-      <button class="btn ghost sm" id="wExport">Share</button>
-    </div>
+    <div class="vh"><div><h2 class="vt">Watch</h2><p class="vs" id="watchSub"></p></div>
+      <button class="ib" aria-label="Filter" title="Filter" data-fs="watch" id="fb-watch"><span data-ic="filter"></span></button>
+      <button class="ib" aria-label="Share this list" title="Share this list" id="wExport"><span data-ic="share"></span></button>
+      <button class="ib" aria-label="Settings" title="Settings" data-go="set"><span data-ic="gear"></span></button></div>
+    <div class="fbar hidden" id="fbar-watch"><span></span><button data-fclear="watch">Clear</button></div>
     <div id="watchOut"></div>
   </section>
 
-  <!-- ============ SETTINGS ============ -->
+  <section class="view" id="v-list">
+    <div class="vh"><div><h2 class="vt">All tasks</h2><p class="vs" id="listSub"></p></div>
+      <button class="ib" aria-label="Filter and sort" title="Filter and sort" data-fs="list" id="fb-list"><span data-ic="filter"></span></button>
+      <button class="ib" aria-label="Share this list" title="Share this list" id="listExport"><span data-ic="share"></span></button>
+      <button class="ib" aria-label="Settings" title="Settings" data-go="set"><span data-ic="gear"></span></button></div>
+    <div class="search"><span data-ic="search"></span>
+      <input type="text" id="q" aria-label="Search tasks" placeholder="Search tasks, people or notes"></div>
+    <div class="fbar hidden" id="fbar-list"><span></span><button data-fclear="list">Clear</button></div>
+    <div class="ordline"><span id="ordName"></span><span id="ordHint"></span></div>
+    <div id="listOut"></div>
+  </section>
+
   <section class="view" id="v-set">
-    <h2 class="vt">Settings</h2>
-    <p class="vs">Everything is stored on this device only. Nothing is sent anywhere.</p>
+    <div class="vh sub"><button class="ib" aria-label="Back" title="Back" id="setBack"><span data-ic="back"></span></button><div><h2 class="vt" id="setTitle">Settings</h2></div></div>
     <div id="setOut"></div>
   </section>
 </div>
 
 <nav id="tabbar">
-  <button data-go="dash" class="on"><span class="ic">▤</span>Today</button>
-  <button data-go="matrix"><span class="ic">▦</span>Matrix</button>
-  <button data-go="watch"><span class="ic">◉</span>Watch</button>
-  <button data-go="new" class="add"><span class="ic">+</span>New</button>
-  <button data-go="list"><span class="ic">☰</span>All</button>
-  <button data-go="set"><span class="ic">⚙</span>Settings</button>
+  <button data-go="dash" class="on"><span data-ic="today"></span><span>Today</span><span id="bellCount" class="hidden"></span></button>
+  <button data-go="matrix"><span data-ic="matrix"></span><span>Matrix</span></button>
+  <button data-go="new" class="add" aria-label="New task"><span data-ic="plus" data-sz="28"></span></button>
+  <button data-go="watch"><span data-ic="watch"></span><span>Watch</span></button>
+  <button data-go="list"><span data-ic="all"></span><span>All</span></button>
 </nav>
 
-<!-- ============ TASK SHEET ============ -->
+<div class="fsheet" id="fs-dash"><div role="dialog" aria-label="Filter and sort">
+  <h3>Filter and sort</h3>
+  <div class="f"><div class="lab">Order</div><div class="seg" id="orderSeg">
+    <button data-order="prio" class="on">My own order</button>
+    <button data-order="date">Date order</button>
+  </div></div>
+  <div class="f"><label for="dashQuad">Urgency</label><select id="dashQuad"></select></div>
+  <div class="f"><label for="dashWho">Person</label><select id="dashWho"></select></div>
+  <div class="f"><label class="chk"><input type="checkbox" id="dashDone"> Show done tasks</label></div>
+  <button class="btn ghost full" id="dashHideAll"></button>
+  <button class="btn big" data-fsdone="1">Done</button>
+</div></div>
+<div class="fsheet" id="fs-matrix"><div role="dialog" aria-label="Filter">
+  <h3>Filter</h3>
+  <div class="f"><label for="mxWho">Person</label><select id="mxWho"></select></div>
+  <div class="f"><label class="chk"><input type="checkbox" id="mxDone"> Show done tasks</label></div>
+  <button class="btn big" data-fsdone="1">Done</button>
+</div></div>
+<div class="fsheet" id="fs-watch"><div role="dialog" aria-label="Filter">
+  <h3>Filter</h3>
+  <div class="f"><label for="wWho">Person</label><select id="wWho"></select></div>
+  <div class="f"><label class="chk"><input type="checkbox" id="wDone"> Show closed tasks</label></div>
+  <button class="btn big" data-fsdone="1">Done</button>
+</div></div>
+<div class="fsheet" id="fs-list"><div role="dialog" aria-label="Filter and sort">
+  <h3>Filter and sort</h3>
+  <div class="f"><label for="sortBy">Order</label><select id="sortBy">
+    <option value="manual">My own order</option>
+    <option value="due-asc">Due date, soonest first</option>
+    <option value="due-desc">Due date, latest first</option>
+    <option value="created-desc">Created, newest first</option>
+    <option value="created-asc">Created, oldest first</option>
+    <option value="quad">Urgency, box 1 to 4</option>
+    <option value="who">Person</option>
+    <option value="desc">Description, A to Z</option>
+    <option value="status">Status, overdue first</option>
+  </select></div>
+  <div class="f"><label for="listStatus">Status</label><select id="listStatus">
+    <option value="open">Open only</option>
+    <option value="all">Open and done</option>
+    <option value="done">Done only</option>
+    <option value="overdue">Overdue only</option>
+    <option value="flagged">Flagged only</option>
+    <option value="mine">Not delegated (mine)</option>
+  </select></div>
+  <div class="f"><label for="listQuad">Urgency</label><select id="listQuad"></select></div>
+  <div class="f"><label for="listWho">Person</label><select id="listWho"></select></div>
+  <button class="btn big" data-fsdone="1">Done</button>
+</div></div>
+
 <div class="sheet" id="sheet">
-  <div class="sh">
-    <button id="shCancel">Cancel</button>
-    <div class="t" id="shTitle">New task</div>
-    <button class="pri" id="shSave">Save</button>
-  </div>
+  <div class="sh"><button class="ib" aria-label="Close" title="Close" id="shCancel"><span data-ic="close"></span></button><div class="t" id="shTitle">New task</div></div>
   <div class="sc">
     <div class="f">
       <label for="fDesc">What needs doing</label>
       <textarea id="fDesc" placeholder="e.g. Float GeM bid for 2 biomedical liquid waste systems"></textarea>
     </div>
     <div class="f">
-      <label>Urgency box</label>
+      <div class="lab">Complete by</div>
+      <div class="chips" id="fQuick">
+        <button type="button" class="chip" data-add="0">Today</button>
+        <button type="button" class="chip" data-add="1">Tomorrow</button>
+        <button type="button" class="chip" data-add="7">In a week</button>
+        <button type="button" class="chip" data-add="clear">No date</button>
+        <span class="chip pick" id="fPick"><span data-ic="cal" data-sz="18"></span><span id="fPickTxt">Pick a date</span><input type="date" id="fDue" aria-label="Pick a date"></span>
+      </div>
+    </div>
+    <div class="f">
+      <div class="lab">How urgent</div>
       <div class="qpick" id="fQuad"></div>
     </div>
     <div class="f">
-      <div class="dgrid">
-        <div>
-          <label for="fCreated">Created on</label>
-          <input type="date" id="fCreated">
-        </div>
-        <div>
-          <label for="fDue">Complete by</label>
-          <input type="date" id="fDue">
-        </div>
-      </div>
-      <div class="quickdates" id="fQuick">
-        <button data-add="0">Today</button>
-        <button data-add="1">Tomorrow</button>
-        <button data-add="3">+3 days</button>
-        <button data-add="7">+1 week</button>
-        <button data-add="30">+1 month</button>
-        <button data-add="clear">No date</button>
-      </div>
-    </div>
-    <div class="f">
-      <label>Delegated to</label>
+      <div class="lab">Who is doing it</div>
       <div class="chips" id="fWhos"></div>
       <div class="hint" id="fWhoHint"></div>
     </div>
-    <div class="f">
-      <label for="fRemind">Warn me this many days before the due date</label>
-      <input type="number" id="fRemind" min="0" max="90" step="1">
-      <div class="hint">It is also listed on the due date itself and every day it stays overdue.</div>
-    </div>
-    <div class="f">
-      <div class="swrow" style="margin-bottom:0">
-        <div><div class="lbl">Monitor this one</div>
-        <div class="sub" id="fMonSub">For work that has no fixed deadline but needs chasing</div></div>
-        <button type="button" class="sw" id="fMonitor" aria-label="Toggle monitoring"><span class="kn"></span></button>
+    <button type="button" id="fMore" aria-expanded="false" aria-controls="fMoreBox"><span><b>More options</b><small id="fMoreSub"></small></span><i data-ic="down"></i></button>
+    <div id="fMoreBox" class="hidden">
+      <div class="f">
+        <label for="fNotes">Notes</label>
+        <textarea id="fNotes" placeholder="Reference numbers, file numbers, who said what"></textarea>
       </div>
-      <div id="fMonBox" class="hidden" style="margin-top:10px">
-        <label for="fReviewEvery">Remind me to check on it every (days)</label>
-        <input type="number" id="fReviewEvery" min="1" max="365" step="1">
-        <div class="hint" id="fReviewHint"></div>
+      <div class="f">
+        <div class="lab">Flags</div>
+        <div class="chips" id="fFlags"></div>
       </div>
-    </div>
-    <div class="f">
-      <label>Flags</label>
-      <div class="chips" id="fFlags"></div>
-    </div>
-    <div class="f">
-      <label for="fNotes">Notes</label>
-      <textarea id="fNotes" placeholder="Reference numbers, file numbers, who said what"></textarea>
+      <div class="f">
+        <div class="swrow" style="margin-bottom:0">
+          <div><div class="lbl">Monitor this one</div>
+          <div class="sub" id="fMonSub"></div></div>
+          <button type="button" class="sw" id="fMonitor" aria-label="Monitor this one"><span class="kn"></span></button>
+        </div>
+        <div id="fMonBox" class="hidden" style="margin-top:12px">
+          <label for="fReviewEvery">Remind me to check on it every (days)</label>
+          <input type="number" id="fReviewEvery" min="1" max="365" step="1">
+          <div class="hint" id="fReviewHint"></div>
+        </div>
+      </div>
+      <div class="f">
+        <label for="fRemind">Warn me this many days before the due date</label>
+        <input type="number" id="fRemind" min="0" max="365" step="1">
+        <div class="hint">It is also listed on the due date itself and every day it stays overdue.</div>
+      </div>
+      <div class="f">
+        <label for="fCreated">Created on</label>
+        <input type="date" id="fCreated">
+      </div>
     </div>
     <div class="f" id="fExtra"></div>
   </div>
+  <div class="sf"><button class="btn big" id="shSave">Save task</button></div>
 </div>
 
 <div class="sheet" id="exSheet">
-  <div class="sh">
-    <button id="exClose">Close</button>
-    <div class="t" id="exTitle">Share</div>
-    <button class="pri" id="exCopy">Copy</button>
-  </div>
+  <div class="sh"><button class="ib" aria-label="Close" title="Close" id="exClose"><span data-ic="close"></span></button><div class="t" id="exTitle">Share</div></div>
   <div class="sc">
-    <p class="note" style="color:var(--muted);font-size:12.5px;margin:0 0 10px">
-      This is the list exactly as it is filtered on screen. Edit it here if you like before sending.</p>
-    <div class="chips" style="margin-bottom:10px">
-      <button type="button" class="chip" id="optWho">Show who it is with</button>
-      <button type="button" class="chip" id="optQuad">Show urgency box</button>
-      <button type="button" class="chip" id="optNotes">Include notes</button>
+    <p class="note">This is the list as it is filtered on screen. You can edit it here before sending.</p>
+    <div class="chips" style="margin-bottom:12px">
+      <button type="button" class="chip" id="optWho">People</button>
+      <button type="button" class="chip" id="optQuad">Urgency</button>
+      <button type="button" class="chip" id="optNotes">Notes</button>
     </div>
-    <textarea id="exText" style="min-height:300px;font-size:13px;line-height:1.5"></textarea>
-    <div class="row2" style="margin-top:10px">
-      <button class="btn ghost sm" id="exSave">Save as .txt</button>
-      <button class="btn ghost sm hidden" id="exShare">Share…</button>
-    </div>
+    <textarea id="exText" aria-label="Text to share" style="min-height:46vh;font-size:14px;line-height:1.5"></textarea>
+    <button class="btn ghost full" id="exSave" style="margin-top:12px">Save as a text file</button>
   </div>
+  <div class="sf"><button class="btn ghost big" id="exCopy">Copy</button><button class="btn big hidden" id="exShare">Share</button></div>
 </div>
 
-<div id="modal"><div class="box">
+<div id="modal"><div class="box" role="dialog" aria-labelledby="mTitle">
   <h4 id="mTitle"></h4>
   <p id="mText"></p>
-  <input type="text" id="mInput" class="hidden" maxlength="120">
+  <input type="text" id="mInput" class="hidden" maxlength="120" aria-labelledby="mTitle">
   <div class="acts">
     <button class="btn ghost sm" id="mNo">Cancel</button>
     <button class="btn sm" id="mYes">OK</button>
@@ -639,26 +531,26 @@ html[data-theme="dark"] #toast{background:var(--teal);color:#0b131b}
    All data lives on this device only.
    ========================================================= */
 
-var VERSION = '2.2';
+var VERSION = '2.3';
 var DB_KEY = 'taskdesk_v1';
 
 var QUADS = [
-  {k:'q1', n:'Urgent & important',      a:'Do it yourself, now'},
-  {k:'q2', n:'Important, not urgent',   a:'Schedule a slot'},
-  {k:'q3', n:'Urgent, not important',   a:'Delegate it'},
-  {k:'q4', n:'Neither',                 a:'Drop it or park it'}
+  {k:'q1', n:'Urgent & important', s:'Urgent, important',      a:'Do it yourself, now'},
+  {k:'q2', n:'Important, not urgent', s:'Important',   a:'Schedule a slot'},
+  {k:'q3', n:'Urgent, not important', s:'Urgent',   a:'Delegate it'},
+  {k:'q4', n:'Neither', s:'Neither',                 a:'Drop it or park it'}
 ];
 var QMAP = {}; QUADS.forEach(function(q){ QMAP[q.k]=q; });
 
 var FLAGS = [
-  {k:'star',  g:'\u2605', n:'Starred'},
-  {k:'esc',   g:'\u25B2', n:'Escalated'},
-  {k:'wait',  g:'\u25F7', n:'Awaiting reply'},
-  {k:'call',  g:'\u260E', n:'Needs a call'},
-  {k:'file',  g:'\u25A4', n:'Paperwork'},
-  {k:'money', g:'\u20B9', n:'Money involved'},
-  {k:'sign',  g:'\u2691', n:'Needs my sign-off'},
-  {k:'rep',   g:'\u27F3', n:'Repeats (label only)'}
+  {k:'star', n:'Starred'},
+  {k:'esc', n:'Escalated'},
+  {k:'wait', n:'Awaiting reply'},
+  {k:'call', n:'Needs a call'},
+  {k:'file', n:'Paperwork'},
+  {k:'money', n:'Money involved'},
+  {k:'sign', n:'Needs my sign-off'},
+  {k:'rep', n:'Repeats (label only)'}
 ];
 var FMAP = {}; FLAGS.forEach(function(f){ FMAP[f.k]=f; });
 
@@ -914,6 +806,7 @@ function nowStamp(){ return new Date().toISOString(); }
 
 /* ---------- dates ---------- */
 var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 var DAYN = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function pad(n){ return n<10 ? '0'+n : ''+n; }
 function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
@@ -945,23 +838,6 @@ function statusOf(t){
   if(d === 0) return 'today';
   if(d <= (t.remind || 0)) return 'soon';
   return 'later';
-}
-function dueLabel(t){
-  if(!t.due) return 'No date';
-  var d = diffDays(todayISO(), t.due);
-  if(t.done) return 'Was due '+fmtDate(t.due);
-  if(d < 0) return fmtDate(t.due)+' \u00b7 '+Math.abs(d)+'d late';
-  if(d === 0) return 'Due today';
-  if(d === 1) return 'Due tomorrow';
-  if(d <= 7) return 'In '+d+' days \u00b7 '+fmtDate(t.due);
-  return fmtDate(t.due);
-}
-function dueClass(t){
-  var s = statusOf(t);
-  if(s==='overdue') return 'd-overdue';
-  if(s==='today') return 'd-today';
-  if(s==='soon') return 'd-soon';
-  return '';
 }
 /* Days until a monitored task's next check-in. One never checked counts its
    first interval from the created date. */
@@ -1080,9 +956,12 @@ function ask(opts){
    ========================================================= */
 var view = 'dash';
 var mxFocus = null;
+var lastMain = 'dash';   /* where Back from Settings returns to */
 
 function go(v){
   if(v === 'new'){ openSheet(null); return; }
+  if(v === 'set'){ setPage = ''; if(view !== 'set') lastMain = view; }
+  document.body.classList.toggle('insettings', v === 'set');
   view = v;
   ['dash','matrix','watch','list','set'].forEach(function(k){
     var el = $('v-' + k);
@@ -1097,12 +976,13 @@ function go(v){
 }
 
 function render(){
-  $('todayLabel').textContent = fmtLong(todayISO());
+  var td = parseISO(todayISO());
+  $('todayLabel').textContent = DAYN[td.getDay()] + ', ' + td.getDate() + ' ' + MONTHS[td.getMonth()];
   var alerts = DB.tasks.filter(function(t){
     return !t.done && (isAlert(t) || (t.monitor && reviewState(t) !== 'ok'));
   });
   $('bellCount').textContent = alerts.length;
-  $('bellBtn').style.opacity = alerts.length ? '1' : '.6';
+  $('bellCount').classList.toggle('hidden', !alerts.length);
   if(view==='dash') renderDash();
   if(view==='matrix') renderMatrix();
   if(view==='watch') renderWatch();
@@ -1110,58 +990,122 @@ function render(){
   if(view==='set') renderSettings();
 }
 
-/* ---------- shared row markup ---------- */
-function rowHTML(t, o, i, n){
-  o = o || {};
-  var bits = [];
-  bits.push('<span class="pill qd '+t.quad+'">'+esc(QMAP[t.quad].n.split(',')[0])+'</span>');
-  var dc = dueClass(t);
-  bits.push('<span class="pill '+dc+'">'+esc(dueLabel(t))+'</span>');
-  if((t.whos||[]).length) bits.push('<span class="pill who" title="'+esc(whoFull(t))+'">\u2192 '+esc(whoLabel(t))+'</span>');
-  /* shown on deadline rows so a task appearing twice reads as deliberate;
-     pointless inside the check-in section, where the heading says it already */
-  if(!o.checkin && !t.done && t.monitor && reviewState(t) !== 'ok'){
-    var rd = reviewDueIn(t);
-    bits.push('<span class="pill d-chk">' + (rd < 0 ? 'check-in ' + Math.abs(rd) + 'd late' : 'check-in due') + '</span>');
-  }
-  if(t.flags.length){
-    var gl = t.flags.map(function(f){
-      var fm = FMAP[f]; if(!fm) return '';
-      return '<span class="gi gi-'+f+'" title="'+esc(fm.n)+'">'+fm.g+'</span>';
-    }).join('');
-    bits.push('<span class="flags">'+gl+'</span>');
-  }
-  var rank = o.rank ? '<span class="rank'+((i<3 && !t.done)?' top':'')+'">'+(i+1)+'</span>' : '';
-  var mv = '';
-  if(o.checkin && !t.done){
-    mv = '<div class="mv"><button data-rev="1" aria-label="Mark checked today" title="Checked today">\u2713</button></div>';
-  } else if(o.move){
-    mv = '<div class="mv">'
-      + '<button data-mv="up"'+(i===0?' disabled':'')+' aria-label="Move up">\u25B2</button>'
-      + '<button data-mv="down"'+(i===n-1?' disabled':'')+' aria-label="Move down">\u25BC</button>'
-      + '</div>';
-  }
-  return '<article class="row '+t.quad+(t.done?' done':'')+'" data-id="'+t.id+'">'
-    + '<span class="spine"></span>'
-    + '<button class="tick" data-act="toggle" aria-label="Mark done"><span class="box"></span></button>'
-    + '<button class="body" data-act="edit">'
-    + '<span class="desc">'+rank+esc(t.desc || '(no description)')+'</span>'
-    + '<span class="meta">'+bits.join('')+'</span>'
-    + '</button>' + mv + '</article>';
+/* ---------- icons: one drawn set, used everywhere ---------- */
+var ICONS = {
+  today:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4', matrix:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  watch:'M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12zM12 9.5a2.5 2.5 0 100 5 2.5 2.5 0 000-5z',
+  all:'M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1', plus:'M12 5v14M5 12h14', gear:'M18.8 10.3L21.5 10.6L21.5 13.4L18.8 13.7L18.0 15.6L19.7 17.7L17.7 19.7L15.6 18.0L13.7 18.8L13.4 21.5L10.6 21.5L10.3 18.8L8.4 18.0L6.3 19.7L4.3 17.7L6.0 15.6L5.2 13.7L2.5 13.4L2.5 10.6L5.2 10.3L6.0 8.4L4.3 6.3L6.3 4.3L8.4 6.0L10.3 5.2L10.6 2.5L13.4 2.5L13.7 5.2L15.6 6.0L17.7 4.3L19.7 6.3L18.0 8.4zM12 9a3 3 0 100 6 3 3 0 000-6z',
+  filter:'M4 6h16M7 12h10M10 18h4', share:'M12 15V4M8 8l4-4 4 4M5 13v7h14v-7', chev:'M9 5l7 7-7 7', back:'M15 5l-7 7 7 7',
+  close:'M6 6l12 12M18 6L6 18', search:'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l4.5 4.5', down:'M6 9l6 6 6-6',
+  bell:'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4', save:'M5 4v16h14V8l-4-4zM8 4v5h6M8 20v-6h8v6',
+  people:'M9 5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zM2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 5.5a3 3 0 010 6M18 14.5c2 .7 3.5 2.5 3.5 5.5',
+  paint:'M12 3a9 9 0 100 18c2 0 2-1.5 1.5-2.5-.6-1.3.2-2.5 1.5-2.5h2.5A3.5 3.5 0 0021 12c0-5-4-9-9-9zM7.5 11h.01M11 7.5h.01M15.5 8.5h.01',
+  cal:'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', book:'M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14',
+  bin:'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', grip:'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01',
+  star:'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z', esc:'M12 20V5M6 11l6-6 6 6',
+  wait:'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2', call:'M6 3.5h3.5l1.5 4.5-2 1.5a11 11 0 005.5 5.5l1.5-2 4.5 1.5V18a2.5 2.5 0 01-2.7 2.5A16 16 0 013.5 6.2 2.5 2.5 0 016 3.5z',
+  file:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', money:'M7 4h10M7 8.5h10M7 4c8 0 8 9 0 9l8 7', sign:'M6 21V4h11l-2.5 4 2.5 4H6',
+  rep:'M4 11a7 7 0 0112-4l3 3M19 5v5h-5M20 13a7 7 0 01-12 4l-3-3M5 19v-5h5'
+};
+function ico(n, z){
+  z = z || 22;
+  return '<svg class="i" width="' + z + '" height="' + z + '" viewBox="0 0 24 24" aria-hidden="true"'
+    + (n === 'grip' ? ' style="stroke-width:3.2"' : '') + '><path d="' + ICONS[n] + '"></path></svg>';
 }
-function rowsHTML(list, o, tint){
-  if(!list.length) return '';
-  var n = list.length;
-  return '<div class="rows' + (tint ? ' ' + tint : '') + '">'
-    + list.map(function(t,i){ return rowHTML(t, o, i, n); }).join('') + '</div>';
+function flagIco(k, z){
+  return '<span class="gi gi-' + k + '" role="img" aria-label="' + esc(FMAP[k].n) + '" title="' + esc(FMAP[k].n) + '">' + ico(k, z || 17) + '</span>';
+}
+
+/* ---------- shared row markup ---------- */
+function days(n){ return n + ' day' + (n === 1 ? '' : 's'); }
+/* The date as somebody would say it. The year appears only when leaving it
+   out could mislead. */
+function sayDate(s){
+  var d = parseISO(s), far = Math.abs(diffDays(todayISO(), s)) > 180;
+  return d.getDate() + ' ' + MONTHS[d.getMonth()] + (far ? ' ' + d.getFullYear() : '');
+}
+function sayDue(t){
+  if(!t.due) return 'No date';
+  if(t.done) return 'Was due ' + sayDate(t.due);
+  var n = diffDays(todayISO(), t.due);
+  if(n < 0) return days(-n) + ' late';
+  if(n === 0) return 'Due today';
+  if(n === 1) return 'Tomorrow';
+  return n <= 7 ? 'In ' + n + ' days' : sayDate(t.due);
+}
+function sayCheck(t){
+  var n = reviewDueIn(t);
+  return n < 0 ? 'Check-in ' + days(-n) + ' late' : n === 0 ? 'Check-in due today' : 'Check-in in ' + days(n);
+}
+function tone(cls, text){ return cls ? '<span class="' + cls + '">' + esc(text) + '</span>' : esc(text); }
+function dueTone(t){
+  var s = statusOf(t);
+  return s === 'overdue' ? 'r' : (s === 'today' || s === 'soon') ? 'a' : '';
+}
+function metaHTML(t, bits){
+  if((t.whos||[]).length) bits.push(esc(whoLabel(t)));
+  var fl = t.flags.length ? '<span class="flags">' + t.flags.map(function(f){ return flagIco(f); }).join('') + '</span>' : '';
+  return '<span class="meta">' + bits.join(' \u00b7 ') + fl + '</span>';
+}
+function rowShell(t, meta, side){
+  var d = esc(t.desc || '(no description)');
+  return '<article class="row '+t.quad+(t.done?' done':'')+'" data-id="'+t.id+'">'
+    + '<button class="tick" data-act="toggle" aria-label="' + (t.done ? 'Mark not done: ' : 'Mark done: ') + d + '"><span class="box"></span></button>'
+    + '<button class="body" data-act="edit"><span class="desc">' + d + '</span>'
+    + '<span class="vis">' + esc(QMAP[t.quad].n) + '. </span>' + meta + '</button>' + side + '</article>';
+}
+var GRIP = '<div class="mv"><button data-grip="1" aria-label="Drag to reorder" title="Drag to reorder">' + ico('grip') + '</button></div>';
+function rowHTML(t, o){
+  o = o || {};
+  var bits = [], side = '';
+  if(o.checkin){
+    var since = t.lastReview || t.created;
+    bits.push('Not checked for ' + days(Math.max(0, diffDays(since, todayISO()))));
+    if(t.due) bits.push(tone(dueTone(t), sayDue(t)));
+    side = '<button class="chk1" data-rev="1">Check in</button>';
+  } else {
+    /* under Due today the heading already gives the date, so the row says
+       which urgency box it is in instead */
+    if(o.todayGroup) bits.push('<span style="color:var(--' + t.quad + ');font-weight:500">' + esc(QMAP[t.quad].s) + '</span>');
+    else bits.push(tone(dueTone(t), sayDue(t)));
+    /* so that a task listed in two sections reads as deliberate */
+    if(!t.done && t.monitor && reviewState(t) !== 'ok') bits.push(tone(reviewState(t) === 'overdue' ? 'r' : 'a', sayCheck(t)));
+    if(o.move) side = GRIP;
+  }
+  return rowShell(t, metaHTML(t, bits), side);
+}
+function rowsHTML(list, o){
+  return list.length ? '<div class="rows">' + list.map(function(t){ return rowHTML(t, o); }).join('') + '</div>' : '';
 }
 function secHTML(title, n, cls, key){
   return '<div class="sec '+(cls||'')+'"><span class="t">'+esc(title)+'</span><span class="n">'+n+'</span>'
-    + (key ? '<button class="secx" data-dismiss="'+key+'" aria-label="Hide '+esc(title)+' until tomorrow" title="Hide until tomorrow">\u00d7</button>' : '')
+    + (key ? '<button class="secx" data-dismiss="'+key+'" aria-label="Hide '+esc(title)+' until tomorrow" title="Hide until tomorrow">' + ico('close', 16) + '</button>' : '')
     + '</div>';
 }
 function emptyHTML(head, sub){
   return '<div class="empty"><b>'+esc(head)+'</b>'+esc(sub)+'</div>';
+}
+
+/* ---------- filter sheets ----------
+   Filters live out of sight, so whenever one is on the screen says so and
+   offers to clear it: a filter nobody can see looks like lost tasks. */
+function openFilter(v){ $('fs-' + v).classList.add('on'); document.body.style.overflow = 'hidden'; }
+function openFilterEl(){ return document.querySelector('.fsheet.on'); }
+function closeFilter(){
+  var el = openFilterEl();
+  if(el) el.classList.remove('on');
+  document.body.style.overflow = '';
+}
+function paintFilter(v, text){
+  $('fbar-' + v).classList.toggle('hidden', !text);
+  $('fbar-' + v).firstChild.textContent = text;
+  $('fb-' + v).classList.toggle('act', !!text);
+}
+function clearFilter(v){
+  ({dash:['dashQuad','dashWho'], matrix:['mxWho'], watch:['wWho'], list:['listQuad','listWho','q']})[v]
+    .forEach(function(id){ $(id).value = ''; });
+  if(v === 'list') $('listStatus').value = 'open';
+  render();
 }
 
 /* ---------- filter dropdown fillers ---------- */
@@ -1230,27 +1174,20 @@ function renderDash(){
     return d < 0 || within(t, 7) || d <= (t.remind||0);
   });
 
-  /* alert banner */
-  var od = DB.tasks.filter(function(t){ return !t.done && statusOf(t)==='overdue'; });
-  var td = DB.tasks.filter(function(t){ return !t.done && statusOf(t)==='today'; });
-  var sn = DB.tasks.filter(function(t){ return !t.done && statusOf(t)==='soon'; });
-  var az = '';
-  if(od.length){
-    az += '<div class="alert"><div class="h">'+od.length+' task'+(od.length>1?'s are':' is')+' overdue</div>'
-       + '<div class="d">Oldest: '+esc(od.sort(function(a,b){return a.due<b.due?-1:1})[0].desc.slice(0,70))+'</div></div>';
-  }
-  if(td.length || sn.length){
-    var p = [];
-    if(td.length) p.push(td.length+' due today');
-    if(sn.length) p.push(sn.length+' inside the warning window');
-    az += '<div class="alert warn"><div class="h">'+p.join(' \u00b7 ')+'</div>'
-       + '<div class="d">Warning window is set per task on the task form.</div></div>';
-  }
-  $('alertZone').innerHTML = az;
+  /* the whole day in one line, whatever is filtered or put away */
+  function count(f){ return DB.tasks.filter(function(t){ return !t.done && f(t); }).length; }
+  var od = count(function(t){ return statusOf(t) === 'overdue'; }), td = count(function(t){ return statusOf(t) === 'today'; });
+  var sn = count(function(t){ return statusOf(t) === 'soon'; });
+  var ck = count(function(t){ return t.monitor && reviewState(t) !== 'ok'; });
+  var bits = [];
+  if(td) bits.push(td + ' due today');
+  if(od) bits.push('<b>' + od + ' overdue</b>');
+  if(ck) bits.push((bits.length ? '<i>' : '') + ck + ' to chase' + (bits.length ? '</i>' : ''));
+  if(sn) bits.push('<i>' + sn + ' coming up</i>');
+  $('dashSum').innerHTML = bits.length ? bits.join('<i> \u00b7 </i>') : '<i>Nothing due today</i>';
 
-  /* Due today sits first and stays on the plain card colour: it is the list
-     you are meant to work from, so nothing competes with it. Everything below
-     it is shaded and can be put away for the day. */
+  /* Due today sits first: it is the list you are meant to work from.
+     Everything below it can be put away for the day. */
   var groups = [
     /* A deadline and a check-in are two separate facts about a task, so the
        urgent deadline sections place it on its date regardless of monitoring,
@@ -1258,12 +1195,12 @@ function renderDash(){
        needs chasing belongs in both of today's working lists. The quieter
        deadline sections below still stand aside for the check-in section:
        repeating something due in three weeks helps nobody. */
-    {t:'Due today',      cls:'today',   f:function(t){return statusOf(t)==='today';}},
-    {t:'Overdue',        cls:'overdue', key:'overdue', tint:'tint-od',
+    {t:'Due today',      cls:'today',   todayGroup:true, f:function(t){return statusOf(t)==='today';}},
+    {t:'Overdue',        cls:'overdue', key:'overdue',
       f:function(t){return statusOf(t)==='overdue';}},
-    {t:'Needs a check-in', cls:'today', key:'checkin', tint:'tint-chk', checkinGroup:true,
+    {t:'Needs a check-in', cls:'today', key:'checkin', checkinGroup:true,
       f:function(t){return !t.done && t.monitor && reviewState(t)!=='ok';}},
-    {t:'Warning window', cls:'',        key:'warning', tint:'tint-warn',
+    {t:'Coming up',      cls:'',        key:'warning',
       f:function(t){return statusOf(t)==='soon' && !(t.monitor && reviewState(t)!=='ok');}},
     {t:'Later',          cls:'',        key:'later',
       f:function(t){return statusOf(t)==='later' && !(t.monitor && reviewState(t)!=='ok');}},
@@ -1276,7 +1213,7 @@ function renderDash(){
   groups.forEach(function(g){
     /* the check-in group always follows the manual order, whichever mode the
        screen is in: these tasks often carry no date, so a date sort would be
-       meaningless, and it keeps Watch's arrows authoritative here */
+       meaningless, and it keeps the order set on Watch authoritative here */
     var items = scoped.filter(g.f).sort((prio || g.checkinGroup) ? byOrder : function(a,b){
       if(a.due && b.due) return a.due < b.due ? -1 : 1;
       if(a.due) return -1; if(b.due) return 1;
@@ -1289,12 +1226,11 @@ function renderDash(){
     }
     total += items.length;
     exGroups.push({name:g.t, items:items});
-    /* the check-in group gets the Watch screen's tick instead of the reorder
-       arrows: both cannot share that narrow strip, and chasing the task is
-       what you actually want to do from there */
+    /* the check-in group gets a Check in button instead of the drag handle:
+       chasing the task is what you actually want to do from there */
     var live = prio && !g.doneGroup && !g.checkinGroup;
     out += secHTML(g.t, items.length, g.cls, g.key)
-        + rowsHTML(items, {rank: live, move: live, checkin: !!g.checkinGroup}, g.tint);
+        + rowsHTML(items, {move: live, checkin: !!g.checkinGroup, todayGroup: !!g.todayGroup});
   });
   var scopeName = scope==='today' ? 'Today' : (scope==='week' ? 'Next 7 days' : 'Everything');
   /* Shared text matches the screen, so a hidden section is not in it. Saying
@@ -1313,7 +1249,7 @@ function renderDash(){
           'Nothing is lost \u2014 tap a name below to bring a section back.')
       : emptyHTML(
           DB.tasks.length ? 'Nothing here' : 'No tasks yet',
-          DB.tasks.length ? 'Widen the scope above, or clear a filter.' : 'Tap the + button below to add your first task.'
+          DB.tasks.length ? 'Try Everything above, or clear any filter.' : 'Tap the + button below to add your first task.'
         );
   }
   if(hidden.length){
@@ -1322,14 +1258,12 @@ function renderDash(){
           return '<button class="chip" data-restore="' + hh.key + '">'
             + esc(hh.name) + ' \u00b7 ' + hh.count + '</button>';
         }).join('')
-      + '<button class="chip all" data-restore="__all">Bring all back</button></div>';
+      + '<button class="chip on" data-restore="__all">Bring all back</button></div>';
   }
   $('dashOut').innerHTML = out;
   var dk = dismissState().keys;
-  $('dashHideAll').textContent = HIDEABLE.every(function(k){ return dk.indexOf(k) > -1; }) ? 'Show all' : 'Hide all';
-  var openCount = DB.tasks.filter(function(t){return !t.done;}).length;
-  $('dashSub').textContent = openCount + ' open task' + (openCount===1?'':'s') + ' in total'
-    + (prio ? ' \u00b7 arrows rearrange each group' : '');
+  $('dashHideAll').textContent = HIDEABLE.every(function(k){ return dk.indexOf(k) > -1; }) ? 'Bring all sections back' : 'Hide all but Due today';
+  paintFilter('dash', describeFilters(fq, fw));
 }
 
 /* ---------- matrix ---------- */
@@ -1362,7 +1296,7 @@ function renderMatrix(){
     var li = items.map(function(t){
       var st = statusOf(t);
       var c = st==='overdue' ? ' od' : (st==='today' ? ' td' : '');
-      var sub = fmtDate(t.due) + (whoLabel(t) ? ' \u00b7 \u2192'+whoLabel(t) : '');
+      var sub = sayDue(t) + (whoLabel(t) ? ' \u00b7 ' + whoLabel(t) : '');
       return '<div class="qitem'+(t.done?' done':'')+'" data-id="'+t.id+'">'
         + '<button class="tick" data-act="toggle" aria-label="Mark done"><span class="box"></span></button>'
         + '<button class="qtxt" data-act="edit">'+esc(t.desc||'(no description)')
@@ -1378,6 +1312,8 @@ function renderMatrix(){
   });
   grid.innerHTML = html;
   setExportModel('Eisenhower matrix', describeFilters('', fw), mxGroups);
+  paintFilter('matrix', describeFilters('', fw));
+  $('mxSub').textContent = mxFocus ? 'Tap the heading to see all four' : 'Tap a heading to open one box';
 }
 
 /* ---------- all tasks list ---------- */
@@ -1420,12 +1356,15 @@ function renderList(){
     return 0;
   });
 
-  $('listSub').textContent = items.length + ' shown of ' + DB.tasks.length + ' saved';
+  $('listSub').textContent = items.length + ' shown, ' + DB.tasks.length + ' saved';
   setExportModel('Task list \u2014 all tasks', describeFilters(fq, fw, st, q), [{name:'Tasks', items:items}]);
   var manual = (sortBy === 'manual');
+  paintFilter('list', describeFilters(fq, fw, st, q));
+  $('ordName').textContent = $('sortBy').options[$('sortBy').selectedIndex].text;
+  $('ordHint').textContent = manual && items.length > 1 ? 'Drag the dots to move a task' : '';
   $('listOut').innerHTML = items.length
-    ? rowsHTML(items, {rank: manual, move: manual})
-    : emptyHTML('No matches', 'Change the filters or clear the search box.');
+    ? rowsHTML(items, {move: manual})
+    : emptyHTML('No matches', DB.tasks.length ? 'Change the filters or clear the search.' : 'Tap the + button to add your first task.');
 }
 
 /* =========================================================
@@ -1529,49 +1468,32 @@ function renderWatch(){
   ];
   var out = '', total = 0, exGroups = [];
   groups.forEach(function(g){
-    /* sorted by the shared manual order, so the arrows here move a task in
+    /* sorted by the shared manual order, so dragging here moves a task in
        exactly the same sequence the Today screen reads from */
     var items = pool.filter(g.f).sort(byOrder);
     if(!items.length) return;
     total += items.length;
     exGroups.push({name:g.t, items:items});
     out += secHTML(g.t, items.length, g.cls) + '<div class="rows">'
-        + items.map(function(t, i){ return watchRowHTML(t, i, items.length); }).join('') + '</div>';
+        + items.map(watchRowHTML).join('') + '</div>';
   });
   setExportModel('Monitored tasks', describeFilters('', fw), exGroups);
+  paintFilter('watch', describeFilters('', fw));
   $('watchOut').innerHTML = total ? out : emptyHTML(
     'Nothing being monitored',
-    'Open any task and switch on “Monitor this one” to follow it up here until it is closed.');
+    'Open a task, tap More options and switch on “Monitor this one”. It stays here until it is done.');
   var live = pool.filter(function(t){ return !t.done; }).length;
   var due = pool.filter(function(t){ return !t.done && reviewState(t) !== 'ok'; }).length;
-  $('watchSub').textContent = live + ' being monitored'
-    + (due ? ' \u00b7 ' + due + ' need a check-in' : ' \u00b7 all up to date');
+  $('watchSub').textContent = live + ' monitored'
+    + (due ? ' \u00b7 ' + due + ' to chase' : ' \u00b7 all up to date');
 }
-function watchRowHTML(t, i, n){
-  var d = reviewDueIn(t);
-  var st = reviewState(t);
-  var label;
-  if(t.done) label = 'Closed';
-  else if(d < 0) label = 'Check-in ' + Math.abs(d) + 'd overdue';
-  else if(d === 0) label = 'Check in today';
-  else label = 'Next check-in in ' + d + 'd';
-  var cls = st === 'overdue' ? 'd-overdue' : (st === 'today' ? 'd-today' : '');
-  var bits = '<span class="pill qd ' + t.quad + '">' + esc(QMAP[t.quad].n.split(',')[0]) + '</span>'
-    + '<span class="pill ' + cls + '">' + esc(label) + '</span>'
-    + ((t.whos||[]).length ? '<span class="pill who" title="' + esc(whoFull(t)) + '">\u2192 ' + esc(whoLabel(t)) + '</span>' : '')
-    + '<span class="pill">every ' + t.reviewEvery + 'd</span>'
-    + (t.due ? '<span class="pill ' + dueClass(t) + '">' + esc(dueLabel(t)) + '</span>' : '')
-    + '<span class="pill">seen ' + esc(t.lastReview ? fmtDate(t.lastReview) : 'never') + '</span>';
-  return '<article class="row ' + t.quad + (t.done ? ' done' : '') + '" data-id="' + t.id + '">'
-    + '<span class="spine"></span>'
-    + '<button class="tick" data-act="toggle" aria-label="Mark done"><span class="box"></span></button>'
-    + '<button class="body" data-act="edit"><span class="desc">' + esc(t.desc || '(no description)') + '</span>'
-    + '<span class="meta">' + bits + '</span></button>'
-    + (t.done ? '' : '<div class="mv">'
-        + '<button data-mv="up"' + (i === 0 ? ' disabled' : '') + ' aria-label="Move up">\u25B2</button>'
-        + '<button data-mv="down"' + (i === n - 1 ? ' disabled' : '') + ' aria-label="Move down">\u25BC</button>'
-        + '</div>')
-    + '</article>';
+function watchRowHTML(t){
+  var st = reviewState(t), bits = [];
+  bits.push(t.done ? 'Closed' : tone(st === 'overdue' ? 'r' : st === 'today' ? 'a' : '', sayCheck(t)));
+  bits.push(t.reviewEvery === 1 ? 'every day' : 'every ' + t.reviewEvery + ' days');
+  bits.push(t.lastReview ? 'last checked ' + sayDate(t.lastReview) : 'never checked');
+  if(t.due && !t.done) bits.push(tone(dueTone(t), sayDue(t)));
+  return rowShell(t, metaHTML(t, bits), t.done ? '' : GRIP);
 }
 function markReviewed(id){
   var t = taskById(id); if(!t) return;
@@ -1586,43 +1508,11 @@ function markReviewed(id){
   });
 }
 
-/* ---------- moving a task within whatever group is on screen ----------
-   IMPORTANT: this operates on the exact DOM row the user touched, never a
-   global id lookup. Both Dashboard and All tasks can have their own copy of
-   the same task's row sitting hidden in the DOM at once (switching tabs does
-   not tear the other view down), so searching the whole document by id would
-   silently grab the wrong screen's copy and swap orders that have nothing to
-   do with what's on screen. That was the cause of the erratic behaviour.   */
-function moveTask(rowEl, dir){
-  if(!rowEl || !rowEl.parentNode) return;
-  var id = rowEl.getAttribute('data-id');
-  var kids = rowEl.parentNode.children;
-  var seq = [], at = -1;
-  for(var i=0;i<kids.length;i++){
-    var k = kids[i].getAttribute && kids[i].getAttribute('data-id');
-    if(k){ if(k === id) at = seq.length; seq.push(k); }
-  }
-  var to = at + (dir === 'up' ? -1 : 1);
-  if(at < 0 || to < 0 || to >= seq.length) return;
-  var a = taskById(id), other = taskById(seq[to]);
-  if(!a || !other) return;
-  var tmp = a.order; a.order = other.order; other.order = tmp;
-  a.updated = nowStamp(); other.updated = nowStamp();
-  save();
-  if(view === 'dash') renderDash();
-  else if(view === 'watch') renderWatch();
-  else renderList();
-  var again = document.querySelector('.view.on .row[data-id="' + id + '"]');
-  if(again && again.scrollIntoView) again.scrollIntoView({block:'nearest'});
-}
 /* =========================================================
    Drag to reorder (touch + mouse, no libraries)
-   The .mv handle is the same element that hosts the up/down arrows, so
-   dragging is only ever possible exactly where those arrows already are —
-   i.e. only in manual/priority order, never elsewhere. A short tap on the
-   handle still falls through to the ordinary data-mv click handling below;
-   only a real drag (movement past a small threshold) engages this code, so
-   the two controls share the same small hit area without fighting.
+   The dots on the right of a row are the only place a drag can start, and
+   they appear only in manual order. Near the top or bottom edge the page
+   scrolls by itself, so a task can travel further than one screen.
    ========================================================= */
 var pendingDrag = null;
 var dragState = null;
@@ -1637,6 +1527,25 @@ function dragRowsOf(container){
 function applyDragTransform(clientY){
   var raw = clientY - dragState.startY - dragState.accumShift;
   dragState.row.style.transform = 'translateY(' + raw + 'px)';
+}
+function dragTo(clientY){
+  dragState.lastY = clientY;
+  applyDragTransform(clientY);
+  var guard = 0;
+  while(maybeSwap() && guard < 12){ applyDragTransform(clientY); guard++; }
+}
+function dragScroll(){
+  if(!dragState) return;
+  var y = dragState.lastY, top = 110, bottom = window.innerHeight - 130, step = 0;
+  if(y < top) step = -Math.min(14, (top - y) / 5);
+  if(y > bottom) step = Math.min(14, (y - bottom) / 5);
+  if(step){
+    var was = window.scrollY;
+    window.scrollBy(0, step);
+    var moved = window.scrollY - was;
+    if(moved){ dragState.startY -= moved; dragTo(y); }
+  }
+  requestAnimationFrame(dragScroll);
 }
 function maybeSwap(){
   var kids = dragRowsOf(dragState.container);
@@ -1701,13 +1610,7 @@ document.addEventListener('pointerdown', function(e){
 document.addEventListener('pointermove', function(e){
   if(dragState && dragState.pointerId === e.pointerId){
     e.preventDefault();
-    dragState.lastY = e.clientY;
-    applyDragTransform(e.clientY);
-    var guard = 0;
-    while(maybeSwap() && guard < 12){
-      applyDragTransform(dragState.lastY);
-      guard++;
-    }
+    dragTo(e.clientY);
     return;
   }
   if(pendingDrag && pendingDrag.pointerId === e.pointerId){
@@ -1719,7 +1622,8 @@ document.addEventListener('pointermove', function(e){
       dragState.row.style.zIndex = '5';
       try{ dragState.handle.setPointerCapture(dragState.pointerId); }catch(err){}
       e.preventDefault();
-      applyDragTransform(e.clientY);
+      dragTo(e.clientY);
+      requestAnimationFrame(dragScroll);
     }
   }
 }, {passive:false});
@@ -1760,21 +1664,20 @@ function paintWhoChips(){
      too, so editing a task can never silently drop someone. */
   var names = DB.people.slice();
   formWhos.forEach(function(p){ if(names.indexOf(p) === -1) names.push(p); });
-  var h = names.map(function(p){
+  var h = '<button type="button" class="chip' + (formWhos.length ? '' : ' on') + '" id="fWhoMe">Me</button>'
+    + names.map(function(p){
     var off = DB.people.indexOf(p) === -1;
     return '<button type="button" class="chip'+(formWhos.indexOf(p)>-1?' on':'')+'" data-w="'+esc(p)+'">'
-      + esc(p) + (off ? ' \u00b7 not on list' : '') + '</button>';
-  }).join('');
-  h += '<button type="button" class="chip" id="fWhoAdd">+ new name</button>';
+      + esc(p) + (off ? ' (not on list)' : '') + '</button>';
+  }).join('')
+    + '<button type="button" class="chip" id="fWhoAdd">Add a name</button>';
   $('fWhos').innerHTML = h;
-  $('fWhoHint').textContent = formWhos.length === 0
-    ? 'Nobody picked \u2014 this one stays yours. Tap any number of names to share it out.'
-    : (formWhos.length === 1 ? 'With ' + formWhos[0]
-       : 'Shared between ' + formWhos.length + ' people: ' + formWhos.join(', '));
+  $('fWhoHint').textContent = formWhos.length > 1 ? 'Shared between ' + formWhos.length + ' people' : '';
 }
 
 function paintMonitor(t){
   $('fMonitor').classList.toggle('on', formMonitor);
+  paintMore();
   $('fMonBox').classList.toggle('hidden', !formMonitor);
   $('fMonSub').textContent = formMonitor
     ? 'On \u2014 shows on the Watch screen until it is done'
@@ -1815,6 +1718,31 @@ function keepEdits(){
   return true;
 }
 
+/* The date chips and the picker are two ways of setting the same field. */
+function paintDates(){
+  var due = $('fDue').value, hit = !due;
+  Array.prototype.forEach.call(document.querySelectorAll('#fQuick [data-add]'), function(b){
+    var a = b.getAttribute('data-add');
+    var on = a === 'clear' ? !due : due === addDaysISO(todayISO(), +a);
+    if(on) hit = true;
+    b.classList.toggle('on', on);
+  });
+  $('fPick').classList.toggle('on', !hit);
+  $('fPickTxt').textContent = hit ? 'Pick a date' : fmtDate(due);
+}
+/* Names what is set inside More options, so nothing is hidden by being folded. */
+function paintMore(){
+  var bits = [];
+  if($('fNotes').value.trim()) bits.push('notes');
+  if(formFlags.length) bits.push(formFlags.length + ' flag' + (formFlags.length === 1 ? '' : 's'));
+  if(formMonitor) bits.push('monitored');
+  $('fMoreSub').textContent = bits.length ? 'Has ' + bits.join(', ') : 'Notes, flags, monitoring, early warning';
+}
+function setMore(on){
+  $('fMoreBox').classList.toggle('hidden', !on);
+  $('fMore').setAttribute('aria-expanded', on ? 'true' : 'false');
+}
+
 function openSheet(id){
   editingId = id;
   var t = id ? taskById(id) : null;
@@ -1833,7 +1761,9 @@ function openSheet(id){
   formWhos = t ? (t.whos || []).slice() : [];
   paintWhoChips();
 
-  paintQuadPick(); paintFlagChips();
+  paintQuadPick(); paintFlagChips(); paintDates(); paintMore();
+  setMore(!!t && !!(t.notes || t.flags.length || t.monitor));
+  $('shSave').textContent = t ? 'Save changes' : 'Save task';
 
   var extra = '';
   if(t){
@@ -1883,13 +1813,13 @@ function closeSheet(){
 function paintQuadPick(){
   $('fQuad').innerHTML = QUADS.map(function(q){
     return '<button type="button" class="qbtn '+q.k+(formQuad===q.k?' on':'')+'" data-q="'+q.k+'">'
-      + '<span class="n">'+esc(q.n)+'</span><span class="a">'+esc(q.a)+'</span></button>';
+      + '<span class="n">'+esc(q.s)+'</span><span class="a">'+esc(q.a)+'</span></button>';
   }).join('');
 }
 function paintFlagChips(){
   $('fFlags').innerHTML = FLAGS.map(function(f){
     return '<button type="button" class="chip'+(formFlags.indexOf(f.k)>-1?' on':'')+'" data-f="'+f.k+'">'
-      + '<span class="g gi gi-'+f.k+'">'+f.g+'</span>'+esc(f.n)+'</button>';
+      + '<span class="gi gi-'+f.k+'">'+ico(f.k, 18)+'</span>'+esc(f.n)+'</button>';
   }).join('');
 }
 /* Writes the form into the task. Returns the task, or null if it cannot be
@@ -1955,170 +1885,134 @@ function toggleDone(id){
 /* =========================================================
    Settings
    ========================================================= */
+/* Every page is always in the document and only one is shown, so the wiring
+   below never has to ask which page is open. */
+var SET_PAGES = {
+  backup: 'Backup and restore', remind: 'Reminders', people: 'People', look: 'Appearance',
+  send: 'Calendar and Excel', guide: 'User guide', clear: 'Clear out tasks'
+};
+var setPage = '';
+function openSetPage(p){
+  setPage = SET_PAGES[p] ? p : '';
+  window.scrollTo(0,0);
+  renderSettings();
+}
+function whenLabel(stampStr){
+  var day = localDay(stampStr), n = diffDays(day, todayISO()), d = new Date(stampStr);
+  return (n === 0 ? 'Today' : n === 1 ? 'Yesterday' : fmtDate(day)) + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
+function setRow(page, icon, title, sub, bad){
+  return '<button class="srow' + (bad ? ' bad' : '') + '" data-set="' + page + '">' + ico(icon)
+    + '<span><b>' + esc(title) + '</b><small>' + esc(sub) + '</small></span>' + ico('chev', 20) + '</button>';
+}
+function swRow(id, title, sub, on){
+  return '<div class="swrow"><div><div class="lbl">' + title + '</div><div class="sub">' + sub + '</div></div>'
+    + '<button class="sw' + (on ? ' on' : '') + '" id="' + id + '" role="switch" aria-checked="' + !!on + '" aria-label="' + title + '"><span class="kn"></span></button></div>';
+}
+function opt(v, cur, label){ return '<option value="' + v + '"' + (v === String(cur) ? ' selected' : '') + '>' + label + '</option>'; }
+
 function renderSettings(){
-  var s = DB.settings;
-  var open = DB.tasks.filter(function(t){return !t.done;}).length;
-  var late = DB.tasks.filter(function(t){return !t.done && statusOf(t)==='overdue';}).length;
-  var newestBackup = DB.meta.lastExport || '';
-  if(DB.meta.lastAutoExport && DB.meta.lastAutoExport > newestBackup) newestBackup = DB.meta.lastAutoExport;
-  var lastExp = DB.meta.lastExport ? fmtDate(localDay(DB.meta.lastExport)) : 'never';
-  var staleDays = newestBackup ? diffDays(localDay(newestBackup), todayISO()) : 999;
+  var s = DB.settings, ab = s.autoBackup;
+  var open = DB.tasks.filter(function(t){ return !t.done; }).length;
+  var freqLabel = {every:'every time you leave', daily:'once a day', d3:'every 3 days', weekly:'once a week'};
+  var sent = DB.meta.lastExport, auto = DB.meta.lastAutoExport;
+  var names = DB.people.length;
+  $('setTitle').textContent = setPage ? SET_PAGES[setPage] : 'Settings';
 
   var h = '';
-
   if(store.damaged()){
     h += '<div class="alert"><div class="h">Your saved tasks could not be read</div>'
-      + '<div class="d">The unreadable copy is kept. Send it to yourself, restore a backup below, and clear this once your tasks are back.</div>'
-      + '<div class="row2" style="margin-top:9px"><button class="btn ghost sm" id="bDmgSend">Send the copy</button>'
+      + '<div class="d">The unreadable copy is kept. Send it to yourself, restore a backup, and clear this once your tasks are back.</div>'
+      + '<div class="row2" style="margin-top:10px"><button class="btn ghost sm" id="bDmgSend">Send the copy</button>'
       + '<button class="btn danger sm" id="bDmgClear">Clear it</button></div></div>';
   }
   if(!store.ok){
     h += '<div class="alert"><div class="h">Your latest changes are not being saved</div>'
       + '<div class="d">They will be lost when the app closes. Free up some space on the phone, and do not uninstall Task Desk: that erases everything. '
       + 'Send yourself a backup now if there is anything here you cannot lose.</div></div>';
-  } else if(staleDays > 14 && DB.tasks.length){
-    h += '<div class="alert warn"><div class="h">' + (newestBackup ? 'Last backup was ' + fmtDate(localDay(newestBackup)) : 'No backup taken yet') + '</div>'
-      + '<div class="d">Everything lives on this phone only, and uninstalling the app erases it. Save a backup below.</div></div>';
   }
+  function page(id, body){ h += '<div class="sp' + (setPage === id ? ' on' : '') + '" data-sp="' + id + '">' + body + '</div>'; }
+  function panel(title, body){ return '<div class="panel">' + (title ? '<h3>' + title + '</h3>' : '') + body + '</div>'; }
 
-  h += '<div class="panel"><h3>Version</h3>'
-    + '<div class="kv"><span>Task Desk</span><span>' + esc(VERSION) + '</span></div>'
-    + '<div class="kv"><span>Reminders</span><span>' + (s.notify ? 'On' : 'Off') + '</span></div>'
-    + '</div>';
+  page('', '<div class="hero"><div class="k">Last backup you sent</div><div class="v">' + (sent ? esc(whenLabel(sent)) : 'None yet') + '</div>'
+    + '<div class="k" style="margin-top:6px">Your tasks live only on this phone. Send yourself a copy now and then.</div>'
+    + '<button class="btn" id="bExpHome">Send a backup</button></div>'
+    + setRow('backup', 'save', 'Backup and restore', ab.on ? 'Automatic, ' + (freqLabel[ab.freq] || 'once a day') : 'Automatic backup is off')
+    + setRow('remind', 'bell', 'Reminders', s.notify ? 'On, 9am' : 'Off')
+    + setRow('people', 'people', 'People', names ? names + ' name' + (names === 1 ? '' : 's') : 'No names yet')
+    + setRow('look', 'paint', 'Appearance', (s.theme === 'dark' ? 'Dark' : 'Light') + ', '
+        + (PALETTES[s.palette.id] ? PALETTES[s.palette.id].n.replace(' (default)', '') : 'custom') + ' colours')
+    + setRow('send', 'cal', 'Calendar and Excel', 'Send dates or save a CSV')
+    + setRow('guide', 'book', 'User guide', 'How everything works')
+    + setRow('clear', 'bin', 'Clear out tasks', 'Old done tasks, or everything', true)
+    + '<div class="foot">Task Desk ' + esc(VERSION) + '. ' + open + ' open, ' + DB.tasks.length + ' saved.<br>No account, no tracking.</div>');
 
-  h += '<div class="panel"><h3>Your data</h3>'
-    + '<div class="kv"><span>Tasks saved</span><span>'+DB.tasks.length+'</span></div>'
-    + '<div class="kv"><span>Still open</span><span>'+open+'</span></div>'
-    + '<div class="kv"><span>Overdue</span><span>'+late+'</span></div>'
-    + '<div class="kv"><span>Names on the list</span><span>'+DB.people.length+'</span></div>'
-    + '<div class="kv"><span>Last backup</span><span>'+esc(lastExp)+'</span></div>'
-    + '<div class="kv"><span>Storage</span><span>'+(store.ok?'This device':'Not available')+'</span></div>'
-    + '</div>';
+  page('backup', panel('', '<p class="note">A backup is one .json file. Keep a copy somewhere off this phone: Task Desk has no cloud to fall back on.</p>'
+      + '<button class="btn full" id="bExp">Send a backup</button>'
+      + '<button class="btn ghost full" id="bImp">Restore from a file</button>'
+      + '<div class="kv"><span>Last one you sent</span><span>' + (sent ? esc(whenLabel(sent)) : 'None yet') + '</span></div>')
+    + panel('Automatic backup', swRow('bAbToggle', 'Save a copy when I leave the app', ab.on ? 'On' : 'Off', ab.on)
+      + (ab.on ? '<div class="f"><label for="abFreq">How often</label><select id="abFreq">'
+          + opt('every', ab.freq, 'Every time you leave the app') + opt('daily', ab.freq, 'Once a day at most')
+          + opt('d3', ab.freq, 'Once every 3 days at most') + opt('weekly', ab.freq, 'Once a week at most') + '</select></div>'
+          + '<div class="kv"><span>Last automatic copy</span><span>' + (auto ? esc(whenLabel(auto)) : 'None yet') + '</span></div>'
+          + (DB.meta.autoFailed ? '<p class="note" style="color:var(--red)">The most recent automatic backup failed. The phone may be out of space.</p>' : '')
+        : '')
+      + '<p class="note">These stay inside Task Desk, where no other app can read them. The newest 10 are kept. Uninstalling the app deletes them.</p>')
+    + (NATIVE ? panel('Copies kept in the app', backupListHTML()) : ''));
 
-  var ab = s.autoBackup || {on:false, freq:'daily'};
-  var freqLabel = {every:'Every time you leave', daily:'Once a day', d3:'Once every 3 days', weekly:'Once a week'};
-  var lastAuto = DB.meta.lastAutoExport ? fmtDate(localDay(DB.meta.lastAutoExport)) : 'never yet';
+  page('remind', panel('', swRow('bNotif', 'Reminders', s.notify ? 'On' : 'Off', s.notify)
+      + '<p class="note">They arrive at 9am, even with Task Desk closed: on the day a task is due, at the start of its warning window, and when a monitored task is ready for a check-in.</p>'
+      + '<p class="note">While anything is late you also get one summary each morning, for up to two weeks after you last opened the app. Ticking a task off removes its reminders.</p>')
+    + panel('Early warning', '<div class="f"><label for="setRemind">Days of warning for new tasks</label>'
+      + '<input type="number" id="setRemind" min="0" max="365" value="' + s.remindDays + '">'
+      + '<div class="hint">You can change it on any single task.</div></div>'));
 
-  h += '<div class="panel"><h3>Backup and restore</h3>'
-    + '<p class="note">A backup is one .json file. Save a copy somewhere off this phone — Task Desk has no cloud to fall back on.</p>'
-    + '<button class="btn full" id="bExp">Save or send a backup</button>'
-    + '<button class="btn ghost full" id="bImp">Restore from a file</button>'
-    + '<div class="row2"><button class="btn ghost sm" id="bCsv">Save as CSV</button>'
-    + '<button class="btn ghost sm" id="bIcsAll">Send due dates to calendar</button></div>'
-    + (NATIVE ? '<div class="lbl" style="margin-top:14px">Backups saved in the app</div>' + backupListHTML() : '')
-    + '</div>';
-
-  h += '<div class="panel"><h3>Auto-backup on exit</h3>'
-    + '<div class="swrow"><div><div class="lbl">Save a backup automatically when I leave</div>'
-    + '<div class="sub">' + (ab.on ? 'On \u2014 ' + (freqLabel[ab.freq]||'Once a day') : 'Off') + '</div></div>'
-    + '<button class="sw' + (ab.on?' on':'') + '" id="bAbToggle" aria-label="Toggle auto-backup"><span class="kn"></span></button></div>'
-    + (ab.on ? '<div class="f" style="margin-bottom:6px"><label for="abFreq">How often</label>'
-        + '<select id="abFreq">'
-        + '<option value="every"' + (ab.freq==='every'?' selected':'') + '>Every time you leave the app</option>'
-        + '<option value="daily"' + (ab.freq==='daily'||!ab.freq?' selected':'') + '>Once a day at most</option>'
-        + '<option value="d3"' + (ab.freq==='d3'?' selected':'') + '>Once every 3 days at most</option>'
-        + '<option value="weekly"' + (ab.freq==='weekly'?' selected':'') + '>Once a week at most</option>'
-        + '</select></div>'
-        + '<div class="kv"><span>Last automatic backup</span><span>' + esc(lastAuto) + '</span></div>'
-        + (DB.meta.autoFailed ? '<p class="note" style="color:var(--red)">The most recent automatic backup failed. The phone may be out of space.</p>' : '')
-      : '')
-    + '<p class="note" style="margin-top:8px">Backups are kept inside Task Desk\u2019s own storage, where nothing else on the phone can read them. They are listed under Backup and restore above, and you can bring one back or delete it from there. This runs when you leave the app, no more often than the interval above \u2014 it cannot run while the app is fully closed, so treat it as a safety net rather than a schedule. The newest 10 are kept and older ones cleared. Uninstalling the app deletes these along with everything else, so send yourself a copy now and then.</p>'
-    + '</div>';
-
-  h += '<div class="panel"><h3>People</h3>'
-    + '<p class="note">These names fill the “Delegated to” list on the task form.</p>'
-    + '<ul class="people">'
-    + (DB.people.length ? DB.people.map(function(p,i){
+  page('people', panel('', '<p class="note">These names appear under \u201cWho is doing it\u201d on the task form.</p><ul class="people">'
+    + (names ? DB.people.map(function(p, i){
         var c = DB.tasks.filter(function(t){ return hasWho(t, p); }).length;
-        return '<li><span>'+esc(p)+'</span><span class="cnt">'+c+' task'+(c===1?'':'s')+'</span>'
-          + '<button class="btn ghost sm" data-ren="'+i+'">Rename</button>'
-          + '<button class="btn ghost sm" data-rem="'+i+'">Remove</button></li>';
+        return '<li><span>' + esc(p) + '</span><span class="cnt">' + c + ' task' + (c === 1 ? '' : 's') + '</span>'
+          + '<div class="acts"><button class="btn ghost sm" data-ren="' + i + '">Rename</button>'
+          + '<button class="btn ghost sm" data-rem="' + i + '">Remove</button></div></li>';
       }).join('') : '<li><span class="cnt">No names added yet</span></li>')
-    + '</ul>'
-    + '<button class="btn full" id="bAddP">Add a name</button>'
-    + '</div>';
+    + '</ul><button class="btn full" id="bAddP">Add a name</button>'));
 
-  var pal = s.palette || {id:'ledger', custom:PALETTES.ledger.c.slice()};
-  var curCols = paletteColors();
-  var surfId = SURFACES[s.surface] ? s.surface : 'slate';
-  var surfH = '<div class="panel"><h3>Appearance</h3>'
-    + '<p class="note">Tints every surface in the app \u2014 pages, cards, task lists, panels and the tab bar.</p>'
-    + '<div class="palgrid">';
-  Object.keys(SURFACES).forEach(function(sid){
-    var base = (s.theme === 'dark') ? '#18232f' : '#ffffff';
-    var sw1 = mixHex(base, SURFACES[sid].h, s.theme === 'dark' ? 0.10 : 0.10);
-    var sw2 = mixHex(s.theme === 'dark' ? '#111a23' : '#eef1f4', SURFACES[sid].h, s.theme === 'dark' ? 0.09 : 0.22);
-    surfH += '<button class="palbtn' + (surfId === sid ? ' on' : '') + '" data-surf="' + sid + '">'
-      + '<span class="pn">' + esc(SURFACES[sid].n) + '</span>'
-      + '<span class="dots"><span class="dot" style="background:' + sw2 + '"></span>'
-      + '<span class="dot" style="background:' + sw1 + '"></span></span></button>';
-  });
-  surfH += '</div>'
-    + '<div class="f" style="margin-bottom:10px"><label for="surfAmt">Tint strength</label>'
-    + '<select id="surfAmt">'
-    + '<option value="0.5"' + (s.surfaceStrength===0.5?' selected':'') + '>Barely there</option>'
-    + '<option value="1"'   + (s.surfaceStrength===1?' selected':'')   + '>Normal</option>'
-    + '<option value="1.5"' + (s.surfaceStrength===1.5?' selected':'') + '>Strong</option>'
-    + '<option value="2"'   + (s.surfaceStrength===2?' selected':'')   + '>Very strong</option>'
-    + '</select></div>'
-    + '</div>';
-  h += surfH;
-
-  var palH = '<div class="panel"><h3>Box colours</h3>'
-    + '<p class="note">Sets the four urgency box colours everywhere \u2014 the strip down each task, the pills, and the matrix. Soft pastel fills are worked out automatically and adjust themselves for dark mode.</p>'
-    + '<div class="palgrid">';
-  Object.keys(PALETTES).forEach(function(pid){
-    var pdef = PALETTES[pid];
-    palH += '<button class="palbtn' + (pal.id === pid ? ' on' : '') + '" data-pal="' + pid + '">'
-      + '<span class="pn">' + esc(pdef.n) + '</span><span class="dots">'
-      + pdef.c.map(function(cc){
-          return '<span class="dot" style="background:' + mixHex(safeHex(cc,'#54657a'), '#ffffff', 0.60) + '"></span>';
-        }).join('')
-      + '</span></button>';
-  });
-  palH += '<button class="palbtn' + (pal.id === 'custom' ? ' on' : '') + '" data-pal="custom">'
-      + '<span class="pn">Custom</span><span class="dots">'
-      + curCols.map(function(cc){
-          return '<span class="dot" style="background:' + mixHex(cc, '#ffffff', 0.60) + '"></span>';
-        }).join('')
-      + '</span></button>';
-  palH += '</div>';
-  if(pal.id === 'custom'){
-    palH += '<div class="pcgrid">';
-    ['Urgent & important','Important, not urgent','Urgent, not important','Neither'].forEach(function(nm, i){
-      palH += '<label class="pcrow"><input type="color" data-pc="' + i + '" value="' + curCols[i] + '">'
-           + '<span>' + esc(nm) + '</span></label>';
-    });
-    palH += '</div><button class="btn ghost sm" id="bPalReset" style="width:100%;margin-top:8px">Reset custom colours to default</button>';
+  var pal = s.palette, curCols = paletteColors(), dark = s.theme === 'dark';
+  var surf = Object.keys(SURFACES).map(function(sid){
+    var sc = surfaceCols(sid, dark, s.surfaceStrength);
+    return '<button class="palbtn' + (s.surface === sid ? ' on' : '') + '" data-surf="' + sid + '"><span class="pn">' + esc(SURFACES[sid].n) + '</span>'
+      + '<span class="dots"><span class="dot" style="background:' + sc.paper + '"></span><span class="dot" style="background:' + sc.soft + '"></span></span></button>';
+  }).join('');
+  function palBtn(id, name, cols){
+    return '<button class="palbtn' + (pal.id === id ? ' on' : '') + '" data-pal="' + id + '"><span class="pn">' + esc(name) + '</span><span class="dots">'
+      + cols.map(function(cc){ return '<span class="dot" style="background:' + safeHex(cc, '#54657a') + '"></span>'; }).join('') + '</span></button>';
   }
-  palH += '</div>';
-  h += palH;
+  var pals = Object.keys(PALETTES).map(function(pid){ return palBtn(pid, PALETTES[pid].n, PALETTES[pid].c); }).join('')
+    + palBtn('custom', 'Custom', pal.id === 'custom' ? curCols : pal.custom);
+  if(pal.id === 'custom'){
+    pals += '</div><div class="pcgrid">' + QUADS.map(function(q, i){
+      return '<label class="pcrow"><input type="color" data-pc="' + i + '" value="' + curCols[i] + '"><span>' + esc(q.n) + '</span></label>';
+    }).join('') + '<button class="btn ghost sm" id="bPalReset">Reset custom colours</button>';
+  }
+  page('look', panel('', swRow('bTheme', 'Dark mode', dark ? 'On' : 'Off', dark))
+    + panel('Background tint', '<div class="palgrid">' + surf + '</div><div class="f"><label for="surfAmt">Tint strength</label><select id="surfAmt">'
+      + opt('0.5', s.surfaceStrength, 'Barely there') + opt('1', s.surfaceStrength, 'Normal')
+      + opt('1.5', s.surfaceStrength, 'Strong') + opt('2', s.surfaceStrength, 'Very strong') + '</select></div>')
+    + panel('Urgency colours', '<p class="note">The circle beside each task, and the four boxes in the matrix.</p><div class="palgrid">' + pals + '</div>'));
 
-  h += '<div class="panel"><h3>Preferences</h3>'
-    + '<div class="f"><label for="setRemind">Default warning window for new tasks (days before due)</label>'
-    + '<input type="number" id="setRemind" min="0" max="90" value="'+(s.remindDays)+'"></div>'
-    + '<button class="btn ghost full" id="bTheme">'+(s.theme==='dark'?'Switch to light':'Switch to dark')+'</button>'
-    + '<div class="swrow" style="margin-top:12px"><div><div class="lbl">Reminders</div>'
-    + '<div class="sub">' + (s.notify ? 'On \u2014 due dates and check-ins' : 'Off') + '</div></div>'
-    + '<button class="sw' + (s.notify?' on':'') + '" id="bNotif" aria-label="Toggle reminders"><span class="kn"></span></button></div>'
-    + '<div class="swrow" style="margin-top:12px"><div><div class="lbl">Include notes in calendar export</div>'
-    + '<div class="sub">' + (s.icsNotes ? 'On \u2014 notes are written into calendar entries' : 'Off \u2014 only the task title, box and person') + '</div></div>'
-    + '<button class="sw' + (s.icsNotes?' on':'') + '" id="bIcsNotes" aria-label="Toggle notes in calendar export"><span class="kn"></span></button></div>'
-    + '<p class="note">Anything you send to the phone calendar leaves Task Desk for good \u2014 most phone calendars sync to a Google or Microsoft account, so treat calendar export as putting that text online. Task titles and delegate names always go; notes are off by default.</p>'
-    + '<p class="note" style="margin-top:10px">Reminders arrive at 9am on the day a task is due, again at the start of its warning window, and when a monitored task is ready for a check-in. While anything is late you also get one summary each morning, for up to two weeks after you last opened the app. They reach you with Task Desk closed. Ticking a task off removes its reminders.</p>'
-    + '</div>';
+  page('send', panel('Calendar', '<button class="btn full" id="bIcsAll">Send due dates to calendar</button>'
+      + swRow('bIcsNotes', 'Include notes', s.icsNotes ? 'On' : 'Off: only the title, urgency and person go', s.icsNotes)
+      + '<p class="note">Anything you send to the phone calendar leaves Task Desk for good. Most phone calendars sync to a Google or Microsoft account, so treat it as putting that text online.</p>')
+    + panel('Excel', '<button class="btn ghost full" id="bCsv">Save as CSV</button>'
+      + '<p class="note">A CSV opens in Excel. It cannot be restored into Task Desk, so it does not replace a backup.</p>'));
 
-  h += '<div class="panel"><h3>Housekeeping</h3>'
-    + '<button class="btn ghost full" id="bPurge">Delete done tasks older than 90 days</button>'
-    + '<button class="btn danger full" id="bWipe">Erase everything</button>'
-    + '</div>';
+  page('guide', panel('', guideHTML()) + panel('About', '<p class="note">Task Desk version ' + esc(VERSION) + '. Backups from version 1.0 onwards restore here as they are. '
+    + 'Your tasks are stored on this phone and go nowhere else unless you send a backup, a CSV, a list or a calendar entry yourself.</p>'));
 
-  h += '<div class="panel"><h3>User guide</h3>' + guideHTML() + '</div>';
-
-  h += '<div class="panel"><h3>About</h3>'
-    + '<p class="note" style="margin:0">Task Desk version '+VERSION+'. Backups from version 1.0 restore here as they are. '
-    + 'No internet, no accounts, no tracking. Your tasks are stored on this phone and go nowhere else '
-    + 'unless you send a backup, a CSV or a calendar entry yourself.</p></div>';
+  page('clear', panel('Old done tasks', '<p class="note">Removes only tasks finished more than 90 days ago.</p>'
+      + '<button class="btn ghost full" id="bPurge">Delete old done tasks</button>')
+    + panel('Everything', '<p class="note">Deletes every task, name and setting, and the backups kept inside the app.</p>'
+      + '<button class="btn danger full" id="bWipe">Erase everything</button>'));
 
   /* redrawing must not fold away a guide section somebody is reading */
   var openG = Array.prototype.map.call($('setOut').querySelectorAll('details.guide'), function(x){ return x.open; });
@@ -2130,7 +2024,7 @@ function renderSettings(){
 function guideHTML(){
   return ''
   + '<details class="guide"><summary>Getting started</summary><div class="gc">'
-  + '<p>Add the names you delegate work to first, under People above. Then tap the round + button at the bottom of the screen to write your first task.</p>'
+  + '<p>Settings is the gear at the top right. Add the names you delegate work to under People, then tap the large + button at the bottom of the screen to write your first task.</p>'
   + '<ul><li>Tap any task to open it and change anything.</li>'
   + '<li>Tap the circle on the left of a task to mark it done. An Undo button appears for a few seconds; after that, find it under All with Done only.</li>'
   + '<li>Everything saves the moment you tap Save. There is no sync and no sign-in.</li></ul>'
@@ -2138,15 +2032,15 @@ function guideHTML(){
 
   + '<details class="guide"><summary>How the warnings work</summary><div class="gc">'
   + '<p>Each task carries its own warning window. If you set 3 days, the task starts appearing in the warning list three days before it is due, stays there on the due date, and moves to Overdue the day after.</p>'
-  + '<p>The counter beside “Due” at the top of the screen adds up everything overdue, due today, or inside its warning window.</p>'
-  + '<p>Switch on <b>Reminders</b> in Settings and Task Desk tells you at 9am on the day a task is due, and again when its warning window opens. While anything is late you also get one summary each morning. Those arrive with the app closed, though the morning summary stops if you have not opened Task Desk for two weeks. If you would rather the reminding happened in your calendar, open a task and tap “Add to phone calendar”, or send all your due dates across at once from Settings.</p>'
+  + '<p>The number on the Today tab adds up everything overdue, due today, inside its warning window, or waiting for a check-in. The line at the top of Today gives the same thing in words.</p>'
+  + '<p>Switch on <b>Reminders</b> in Settings and Task Desk tells you at 9am on the day a task is due, and again when its warning window opens. While anything is late you also get one summary each morning. They arrive with the app closed, though the morning summary stops if you have not opened Task Desk for two weeks. If you would rather the reminding happened in your calendar, open a task and tap “Add to phone calendar”, or send all your due dates across at once from Settings.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Deciding what to do first</summary><div class="gc">'
-  + '<p>When a lot of things land on the same day, the four urgency boxes stop being enough — you need a running order. Today opens in <b>My priority order</b>, and every task carries a small number showing its place in the queue. The first three of each group are marked darker: those are the ones the day is really for.</p>'
-  + '<p>Press and drag that same handle to reorder freely, or tap its arrows for a single step at a time — both live in the same small strip on the right of each task. The order you set holds everywhere — filter to one person or one urgency box and the sequence inside that filter stays exactly as you arranged it.</p>'
-  + '<p>To move something a long way, open it and use Move to top or Move to bottom instead of tapping the arrow twenty times.</p>'
-  + '<p>Switch to <b>Date order</b> when you want the plain chronological view back. On the All screen the same arrows appear once you choose “My own order” from the sort list.</p>'
+  + '<p>When a lot of things land on the same day, the four urgency boxes stop being enough and you need a running order. Today opens in <b>My own order</b>: the task at the top of each group is the one to do first.</p>'
+  + '<p>Press the six dots on the right of a task and drag it up or down. Hold it near the top or bottom of the screen and the list scrolls along. The order you set holds everywhere: filter to one person or one urgency box and the sequence inside stays exactly as you arranged it.</p>'
+  + '<p>To move something a long way, open it and use Move to top or Move to bottom.</p>'
+  + '<p>The Filter button, three lines at the top right, switches Today to <b>Date order</b> and back. On the All screen the dots appear whenever the order is \u201cMy own order\u201d.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>The four urgency boxes</summary><div class="gc">'
@@ -2158,7 +2052,7 @@ function guideHTML(){
   + '</div></details>'
 
   + '<details class="guide"><summary>Putting sections away for the day</summary><div class="gc">'
-  + '<p>On Today, every section except Due today carries a small \u00d7. Tapping it puts that section away, and <b>Hide all</b> next to the order buttons clears them all at once, leaving just the list you mean to work from.</p>'
+  + '<p>On Today, every section except Due today carries a small \u00d7. Tapping it puts that section away, and <b>Hide all but Due today</b>, inside the Filter button, clears them all at once.</p>'
   + '<p>Nothing is deleted or changed \u2014 hidden sections appear as small buttons at the foot of the screen showing how many tasks are in each. Tap one to bring it back, or <b>Bring all back</b> for the lot.</p>'
   + '<p>It lasts for the day only. Whatever you put away is back by itself the next morning, so an overdue pile you dismissed on Tuesday cannot quietly stay out of sight for the rest of the week.</p>'
   + '<p>One thing to watch: Share copies what is on screen, so a hidden section is not in the text. The export says at the top which sections were left out, rather than letting them go missing without a word.</p>'
@@ -2166,20 +2060,20 @@ function guideHTML(){
 
   + '<details class="guide"><summary>Reading the screens</summary><div class="gc">'
   + '<p><b>Today</b> opens on what needs attention now. The three buttons at the top widen it to the next seven days or to everything you have saved.</p>'
-  + '<p><b>Matrix</b> shows the four boxes side by side. Tap a box heading to open that box full width; tap “All four” to come back.</p>'
+  + '<p><b>Matrix</b> shows the four boxes side by side. Tap a box heading to open that box full width; tap \u201cAll four\u201d to come back.</p>'
   + '<p><b>All</b> is the complete register with search and nine sort orders, including your own manual sequence.</p>'
   + '<p>Tasks with no due date have their own section at the foot of Today, below the dated work. Tap its \u00d7 to put it away for the day.</p>'
-  + '<p>Due today sits at the top on a plain background so nothing competes with it. The sections under it are shaded \u2014 pink for overdue, blue for check-ins, grey for the warning window \u2014 and those shades are mixed from whichever surface tint you have chosen, so they follow it rather than fight it.</p>'
-  + '<p>The coloured strip down the left of every task is its urgency box. Red dates are late, amber dates are today or inside the warning window.</p>'
+  + '<p>The same buttons sit at the top right of every screen: Filter, Share and Settings. When a filter is on, a coloured bar says so and lets you clear it.</p>'
+  + '<p>The colour of the circle beside a task is its urgency box: the same four colours as the matrix. Red dates are late, amber dates are today or coming up.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Flags</summary><div class="gc">'
-  + '<p>Flags are free-form markers you can filter by from All tasks → Flagged only.</p><ul>'
-  + FLAGS.map(function(f){ return '<li><span class="gi gi-'+f.k+'">'+f.g+'</span> '+esc(f.n)+'</li>'; }).join('')
+  + '<p>Flags are under More options on the task form. To see only flagged tasks, go to All, tap Filter and set Status to Flagged only.</p><ul>'
+  + FLAGS.map(function(f){ return '<li>'+flagIco(f.k)+esc(f.n)+'</li>'; }).join('')
   + '</ul><p>Repeats is only a label for now: it does not create the next task for you.</p></div></details>'
 
   + '<details class="guide"><summary>Auto-backup on exit — how it really works</summary><div class="gc">'
-  + '<p>Turn this on in the panel above and Task Desk saves a backup by itself whenever you leave the app, no more often than the interval you pick.</p>'
+  + '<p>Turn this on in Settings \u2192 Backup and restore and Task Desk saves a backup by itself whenever you leave the app, no more often than the interval you pick.</p>'
   + '<p>These are kept in Task Desk’s own private storage, not in a shared folder, so nothing else on the phone can read them. They are listed under <b>Backup and restore</b> with the date and time each was taken, and each has Restore, Send and Delete beside it.</p>'
   + '<p>One honest limit: it cannot run on a schedule while the app is fully closed — only the act of leaving triggers the check. If Android shuts the app down in the background rather than you leaving it normally, that one save may be missed, and the next time you leave will catch up.</p>'
   + '<p><b>The thing to remember:</b> these backups live inside the app, so uninstalling Task Desk deletes them too. Use <b>Send</b> now and then to put a copy somewhere else — your email, Drive, or wherever you keep things.</p>'
@@ -2188,35 +2082,35 @@ function guideHTML(){
   + '<details class="guide"><summary>Backups — read this one</summary><div class="gc">'
   + '<p>Your tasks are stored inside Task Desk on this phone. They are not in the cloud and not on any other device, so this app is the only copy unless you make another one.</p>'
   + '<p><b>Uninstalling the app erases everything</b>, including the backups it keeps in its own storage. Clearing the app’s storage from Android Settings does the same. Those are the two ways to lose the lot.</p>'
-  + '<p>So: use <b>Save or send a backup</b> every week or so and put the file somewhere off the phone — email it to yourself, drop it in Drive, whatever you already use. Restoring gives you the choice to merge with what is there or replace it entirely. Before replacing, Task Desk keeps a copy of what you had, marked \u201cbefore a restore\u201d in the same list.</p>'
+  + '<p>So: use <b>Send a backup</b> every week or so and put the file somewhere off the phone — email it to yourself, drop it in Drive, whatever you already use. Restoring gives you the choice to merge with what is there or replace it entirely. Before replacing, Task Desk keeps a copy of what you had, marked \u201cbefore a restore\u201d in the same list.</p>'
   + '<p>Backups from version 1.0 restore into this version without any conversion. Tasks saved before priority order existed are numbered automatically, earliest deadline first, and you can rearrange them from there.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Sharing a task between several people</summary><div class="gc">'
-  + '<p>On the task form, Delegated to is a row of name chips. Tap as many as the job needs \u2014 useful when a team gets put together for one job and dissolves afterwards. Tap a chip again to take that person off. Picking nobody leaves the task with you.</p>'
-  + '<p><b>+ new name</b> on that row adds someone to your People list and puts them on the task in one step, so you do not have to break off and go to Settings mid-entry.</p>'
+  + '<p>On the task form, \u201cWho is doing it\u201d is a row of names. Tap as many as the job needs, which is useful when a team gets put together for one job. Tap a name again to take that person off. <b>Me</b> clears the lot and leaves the task with you.</p>'
+  + '<p><b>Add a name</b> on that row adds someone to your People list and puts them on the task in one step, so you do not have to break off and go to Settings mid-entry.</p>'
   + '<p>Lists stay readable by showing one or two names in full and \u201cDr Rao +2\u201d beyond that; the full list is in the task itself and in anything you share as text. Filtering by a person finds every task they are on, shared or not.</p>'
   + '<p>Removing someone in Settings takes them off their tasks but leaves everyone else in place, and never deletes a task.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Monitoring open-ended work</summary><div class="gc">'
-  + '<p>Some work has no deadline but still cannot be forgotten \u2014 a file with another department, a vendor who owes a reply, a case that needs chasing until it closes. Open any task and switch on <b>Monitor this one</b>, then set how often you want to be prodded about it.</p>'
-  + '<p>Monitored tasks live on the <b>Watch</b> screen and stay there until you mark them done, whether or not they ever had a completion date. When a check-in falls due they also appear on Today under \u201cNeeds a check-in\u201d and are counted in the Due badge at the top.</p>'
-  + '<p>A deadline and a check-in are separate things, so a monitored task that is also due today appears twice on Today: once under Due today, once under Needs a check-in. That is deliberate \u2014 it is both a job for today and something to chase, and each list should be complete on its own. Deadline rows carry a blue \u201ccheck-in due\u201d tag so the repeat reads as intended. Tasks due further off are not repeated; the check-in section alone covers those. Text you share lists each task once whatever the screen shows.</p>'
-  + '<p>The two screens do different jobs. <b>Today</b> is where you act: the tick on a \u201cNeeds a check-in\u201d row means \u201cI have chased this today\u201d and resets the clock without closing the task. <b>Watch</b> is where you arrange: its arrows set the order these tasks appear in, and because that order is shared, moving something up on Watch moves it up on Today as well.</p>'
+  + '<p>Some work has no deadline but still cannot be forgotten \u2014 a file with another department, a vendor who owes a reply, a case that needs chasing until it closes. Open any task, tap More options and switch on <b>Monitor this one</b>, then set how often you want to be prodded about it.</p>'
+  + '<p>Monitored tasks live on the <b>Watch</b> screen and stay there until you mark them done, whether or not they ever had a completion date. When a check-in falls due they also appear on Today under \u201cNeeds a check-in\u201d and are counted in the number on the Today tab.</p>'
+  + '<p>A deadline and a check-in are separate things, so a monitored task that is also due today appears twice on Today: once under Due today, once under Needs a check-in. That is deliberate \u2014 it is both a job for today and something to chase, and each list should be complete on its own. The deadline row also says the check-in is due, so the repeat reads as intended. Tasks due further off are not repeated; the check-in section alone covers those. Text you share lists each task once whatever the screen shows.</p>'
+  + '<p>The two screens do different jobs. <b>Today</b> is where you act: <b>Check in</b> means \u201cI have chased this today\u201d and resets the clock without closing the task. <b>Watch</b> is where you arrange: drag the dots to set the order, and because that order is shared, moving something up on Watch moves it up on Today as well.</p>'
   + '<p>You can also chase a task from inside it \u2014 open any monitored task and use <b>Checked in today</b>. That is the way to do it for a task whose deadline has already passed, since those sit under Overdue on Today rather than in the check-in group.</p>'
   + '<p>For a task never checked, the first check-in is counted from the date it was created. The form shows the exact day.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Sharing a list with someone</summary><div class="gc">'
   + '<p>Every list screen has a <b>Share</b> button. It turns whatever is on screen \u2014 filters and all \u2014 into plain text you can paste into WhatsApp, email or a note.</p>'
-  + '<p>The usual way to brief one person: go to All, set the person filter to their name, tap Share. You get just their items. Three switches let you add or drop who each task is with, the urgency box, and the notes.</p>'
-  + '<p>The text is editable before you send it, so you can trim anything not meant for them. <b>Copy</b> puts it on the clipboard, <b>Share</b> passes the text straight to WhatsApp, email or anything else on the share sheet, and <b>Save as .txt</b> makes a file and offers the same sheet so you can file it away.</p>'
+  + '<p>The usual way to brief one person: go to All, tap Filter, choose their name, then tap Share. You get just their items. Three switches let you add or drop who each task is with, the urgency box, and the notes.</p>'
+  + '<p>The text is editable before you send it, so you can trim anything not meant for them. <b>Copy</b> puts it on the clipboard, <b>Share</b> passes the text straight to WhatsApp, email or anything else on the share sheet, and <b>Save as a text file</b> makes a file and offers the same sheet so you can file it away.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Colours</summary><div class="gc">'
-  + '<p>Settings \u2192 Appearance tints every surface in the app \u2014 pages, cards, task lists, panels, the tab bar \u2014 from one pastel choice, with a strength control if you want it barely there or quite pronounced.</p>'
-  + '<p>Settings \u2192 Box colours changes the four urgency colours across every screen at once. Six ready-made sets are there, or pick Custom and set each of the four yourself.</p>'
+  + '<p>Settings \u2192 Appearance has dark mode and a background tint, with a strength control if you want it barely there or quite pronounced.</p>'
+  + '<p>Urgency colours, on the same page, changes the four colours across every screen at once. Six ready-made sets are there, or pick Custom and set each of the four yourself.</p>'
   + '<p>You choose one strong colour per box; the pale pastel fill behind it is worked out from that automatically, and worked out again separately for dark mode, so a colour picked once stays readable in both.</p>'
   + '<p>Flag icons keep their own fixed colours and are not affected by the palette — a red sign-off flag stays red whichever set you choose.</p>'
   + '</div></details>'
@@ -2226,7 +2120,7 @@ function guideHTML(){
   + '<details class="guide"><summary>Where your data can travel</summary><div class="gc">'
   + '<p>Task Desk itself never sends anything anywhere — it has no network code in it at all. There are exactly three ways information can leave, and all three are things you trigger by hand:</p>'
   + '<ul><li><b>Backups and CSV</b> are plain readable text. Automatic backups stay in Task Desk’s private storage where nothing else can reach them, but the moment you use Save or Send you choose where the file goes — and once it is in email or Drive it is out of this app’s hands. If the task list carries names or anything sensitive, pick that destination with care.</li>'
-  + '<li><b>Calendar entries</b> are the big one. Anything you add to the phone calendar leaves this app permanently, and most phone calendars sync to a Google or Microsoft account. Task titles and delegate names always go across; notes are excluded unless you switch them on in Settings.</li>'
+  + '<li><b>Calendar entries</b> are the big one. Anything you add to the phone calendar leaves this app permanently, and most phone calendars sync to a Google or Microsoft account. Task titles and delegate names always go across; notes are excluded unless you switch them on under Calendar and Excel.</li>'
   + '<li><b>Reminders</b> are produced by your phone itself and go nowhere. Their text can appear on the lock screen, so a task title may be readable without unlocking.</li></ul>'
   + '</div></details>';
 }
@@ -2457,9 +2351,9 @@ function backupListHTML(){
     if(f.name.indexOf('taskdesk-before-restore-') === 0) when += ' (before a restore)';
     return '<li><span>' + esc(when || f.name) + '</span>'
       + '<span class="cnt">' + esc(fmtBytes(f.size)) + '</span>'
-      + '<button class="btn ghost sm" data-bkrest="' + esc(f.name) + '">Restore</button>'
+      + '<div class="acts"><button class="btn ghost sm" data-bkrest="' + esc(f.name) + '">Restore</button>'
       + '<button class="btn ghost sm" data-bksend="' + esc(f.name) + '">Send</button>'
-      + '<button class="btn ghost sm" data-bkdel="' + esc(f.name) + '">Delete</button></li>';
+      + '<button class="btn ghost sm" data-bkdel="' + esc(f.name) + '">Delete</button></div></li>';
   }).join('') + '</ul>';
 }
 
@@ -2474,7 +2368,7 @@ function wireSettings(){
         .then(function(v){ if(!v) return; store.clearDamaged(); save(); renderSettings(); toast('Cleared'); });
     };
   }
-  $('bExp').onclick = exportJSON;
+  $('bExp').onclick = $('bExpHome').onclick = exportJSON;
   $('bCsv').onclick = exportCSV;
   $('bIcsAll').onclick = function(){ exportICS(DB.tasks); };
   $('bImp').onclick = function(){ $('fileIn').value = ''; $('fileIn').click(); };
@@ -2487,7 +2381,7 @@ function wireSettings(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-bkdel]'), function(b){
     b.onclick = function(){
       var name = b.getAttribute('data-bkdel');
-      ask({title:'Delete this backup?', text:b.parentNode.firstChild.textContent + '. It cannot be brought back.', yes:'Delete', danger:true})
+      ask({title:'Delete this backup?', text:b.closest('li').firstChild.textContent + '. It cannot be brought back.', yes:'Delete', danger:true})
         .then(function(v){
           if(!v) return;
           return backupDelete(name).then(function(){ refreshBackupList(); toast('Backup deleted'); });
@@ -2703,10 +2597,9 @@ var PALETTES = {
   sand:    {n:'Sand',             c:['#9c5b2c','#7a6a2f','#8a4b3a','#6b6156']},
   vivid:   {n:'Vivid',            c:['#c62828','#1976d2','#ef6c00','#6a1b9a']}
 };
-/* Surface tints recolour the whole app, not just the urgency boxes: page,
-   cards, rows, panels, sheets and the tab bar all derive from one hue. */
+/* Surface tints recolour the page, controls and lines from one hue. */
 var SURFACES = {
-  slate:    {n:'Cool grey (default)', h:'#8aa0b4'},
+  slate:    {n:'Plain (default)', h:'#8aa0b4'},
   cream:    {n:'Cream',               h:'#c9a86a'},
   mint:     {n:'Mint',                h:'#68b48f'},
   rose:     {n:'Rose',                h:'#d18a9c'},
@@ -2736,37 +2629,24 @@ function paletteColors(){
   for(var i=0;i<4;i++) out.push(safeHex(base[i], PALETTES.ledger.c[i]));
   return out;
 }
-function applySurface(){
-  var s = DB.settings;
-  var sid = SURFACES[s.surface] ? s.surface : 'slate';
+function surfaceCols(sid, dark, amt){
+  amt = (typeof amt === 'number') ? Math.max(0, Math.min(2, amt)) : 1;
   var hue = SURFACES[sid].h;
-  var dark = s.theme === 'dark';
-  var root = document.documentElement;
-  var amt = (typeof s.surfaceStrength === 'number') ? s.surfaceStrength : 1;
-  if(amt < 0) amt = 0; if(amt > 2) amt = 2;
-
-  var cardCol;
-  if(dark){
-    cardCol = mixHex('#18232f', hue, 0.06 * amt);
-    root.style.setProperty('--paper',     mixHex('#111a23', hue, 0.05 * amt));
-    root.style.setProperty('--card',      cardCol);
-    root.style.setProperty('--line',      mixHex('#2c3a48', hue, 0.10 * amt));
-    root.style.setProperty('--line-soft', mixHex('#22303d', hue, 0.08 * amt));
-  } else {
-    cardCol = mixHex('#ffffff', hue, 0.045 * amt);
-    root.style.setProperty('--paper',     mixHex('#eef1f4', hue, 0.14 * amt));
-    root.style.setProperty('--card',      cardCol);
-    root.style.setProperty('--line',      mixHex('#d3dae1', hue, 0.16 * amt));
-    root.style.setProperty('--line-soft', mixHex('#e6ebef', hue, 0.14 * amt));
-  }
-  /* Section tints are mixed into whatever the card colour currently is, rather
-     than being fixed pastels. That way they follow the chosen surface tint and
-     stay legible in dark mode instead of glowing against it. Due today is
-     deliberately left as the plain card colour. */
-  root.style.setProperty('--tint-od',   mixHex(cardCol, '#d1607f', dark ? 0.26 : 0.14));
-  root.style.setProperty('--tint-chk',  mixHex(cardCol, '#5183cf', dark ? 0.26 : 0.13));
-  root.style.setProperty('--tint-warn', mixHex(cardCol, '#7f8b99', dark ? 0.28 : 0.15));
-  root.style.setProperty('--chk-ink', dark ? '#8fbaf5' : '#2a5da6');
+  if(dark) return {
+    paper: mixHex('#111a23', hue, 0.05 * (sid === 'slate' ? Math.max(0, amt - 1) : amt)),
+    soft:  mixHex('#1c2834', hue, 0.07 * amt), line: mixHex('#2a3846', hue, 0.09 * amt) };
+  /* the default stays pure white until the strength is turned up */
+  return {
+    paper: mixHex('#ffffff', hue, 0.11 * (sid === 'slate' ? Math.max(0, amt - 1) : amt)),
+    soft:  mixHex('#eef2f5', hue, 0.18 * (sid === 'slate' ? Math.max(0, amt - 1) : amt)),
+    line:  mixHex('#e1e6eb', hue, 0.24 * (sid === 'slate' ? Math.max(0, amt - 1) : amt)) };
+}
+function applySurface(){
+  var s = DB.settings, root = document.documentElement;
+  var c = surfaceCols(SURFACES[s.surface] ? s.surface : 'slate', s.theme === 'dark', s.surfaceStrength);
+  root.style.setProperty('--paper', c.paper);
+  root.style.setProperty('--soft', c.soft);
+  root.style.setProperty('--line', c.line);
 }
 function applyPalette(){
   var cols = paletteColors();
@@ -3008,10 +2888,13 @@ function askReminderPermission(){
 }
 
 /* ---------- shell wiring ---------- */
+function settingsBack(){ if(setPage) openSetPage(''); else go(lastMain); }
 function handleBack(){
   if($('modal').classList.contains('on')){ var no = $('mNo'); if(no) no.click(); return; }
   if($('exSheet').classList.contains('on')){ closeExport(); return; }
   if($('sheet').classList.contains('on')){ leaveSheet(); return; }
+  if(openFilterEl()){ closeFilter(); return; }
+  if(view === 'set'){ settingsBack(); return; }
   if(view !== 'dash'){ go('dash'); return; }
   var A = plug('App');
   if(A && A.exitApp) A.exitApp();
@@ -3046,18 +2929,18 @@ function hideSplash(){
    ========================================================= */
 document.addEventListener('click', function(e){
   if(Date.now() - dragEndAt < 400){ e.preventDefault(); e.stopPropagation(); return; }
+  if(e.target.classList && e.target.classList.contains('fsheet')){ closeFilter(); return; }
   var b = e.target.closest ? e.target.closest('button') : null;
   if(!b) return;
 
   if((b.parentNode && b.parentNode.id === 'tabbar') || b.hasAttribute('data-go')){ go(b.getAttribute('data-go')); return; }
 
-  if(b.id === 'bellBtn'){
-    go('dash');
-    document.querySelectorAll('#scopeSeg button').forEach(function(x){ x.classList.remove('on'); });
-    document.querySelector('#scopeSeg button[data-scope="today"]').classList.add('on');
-    render();
-    return;
-  }
+  if(b.hasAttribute('data-fs')){ openFilter(b.getAttribute('data-fs')); return; }
+  if(b.hasAttribute('data-fsdone')){ closeFilter(); return; }
+  if(b.hasAttribute('data-fclear')){ clearFilter(b.getAttribute('data-fclear')); return; }
+  if(b.hasAttribute('data-set')){ openSetPage(b.getAttribute('data-set')); return; }
+  if(b.id === 'setBack'){ settingsBack(); return; }
+  if(b.id === 'fMore'){ setMore($('fMoreBox').classList.contains('hidden')); return; }
   if(b.hasAttribute('data-dismiss')){
     setDismissed(b.getAttribute('data-dismiss'), true);
     renderDash();
@@ -3095,11 +2978,7 @@ document.addEventListener('click', function(e){
     if(rrow) markReviewed(rrow.getAttribute('data-id'));
     return;
   }
-  if(b.hasAttribute('data-mv')){
-    var mrow = b.closest('.row[data-id]');
-    if(mrow) moveTask(mrow, b.getAttribute('data-mv'));
-    return;
-  }
+  if(b.hasAttribute('data-grip')){ toast('Press and drag the dots to move this task'); return; }
   if(b.parentNode && b.parentNode.id === 'orderSeg'){
     document.querySelectorAll('#orderSeg button').forEach(function(x){ x.classList.remove('on'); });
     b.classList.add('on'); renderDash(); return;
@@ -3130,11 +3009,12 @@ document.addEventListener('click', function(e){
   if(b.hasAttribute('data-f')){
     var fk = b.getAttribute('data-f'), i = formFlags.indexOf(fk);
     if(i > -1) formFlags.splice(i,1); else formFlags.push(fk);
-    paintFlagChips(); return;
+    paintFlagChips(); paintMore(); return;
   }
   if(b.hasAttribute('data-add')){
     var v = b.getAttribute('data-add');
     $('fDue').value = (v === 'clear') ? '' : addDaysISO(todayISO(), parseInt(v,10));
+    paintDates();
     return;
   }
   if(b.id === 'dashExport' || b.id === 'listExport' || b.id === 'mxExport' || b.id === 'wExport'){
@@ -3160,6 +3040,7 @@ document.addEventListener('click', function(e){
     shareText(exportModel.title, $('exText').value)['catch'](function(){});
     return;
   }
+  if(b.id === 'fWhoMe'){ formWhos = []; paintWhoChips(); return; }
   if(b.id === 'fWhoAdd'){
     ask({title:'Add a name', text:'It joins your People list and is picked for this task.',
          input:true, placeholder:'e.g. Dr Sharma', yes:'Add'})
@@ -3192,6 +3073,7 @@ document.addEventListener('click', function(e){
   document.addEventListener('change', function(e){ if(e.target.id === id) renderDash(); });
 });
 document.addEventListener('change', function(e){
+  if(e.target.id === 'fDue') paintDates();
   if(e.target.id === 'wWho' || e.target.id === 'wDone') renderWatch();
   if(e.target.id === 'mxWho' || e.target.id === 'mxDone') renderMatrix();
   if(e.target.id === 'sortBy' || e.target.id === 'listStatus' ||
@@ -3200,6 +3082,7 @@ document.addEventListener('change', function(e){
 });
 document.addEventListener('input', function(e){
   if(e.target.id === 'q') renderList();
+  if(e.target.id === 'fNotes') paintMore();
   if(e.target.id === 'fReviewEvery' || e.target.id === 'fCreated') paintMonitor(editingId ? taskById(editingId) : null);
 });
 document.addEventListener('keydown', function(e){
@@ -3207,6 +3090,7 @@ document.addEventListener('keydown', function(e){
     if($('modal').classList.contains('on')) $('mNo').click();
     else if($('exSheet').classList.contains('on')) closeExport();
     else if($('sheet').classList.contains('on')) leaveSheet();
+    else closeFilter();
   }
 });
 document.addEventListener('visibilitychange', function(){
@@ -3221,6 +3105,9 @@ window.addEventListener('pagehide', function(){ autoBackupIfDue(); });
      appear at all. The timer is a second line of defence for the same thing. */
   setTimeout(hideSplash, 4000);
   try {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ic]'), function(el){
+      el.outerHTML = ico(el.getAttribute('data-ic'), +el.getAttribute('data-sz') || 0);
+    });
     initNativeShell();
     load();
     applyTheme();
