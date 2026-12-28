@@ -194,7 +194,7 @@ html[data-theme="dark"] .seg button.on{background:#454b52}
 .qnone{padding:16px 12px;font-size:14px;color:var(--muted)}
 
 /* ---------- controls ---------- */
-select,input[type=text],input[type=date],input[type=number],textarea{
+select,input[type=text],input[type=date],input[type=number],input[type=time],textarea{
   background:var(--soft);border:1px solid var(--muted);border-radius:var(--r);box-shadow:var(--well);
   padding:11px 13px;font-size:16px;width:100%;min-height:48px}
 textarea{min-height:80px;resize:vertical;display:block}
@@ -470,6 +470,7 @@ html[data-theme="dark"] #toast button{color:#0f6b6b}
     <option value="done">Done only</option>
     <option value="overdue">Overdue only</option>
     <option value="flagged">Flagged only</option>
+    <option value="repeating">Repeating only</option>
     <option value="mine">Not delegated (mine)</option>
   </select></div>
   <div class="f"><label for="listQuad">Urgency</label><select id="listQuad"></select></div>
@@ -493,6 +494,9 @@ html[data-theme="dark"] #toast button{color:#0f6b6b}
         <button type="button" class="chip" data-add="clear">No date</button>
         <span class="chip pick" id="fPick"><span data-ic="cal" data-sz="18"></span><span id="fPickTxt">Pick a date</span><input type="date" id="fDue" aria-label="Pick a date"></span>
       </div>
+      <label for="fRepeat" style="margin-top:14px">Repeat</label>
+      <select id="fRepeat"></select>
+      <div class="hint hidden" id="fRepeatHint"></div>
     </div>
     <div class="f">
       <div class="lab">How urgent</div>
@@ -573,7 +577,7 @@ html[data-theme="dark"] #toast button{color:#0f6b6b}
    All data lives on this device only.
    ========================================================= */
 
-var VERSION = '2.6';
+var VERSION = '2.7';
 var DB_KEY = 'taskdesk_v1';
 
 var QUADS = [
@@ -592,7 +596,7 @@ var FLAGS = [
   {k:'file', n:'Paperwork'},
   {k:'money', n:'Money involved'},
   {k:'sign', n:'Needs my sign-off'},
-  {k:'rep', n:'Repeats (label only)'}
+  {k:'rep', n:'Repeats (old label)'}   /* offered only on tasks that already carry it */
 ];
 var FMAP = {}; FLAGS.forEach(function(f){ FMAP[f.k]=f; });
 
@@ -702,6 +706,7 @@ function paintWarnBar(){
    break out of either. Dates are checked for real calendar validity (not just
    shape), and flags are narrowed to keys this build actually knows.        */
 var ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+var TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 function validDate(s){
   if(typeof s !== 'string' || !DATE_RE.test(s)) return '';
@@ -742,11 +747,15 @@ function normalise(t){
   var revEvery = Number(t.reviewEvery);
   if(!isFinite(revEvery) || revEvery < 1) revEvery = 7;
   revEvery = Math.min(365, Math.round(revEvery));
+  var due = validDate(t.due);
+  var repeat = (due && typeof t.repeat === 'string' && Object.prototype.hasOwnProperty.call(RMAP, t.repeat)) ? t.repeat : '';
+  var rday = Math.round(Number(t.repeatDay));
+  if(!(rday >= 1 && rday <= 31)) rday = due ? +due.slice(8) : 0;
   return {
     id: (typeof t.id === 'string' && ID_RE.test(t.id)) ? t.id : uid(),
     desc: (typeof t.desc === 'string' ? t.desc : '').slice(0, 2000),
     created: validDate(t.created) || todayISO(),
-    due: validDate(t.due),
+    due: due,
     whos: whos,
     /* who is kept in step with whos[0] purely so a backup written here can
        still be read by v1.6 and earlier, which know only the single field. */
@@ -764,6 +773,11 @@ function normalise(t){
     monitor: !!t.monitor,
     reviewEvery: revEvery,
     lastReview: validDate(t.lastReview),
+    /* absent in backups from v2.6 and earlier, which simply means "does not
+       repeat". next is the id of the copy made when this one was ticked. */
+    repeat: repeat,
+    repeatDay: repeat ? rday : 0,
+    next: (typeof t.next === 'string' && ID_RE.test(t.next)) ? t.next : '',
     updated: validStamp(t.updated) || nowStamp()
   };
 }
@@ -789,6 +803,7 @@ function sanitiseSettings(){
   s.remindDays = (isFinite(r) && r >= 0) ? Math.min(365, Math.round(r)) : 3;
   s.theme = (s.theme === 'dark') ? 'dark' : 'light';
   s.notify = !!s.notify;
+  if(!TIME_RE.test(s.remindAt)) s.remindAt = '09:00';
   if(!s.autoBackup || typeof s.autoBackup !== 'object') s.autoBackup = {on:false, freq:'daily'};
   s.autoBackup.on = !!s.autoBackup.on;
   if(['every','daily','d3','weekly'].indexOf(s.autoBackup.freq) === -1) s.autoBackup.freq = 'daily';
@@ -871,6 +886,76 @@ function fmtLong(s){
   return DAYN[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();
 }
 
+/* ---------- repeating tasks ----------
+   Only one copy of a repeating task is ever open. Ticking it off keeps it as
+   done and makes the next one, so a missed week never leaves a pile behind.
+   d: every so many days; m: every so many months; wd: the last weekday, by
+   number, that counts as a working day.                                    */
+var REPEATS = [
+  {k:'d1',  n:'Every day',            s:'daily', d:1},
+  {k:'wd5', n:'Monday to Friday',     s:'Mon\u2013Fri', wd:5},
+  {k:'wd6', n:'Monday to Saturday',   s:'Mon\u2013Sat', wd:6},
+  {k:'w1',  n:'Every week',           s:'weekly', d:7},
+  {k:'w2',  n:'Every 2 weeks',        s:'every 2 weeks', d:14},
+  {k:'m1',  n:'Every month',          s:'monthly', m:1},
+  {k:'m2',  n:'Every 2 months',       s:'every 2 months', m:2},
+  {k:'m3',  n:'Every 3 months',       s:'every 3 months', m:3},
+  {k:'m6',  n:'Every 6 months',       s:'every 6 months', m:6},
+  {k:'y1',  n:'Every year',           s:'yearly', m:12}
+];
+var RMAP = {}; REPEATS.forEach(function(x){ RMAP[x.k] = x; });
+
+/* The first date in the pattern that is after this due date and not already
+   past. day is the day of the month it was first set for, so a task for the
+   31st goes to 28 February and then back to 31 March. */
+function nextDue(due, key, day, today){
+  var p = RMAP[key], out;
+  today = today || todayISO();
+  if(!p || !due) return '';
+  if(p.d){
+    out = addDaysISO(due, p.d * Math.max(1, Math.ceil(diffDays(due, today) / p.d)));
+  } else if(p.wd){
+    out = addDaysISO(due, 1);
+    if(out < today) out = today;
+    while(parseISO(out).getDay() === 0 || parseISO(out).getDay() > p.wd) out = addDaysISO(out, 1);
+  } else {
+    var b = parseISO(due), y = b.getFullYear(), m = b.getMonth(), n = parseISO(today);
+    var k = Math.max(1, Math.floor(((n.getFullYear() - y) * 12 + n.getMonth() - m) / p.m));
+    do {
+      var first = new Date(y, m + k * p.m, 1);
+      var last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+      out = first.getFullYear() + '-' + pad(first.getMonth() + 1) + '-' + pad(Math.min(day || b.getDate(), last));
+      k++;
+    } while(out < today);
+  }
+  return validDate(out);
+}
+/* Makes the next copy and returns it. Its id is worked out from the task and
+   the date, so the same tick on two phones does not make two after a MERGE. */
+function makeNext(t){
+  var nd = nextDue(t.due, t.repeat, t.repeatDay);
+  if(!nd) return null;
+  var id = t.id.replace(/_r\d{8}$/, '').slice(0, 28) + '_r' + nd.replace(/-/g, '');
+  var there = taskById(id);
+  if(there && !there.done) return there;
+  var c = {}; for(var k in t) c[k] = t[k];
+  c.id = there ? uid() : id;
+  c.due = nd; c.created = todayISO();
+  c.done = false; c.doneAt = ''; c.next = ''; c.lastReview = ''; c.updated = nowStamp();
+  c = normalise(c);
+  c.order = t.order + 0.5;      /* takes the place of the one just finished */
+  DB.tasks.push(c);
+  DB.tasks.slice().sort(byOrder).forEach(function(x, i){ x.order = i + 1; });
+  return c;
+}
+/* True while nobody has changed the copy since it was made. Its date is checked
+   against what it would have been on the day it was made. */
+function untouchedCopy(c, t){
+  function sig(x){
+    return JSON.stringify([x.desc, x.notes, x.quad, x.remind, x.repeat, x.monitor, x.reviewEvery, x.whos, x.flags]);
+  }
+  return !c.done && !c.lastReview && c.due === nextDue(t.due, t.repeat, t.repeatDay, c.created) && sig(c) === sig(t);
+}
 /* ---------- task status ---------- */
 function statusOf(t){
   if(t.done) return 'done';
@@ -1066,6 +1151,10 @@ function sayDate(s){
   var d = parseISO(s), far = Math.abs(diffDays(todayISO(), s)) > 180;
   return d.getDate() + ' ' + MONTHS[d.getMonth()] + (far ? ' ' + d.getFullYear() : '');
 }
+function sayDay(s){
+  var n = diffDays(todayISO(), s);
+  return n === 0 ? 'today' : n === 1 ? 'tomorrow' : DAYN[parseISO(s).getDay()].slice(0, 3) + ' ' + sayDate(s);
+}
 function sayDue(t){
   if(!t.due) return 'No date';
   if(t.done) return 'Was due ' + sayDate(t.due);
@@ -1085,6 +1174,7 @@ function dueTone(t){
   return s === 'overdue' ? 'r' : (s === 'today' || s === 'soon') ? 'a' : '';
 }
 function metaHTML(t, bits){
+  if(t.repeat && !t.done) bits.push('repeats ' + esc(RMAP[t.repeat].s));
   if((t.whos||[]).length) bits.push(esc(whoLabel(t)));
   var fl = t.flags.length ? '<span class="flags">' + t.flags.map(function(f){ return flagIco(f); }).join('') + '</span>' : '';
   return '<span class="meta">' + bits.join(' \u00b7 ') + fl + '</span>';
@@ -1373,6 +1463,7 @@ function renderList(){
     if(st==='done' && !t.done) return false;
     if(st==='overdue' && (t.done || statusOf(t)!=='overdue')) return false;
     if(st==='flagged' && !t.flags.length) return false;
+    if(st==='repeating' && (t.done || !(t.repeat || t.flags.indexOf('rep') > -1))) return false;
     if(st==='mine' && (t.whos || []).length) return false;
     if(q){
       var hay = (t.desc+' '+whoFull(t)+' '+t.notes).toLowerCase();
@@ -1425,6 +1516,7 @@ function taskLine(t, opts){
   parts.push(t.desc || '(no description)');
   var tail = [];
   if(t.due) tail.push('due ' + fmtDate(t.due) + (statusOf(t)==='overdue' && !t.done ? ' (LATE)' : ''));
+  if(t.repeat && !t.done) tail.push('repeats ' + RMAP[t.repeat].s);
   if(t.monitor && !t.done){
     var d = reviewDueIn(t);
     tail.push(d < 0 ? 'check-in ' + Math.abs(d) + 'd overdue'
@@ -1741,7 +1833,7 @@ function paintMonitor(t){
 var formStart = '';
 function formState(){
   return JSON.stringify([$('fDesc').value, $('fCreated').value, $('fDue').value, $('fNotes').value,
-    $('fRemind').value, $('fReviewEvery').value, formQuad, formFlags.slice().sort(), formMonitor, formWhos]);
+    $('fRemind').value, $('fReviewEvery').value, formQuad, formFlags.slice().sort(), formMonitor, formWhos, $('fRepeat').value]);
 }
 function formDirty(){ return formState() !== formStart; }
 function leaveSheet(){
@@ -1771,6 +1863,26 @@ function paintDates(){
   });
   $('fPick').classList.toggle('on', !hit);
   $('fPickTxt').textContent = hit ? 'Pick a date' : fmtDate(due);
+  if(!due) $('fRepeat').value = '';     /* a repeat needs a date to count from */
+  paintRepeat();
+}
+/* The day of the month to repeat on: kept from the task unless its date or its
+   repeat has just been changed on the form. */
+function formRepeatDay(){
+  var t = editingId ? taskById(editingId) : null, due = $('fDue').value, rep = $('fRepeat').value;
+  return t && t.repeat === rep && t.due === due ? t.repeatDay : +due.slice(8);
+}
+function paintRepeat(){
+  var rep = $('fRepeat').value, due = $('fDue').value, h = '';
+  var t = editingId ? taskById(editingId) : null;
+  $('fRepeat').disabled = !!(t && t.done);
+  if(t && t.done) h = rep ? 'This one is done. To change the repeat, open the next one.' : '';
+  else if(rep){
+    var nd = nextDue(due, rep, formRepeatDay());
+    if(nd) h = 'Tick it off and the next one appears, due ' + sayDay(nd) + '.';
+  } else if(formFlags.indexOf('rep') > -1) h = 'This task has the old Repeats label. Choose how often, and it will really repeat.';
+  $('fRepeatHint').textContent = h;
+  $('fRepeatHint').classList.toggle('hidden', !h);
 }
 /* Names what is set inside More options, so nothing is hidden by being folded. */
 function paintMore(){
@@ -1786,12 +1898,15 @@ function setMore(on){
 }
 
 function openSheet(id){
+  $('toast').classList.remove('on');     /* an Undo left showing would cover the form's buttons */
   editingId = id;
   var t = id ? taskById(id) : null;
   $('shTitle').textContent = t ? 'Edit task' : 'New task';
   $('fDesc').value = t ? t.desc : '';
   $('fCreated').value = t ? t.created : todayISO();
   $('fDue').value = t ? t.due : '';
+  $('fRepeat').innerHTML = opt('', '', 'Does not repeat') + REPEATS.map(function(x){ return opt(x.k, '', x.n); }).join('');
+  $('fRepeat').value = t ? t.repeat : '';
   $('fNotes').value = t ? t.notes : '';
   $('fRemind').value = t ? t.remind : DB.settings.remindDays;
   formQuad = t ? t.quad : 'q2';
@@ -1833,7 +1948,7 @@ function openSheet(id){
     $('bTop').onclick = function(){ if(!keepEdits()) return; closeSheet(); sendTo(t.id, 'top'); };
     $('bBot').onclick = function(){ if(!keepEdits()) return; closeSheet(); sendTo(t.id, 'bottom'); };
     $('bDel').onclick = function(){
-      ask({title:'Delete task?', text:'This removes it permanently. Export a backup first if you may need it.', yes:'Delete', danger:true})
+      ask({title:'Delete task?', text:(t.repeat && !t.done ? 'This also stops it repeating. ' : '') + 'This removes it permanently. Export a backup first if you may need it.', yes:'Delete', danger:true})
         .then(function(v){
           if(!v) return;
           DB.tasks = DB.tasks.filter(function(x){ return x.id !== t.id; });
@@ -1859,7 +1974,7 @@ function paintQuadPick(){
   }).join('');
 }
 function paintFlagChips(){
-  $('fFlags').innerHTML = FLAGS.map(function(f){
+  $('fFlags').innerHTML = FLAGS.filter(function(f){ return f.k !== 'rep' || formFlags.indexOf('rep') > -1; }).map(function(f){
     return '<button type="button" class="chip'+(formFlags.indexOf(f.k)>-1?' on':'')+'" data-f="'+f.k+'">'
       + '<span class="gi gi-'+f.k+'">'+ico(f.k, 18)+'</span>'+esc(f.n)+'</button>';
   }).join('');
@@ -1870,7 +1985,7 @@ function applyForm(){
   var desc = $('fDesc').value.trim();
   if(!desc){ toast('Add a description first'); $('fDesc').focus(); return null; }
   var created = $('fCreated').value || todayISO();
-  var due = $('fDue').value || '';
+  var due = $('fDue').value || '', rep = due ? $('fRepeat').value : '', rday = rep ? formRepeatDay() : 0;
   var rem = parseInt($('fRemind').value, 10);
   if(isNaN(rem) || rem < 0) rem = 0;
   if(rem > 365) rem = 365;
@@ -1886,6 +2001,7 @@ function applyForm(){
     t.whos = formWhos.slice(); t.who = formWhos[0] || ''; t.quad = formQuad;
     t.remind = rem; t.flags = formFlags.slice();
     t.monitor = formMonitor; t.reviewEvery = revEvery;
+    t.repeat = rep; t.repeatDay = rday;
     t.notes = $('fNotes').value.trim(); t.updated = nowStamp();
   } else {
     t = normalise({
@@ -1893,6 +2009,7 @@ function applyForm(){
       whos: formWhos.slice(), quad: formQuad, remind: rem,
       flags: formFlags.slice(), notes: $('fNotes').value.trim(),
       monitor: formMonitor, reviewEvery: revEvery,
+      repeat: rep, repeatDay: rday,
       done: false, order: maxOrder() + 1, updated: nowStamp()
     });
     DB.tasks.push(t);
@@ -1912,17 +2029,46 @@ function saveSheet(){
 }
 function toggleDone(id){
   var t = taskById(id); if(!t) return;
-  var was = { done: t.done, doneAt: t.doneAt };
+  var was = { done: t.done, doneAt: t.doneAt, repeat: t.repeat, next: t.next };
+  var made = '', gone = null, msg;
   t.done = !t.done;
   t.doneAt = t.done ? nowStamp() : '';
   t.updated = nowStamp();
+  if(t.done){
+    msg = 'Marked done';
+    if(t.repeat){
+      var before = DB.tasks.length, c = makeNext(t);
+      if(c){
+        t.next = c.id;
+        if(DB.tasks.length > before) made = c.id;
+        msg = 'Done. Next one is due ' + sayDay(c.due);
+      }
+    }
+  } else {
+    msg = 'Moved back to open';
+    var n = t.next ? taskById(t.next) : null;
+    if(n && t.repeat){
+      if(untouchedCopy(n, t)){
+        gone = n; dropTask(n.id);
+      } else {
+        /* the next one has been worked on, so it carries the repeat from here */
+        t.repeat = '';
+        msg += '. The repeat carries on in the next one';
+      }
+    }
+    t.next = '';
+  }
   save(); render();
-  toast(t.done ? 'Marked done' : 'Moved back to open', function(){
+  toast(msg, function(){
     var u = taskById(id); if(!u) return;
-    u.done = was.done; u.doneAt = was.doneAt; u.updated = nowStamp();
+    var c = made ? taskById(made) : null, keep = c && !untouchedCopy(c, u);
+    u.done = was.done; u.doneAt = was.doneAt; u.repeat = keep ? '' : was.repeat; u.next = was.next; u.updated = nowStamp();
+    if(c && !keep) dropTask(c.id);
+    if(gone && !taskById(gone.id)){ DB.tasks.push(gone); fixOrders(); }
     save(); render();
   });
 }
+function dropTask(id){ DB.tasks = DB.tasks.filter(function(x){ return x.id !== id; }); }
 
 /* =========================================================
    Settings
@@ -1980,7 +2126,7 @@ function renderSettings(){
     + '<div class="k" style="margin-top:6px">Your tasks live only on this phone. Send yourself a copy now and then.</div>'
     + '<button class="btn" id="bExpHome">Send a backup</button></div>'
     + '<div class="card">' + setRow('backup', 'save', 'Backup and restore', ab.on ? 'Automatic, ' + (freqLabel[ab.freq] || 'once a day') : 'Automatic backup is off')
-    + setRow('remind', 'bell', 'Reminders', s.notify ? 'On, 9am' : 'Off')
+    + setRow('remind', 'bell', 'Reminders', s.notify ? 'On, ' + sayTime() : 'Off')
     + setRow('people', 'people', 'People', names ? names + ' name' + (names === 1 ? '' : 's') : 'No names yet')
     + setRow('look', 'paint', 'Appearance', (s.theme === 'dark' ? 'Dark' : 'Light') + ', '
         + (PALETTES[s.palette.id] ? PALETTES[s.palette.id].n.replace(' (default)', '') : 'custom') + ' colours')
@@ -2004,8 +2150,10 @@ function renderSettings(){
     + (NATIVE ? panel('Copies kept in the app', backupListHTML()) : ''));
 
   page('remind', panel('', swRow('bNotif', 'Reminders', s.notify ? 'On' : 'Off', s.notify)
-      + '<p class="note">They arrive at 9am, even with Task Desk closed: on the day a task is due, at the start of its warning window, and when a monitored task is ready for a check-in.</p>'
-      + '<p class="note">While anything is late you also get one summary each morning, for up to two weeks after you last opened the app. Ticking a task off removes its reminders.</p>')
+      + '<div class="f"><label for="setRemindAt">Time of day</label><input type="time" id="setRemindAt" value="' + s.remindAt + '">'
+      + '<div class="hint">Android may deliver them a little late to save battery.</div></div>'
+      + '<p class="note">They arrive even with Task Desk closed: on the day a task is due, at the start of its warning window, and when a monitored task is ready for a check-in.</p>'
+      + '<p class="note">While anything is late you also get one summary a day, for up to two weeks after you last opened the app. Ticking a task off removes its reminders.</p>')
     + panel('Early warning', '<div class="f"><label for="setRemind">Days of warning for new tasks</label>'
       + '<input type="number" id="setRemind" min="0" max="365" value="' + s.remindDays + '">'
       + '<div class="hint">You can change it on any single task.</div></div>'));
@@ -2075,7 +2223,7 @@ function guideHTML(){
   + '<details class="guide"><summary>How the warnings work</summary><div class="gc">'
   + '<p>Each task carries its own warning window. If you set 3 days, the task starts appearing in the warning list three days before it is due, stays there on the due date, and moves to Overdue the day after.</p>'
   + '<p>The number on the Today tab adds up everything overdue, due today, inside its warning window, or waiting for a check-in. The line at the top of Today gives the same thing in words.</p>'
-  + '<p>Switch on <b>Reminders</b> in Settings and Task Desk tells you at 9am on the day a task is due, and again when its warning window opens. While anything is late you also get one summary each morning. They arrive with the app closed, though the morning summary stops if you have not opened Task Desk for two weeks. If you would rather the reminding happened in your calendar, open a task and tap “Add to phone calendar”, or send all your due dates across at once from Settings.</p>'
+  + '<p>Switch on <b>Reminders</b> in Settings and Task Desk tells you on the day a task is due, and again when its warning window opens. While anything is late you also get one summary a day. You choose the time of day in the same place; one time covers them all. They arrive with the app closed, though the daily summary stops if you have not opened Task Desk for two weeks. If you would rather the reminding happened in your calendar, open a task and tap “Add to phone calendar”, or send all your due dates across at once from Settings.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Deciding what to do first</summary><div class="gc">'
@@ -2111,8 +2259,18 @@ function guideHTML(){
 
   + '<details class="guide"><summary>Flags</summary><div class="gc">'
   + '<p>Flags are under More options on the task form. To see only flagged tasks, go to All, tap Filter and set Status to Flagged only.</p><ul>'
-  + FLAGS.map(function(f){ return '<li>'+flagIco(f.k)+esc(f.n)+'</li>'; }).join('')
-  + '</ul><p>Repeats is only a label for now: it does not create the next task for you.</p></div></details>'
+  + FLAGS.filter(function(f){ return f.k !== 'rep'; }).map(function(f){ return '<li>'+flagIco(f.k)+esc(f.n)+'</li>'; }).join('')
+  + '</ul></div></details>'
+
+  + '<details class="guide"><summary>Tasks that repeat</summary><div class="gc">'
+  + '<p>On the task form, under Complete by, set <b>Repeat</b>: daily, working days, weekly, monthly and so on up to yearly. If you have not picked a date it starts today.</p>'
+  + '<ul><li>Tick the task off and it is kept as done, while the next one appears by itself with the new date. Notes, people, flags and urgency are copied across.</li>'
+  + '<li>Only one is open at a time. If you miss a few, ticking it off jumps to the next date that is not already past.</li>'
+  + '<li>Ticked by mistake? Tap Undo, or untick it later, and the new one is taken away again, unless you have already changed it.</li>'
+  + '<li>A task for the 31st uses the last day of shorter months.</li>'
+  + '<li>To stop, open the task and set Repeat to \u201cDoes not repeat\u201d, or delete it.</li></ul>'
+  + '<p>To see them all, go to All, tap Filter and set Status to Repeating only. Tasks with the old Repeats label are listed there too: open each one and choose how often.</p>'
+  + '<p>Sending a repeating task to the phone calendar sends its current date only.</p></div></details>'
 
   + '<details class="guide"><summary>Auto-backup on exit — how it really works</summary><div class="gc">'
   + '<p>Turn this on in Settings \u2192 Backup and restore and Task Desk saves a backup by itself whenever you leave the app, no more often than the interval you pick.</p>'
@@ -2235,7 +2393,7 @@ function csvCell(v){
 var CSV_STATUS = {overdue:'Overdue', today:'Due today', soon:'Due soon', later:'Later', nodate:'No date'};
 function exportCSV(){
   var head = ['Task','Urgency','Created on','Due on','Given to','Warn (days before due)','Flags','Status','Notes',
-    'Completed on','Monitored','Check every (days)','Last checked on','Next check-in on'];
+    'Completed on','Monitored','Check every (days)','Last checked on','Next check-in on','Repeats'];
   var lines = [head.map(csvCell).join(',')];
   DB.tasks.forEach(function(t){
     lines.push([
@@ -2244,7 +2402,8 @@ function exportCSV(){
       t.done ? 'Done' : CSV_STATUS[statusOf(t)], t.notes,
       t.done && t.doneAt ? localDay(t.doneAt) : '',
       t.monitor ? 'Yes' : 'No', t.monitor ? t.reviewEvery : '', t.monitor ? t.lastReview : '',
-      t.monitor && !t.done ? addDaysISO(t.lastReview || t.created, t.reviewEvery) : ''
+      t.monitor && !t.done ? addDaysISO(t.lastReview || t.created, t.reviewEvery) : '',
+      t.repeat ? RMAP[t.repeat].n : 'No'
     ].map(csvCell).join(','));
   });
   saveOut('taskdesk-tasks-'+stamp()+'.csv', '\ufeff'+lines.join('\r\n'), 'text/csv;charset=utf-8', 'Task list (CSV)');
@@ -2265,6 +2424,8 @@ function exportICS(list){
   var dtstamp = now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'
               + pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
   var L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Task Desk//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  /* alerts at the same time of day as the app's own reminders */
+  var hm = DB.settings.remindAt.split(':'), mins = +hm[0] * 60 + +hm[1];
   dated.forEach(function(t){
     var d0 = t.due.replace(/-/g,'');
     var d1 = addDaysISO(t.due, 1).replace(/-/g,'');
@@ -2282,11 +2443,10 @@ function exportICS(list){
     L.push(fold('DESCRIPTION:'+icsEsc(desc)));
     L.push('TRANSP:TRANSPARENT');
     if(t.remind > 0){
-      var hrs = t.remind * 24 - 9;
-      L.push('BEGIN:VALARM','TRIGGER:-PT'+hrs+'H','ACTION:DISPLAY',
+      L.push('BEGIN:VALARM','TRIGGER:-PT'+(t.remind * 1440 - mins)+'M','ACTION:DISPLAY',
              fold('DESCRIPTION:'+icsEsc('Coming up in '+t.remind+' day(s): '+t.desc.slice(0,90))),'END:VALARM');
     }
-    L.push('BEGIN:VALARM','TRIGGER:PT9H','ACTION:DISPLAY',
+    L.push('BEGIN:VALARM','TRIGGER:PT'+mins+'M','ACTION:DISPLAY',
            fold('DESCRIPTION:'+icsEsc('Due today: '+t.desc.slice(0,90))),'END:VALARM');
     L.push('END:VEVENT');
   });
@@ -2502,6 +2662,13 @@ function wireSettings(){
     })(rems[j]);
   }
 
+  $('setRemindAt').onchange = function(){
+    var v = $('setRemindAt').value.slice(0, 5);
+    if(!TIME_RE.test(v) || v === DB.settings.remindAt){ $('setRemindAt').value = DB.settings.remindAt; return; }
+    DB.settings.remindAt = v;
+    save(); renderSettings();
+    toast((DB.settings.notify ? 'Reminders will arrive at ' : 'Saved. Switch Reminders on to get them at ') + sayTime());
+  };
   $('setRemind').onchange = function(){
     var n = parseInt(this.value, 10);
     if(isNaN(n) || n < 0) n = 0;
@@ -2822,7 +2989,6 @@ function shareText(title, text){
 }
 
 /* ---------- reminders that fire with the app closed ---------- */
-var REMIND_HOUR = 9;
 var MAX_SCHEDULED = 60;
 var SUMMARY_DAYS = 14;
 
@@ -2833,10 +2999,15 @@ function hashId(str){
 }
 /* Built from local date parts, then converted by toISOString. The plugin
    reads the result as UTC, so the alarm lands on the intended local hour. */
-function atHour(dateISO, hour){
+function sayTime(){
+  var p = DB.settings.remindAt.split(':'), h = +p[0];
+  return (h % 12 || 12) + (p[1] === '00' ? '' : ':' + p[1]) + (h < 12 ? 'am' : 'pm');
+}
+function remindTime(dateISO){
   var d = parseISO(dateISO);
   if(!d || isNaN(d.getTime())) return null;
-  d.setHours(hour, 0, 0, 0);
+  var p = DB.settings.remindAt.split(':');
+  d.setHours(+p[0], +p[1], 0, 0);
   return d;
 }
 function plannedReminders(){
@@ -2845,11 +3016,11 @@ function plannedReminders(){
     if(t.done) return;
     var label = (t.desc || 'Task').slice(0, 120);
     if(t.due){
-      var dueAt = atHour(t.due, REMIND_HOUR);
+      var dueAt = remindTime(t.due);
       if(dueAt && dueAt.getTime() > now)
         out.push({ at: dueAt, id: hashId(t.id + '|due'), title: 'Due today', body: label });
       if(t.remind > 0){
-        var warnAt = atHour(addDaysISO(t.due, -t.remind), REMIND_HOUR);
+        var warnAt = remindTime(addDaysISO(t.due, -t.remind));
         if(warnAt && warnAt.getTime() > now)
           out.push({ at: warnAt, id: hashId(t.id + '|warn'),
                      title: 'Due in ' + t.remind + ' day' + (t.remind === 1 ? '' : 's'), body: label });
@@ -2858,16 +3029,16 @@ function plannedReminders(){
     if(t.monitor){
       var base = t.lastReview || t.created;
       if(base){
-        var chkAt = atHour(addDaysISO(base, t.reviewEvery || 7), REMIND_HOUR);
+        var chkAt = remindTime(addDaysISO(base, t.reviewEvery || 7));
         if(chkAt && chkAt.getTime() > now)
           out.push({ at: chkAt, id: hashId(t.id + '|chk'), title: 'Needs a check-in', body: label });
       }
     }
   });
-  /* One summary each morning while anything is late. Its wording is worked out
+  /* One summary a day while anything is late. Its wording is worked out
      now for each coming day, as if nothing changes; any edit reschedules it. */
   for(var i = 0; i < SUMMARY_DAYS; i++){
-    var day = addDaysISO(todayISO(), i), at = atHour(day, REMIND_HOUR);
+    var day = addDaysISO(todayISO(), i), at = remindTime(day);
     if(at.getTime() <= now) continue;
     var late = [], chk = [];
     DB.tasks.forEach(function(t){
@@ -3055,7 +3226,7 @@ document.addEventListener('click', function(e){
   if(b.hasAttribute('data-f')){
     var fk = b.getAttribute('data-f'), i = formFlags.indexOf(fk);
     if(i > -1) formFlags.splice(i,1); else formFlags.push(fk);
-    paintFlagChips(); paintMore(); return;
+    paintFlagChips(); paintMore(); paintRepeat(); return;
   }
   if(b.hasAttribute('data-add')){
     var v = b.getAttribute('data-add');
@@ -3120,6 +3291,14 @@ document.addEventListener('click', function(e){
 });
 document.addEventListener('change', function(e){
   if(e.target.id === 'fDue') paintDates();
+  if(e.target.id === 'fRepeat'){
+    if($('fRepeat').value){
+      if(!$('fDue').value) $('fDue').value = todayISO();
+      var li = formFlags.indexOf('rep');           /* the real thing replaces the old label */
+      if(li > -1){ formFlags.splice(li, 1); paintFlagChips(); paintMore(); }
+    }
+    paintDates();
+  }
   if(e.target.id === 'wWho' || e.target.id === 'wDone') renderWatch();
   if(e.target.id === 'mxWho' || e.target.id === 'mxDone') renderMatrix();
   if(e.target.id === 'sortBy' || e.target.id === 'listStatus' ||
