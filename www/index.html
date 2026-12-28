@@ -63,6 +63,7 @@ input,textarea,select,[contenteditable]{
   --r:6px;
 }
 html[data-theme="dark"]{
+  color-scheme:dark;
   --ink:#e8edf2;
   --ink-2:#c3ced9;
   --paper:#111a23;
@@ -356,7 +357,7 @@ html[data-theme="dark"] .sheet .sh{background:#0b131b}
 .sheet .sh .t{font-weight:600;font-size:15px;flex:1}
 .sheet .sh button{background:transparent;border:1px solid rgba(255,255,255,.25);
   color:#eef1f4;border-radius:var(--r);padding:6px 11px;font-size:13.5px}
-.sheet .sh button.pri{background:#fff;color:var(--ink);border-color:#fff;font-weight:600}
+.sheet .sh button.pri{background:#fff;color:#16212e;border-color:#fff;font-weight:600}
 .sheet .sc{padding:14px 12px calc(30px + env(safe-area-inset-bottom))}
 .f{margin-bottom:14px}
 .f label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
@@ -399,6 +400,12 @@ textarea{min-height:78px;resize:vertical}
   opacity:0;pointer-events:none;transition:opacity .18s;max-width:90%;text-align:center}
 html[data-theme="dark"] #toast{background:var(--teal);color:#0b131b}
 #toast.on{opacity:1}
+#toast.act.on{pointer-events:auto;display:flex;align-items:center;gap:12px;width:max-content;text-align:left}
+#toast button{border:1px solid currentColor;background:transparent;color:inherit;border-radius:14px;
+  padding:6px 14px;font-size:13.5px;font-weight:600}
+#warnBar{background:var(--red-soft);color:var(--red);border-bottom:1px solid var(--red);padding:10px 14px;font-size:13.5px}
+#warnBar b{display:block}
+#warnBar button{margin-top:7px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 :focus-visible{outline:2px solid var(--teal);outline-offset:1px}
 .hidden{display:none!important}
@@ -413,6 +420,7 @@ html[data-theme="dark"] #toast{background:var(--teal);color:#0b131b}
   <div class="spacer"></div>
   <button class="bell" id="bellBtn">Due <span class="count" id="bellCount">0</span></button>
 </header>
+<div id="warnBar" class="hidden" role="alert"></div>
 
 <div class="wrap">
   <!-- ============ DASHBOARD ============ -->
@@ -465,7 +473,7 @@ html[data-theme="dark"] #toast{background:var(--teal);color:#0b131b}
     </div>
     <div class="bar">
       <select id="sortBy" class="mini grow" aria-label="Sort order">
-        <option value="manual">My own order — drag-free, use the arrows</option>
+        <option value="manual">My own order — drag or use the arrows</option>
         <option value="due-asc">Due date — soonest first</option>
         <option value="due-desc">Due date — latest first</option>
         <option value="created-desc">Created — newest first</option>
@@ -565,7 +573,7 @@ html[data-theme="dark"] #toast{background:var(--teal);color:#0b131b}
     <div class="f">
       <label for="fRemind">Warn me this many days before the due date</label>
       <input type="number" id="fRemind" min="0" max="90" step="1">
-      <div class="hint">You are always warned on the due date itself and every day it stays overdue.</div>
+      <div class="hint">It is also listed on the due date itself and every day it stays overdue.</div>
     </div>
     <div class="f">
       <div class="swrow" style="margin-bottom:0">
@@ -616,14 +624,14 @@ html[data-theme="dark"] #toast{background:var(--teal);color:#0b131b}
 <div id="modal"><div class="box">
   <h4 id="mTitle"></h4>
   <p id="mText"></p>
-  <input type="text" id="mInput" class="hidden">
+  <input type="text" id="mInput" class="hidden" maxlength="120">
   <div class="acts">
     <button class="btn ghost sm" id="mNo">Cancel</button>
     <button class="btn sm" id="mYes">OK</button>
   </div>
 </div></div>
 
-<div id="toast"></div>
+<div id="toast" role="status"></div>
 <input type="file" id="fileIn" accept=".json,application/json" class="hidden">
 <script>
 /* =========================================================
@@ -631,7 +639,7 @@ html[data-theme="dark"] #toast{background:var(--teal);color:#0b131b}
    All data lives on this device only.
    ========================================================= */
 
-var VERSION = '2.1';
+var VERSION = '2.2';
 var DB_KEY = 'taskdesk_v1';
 
 var QUADS = [
@@ -650,21 +658,42 @@ var FLAGS = [
   {k:'file',  g:'\u25A4', n:'Paperwork'},
   {k:'money', g:'\u20B9', n:'Money involved'},
   {k:'sign',  g:'\u2691', n:'Needs my sign-off'},
-  {k:'rep',   g:'\u27F3', n:'Repeats'}
+  {k:'rep',   g:'\u27F3', n:'Repeats (label only)'}
 ];
 var FMAP = {}; FLAGS.forEach(function(f){ FMAP[f.k]=f; });
 
-/* ---------- storage (falls back to memory if blocked) ---------- */
-var store = (function(){
-  var ok = true, mem = null;
-  try { localStorage.setItem('__td','1'); localStorage.removeItem('__td'); }
-  catch(e){ ok = false; }
-  return {
-    ok: ok,
-    read: function(){ return ok ? localStorage.getItem(DB_KEY) : mem; },
-    write: function(v){ if(ok){ try{ localStorage.setItem(DB_KEY,v); }catch(e){ ok=false; mem=v; toast('Storage full — export a backup now'); } } else { mem=v; } }
-  };
-})();
+/* ---------- storage ----------
+   ok always reflects the most recent write. A failed write is retried on the
+   next save rather than giving up for good, and a bar stays on screen for as
+   long as what is on screen is not what is stored.
+   hold stops all writing: it is set only when unreadable saved data could not
+   be copied aside, so that the one remaining copy is never overwritten.      */
+var DAMAGED_KEY = DB_KEY + '_damaged';
+var store = {
+  ok: true, hold: false, mem: null,
+  read: function(){
+    try { return localStorage.getItem(DB_KEY); } catch(e){ this.ok = false; return this.mem; }
+  },
+  write: function(v){
+    this.mem = v;
+    if(this.hold){ this.ok = false; return false; }
+    try { localStorage.setItem(DB_KEY, v); this.ok = true; }
+    catch(e){ this.ok = false; }
+    return this.ok;
+  },
+  damaged: function(){
+    try { return localStorage.getItem(DAMAGED_KEY) || this.damagedMem || ''; } catch(e){ return this.damagedMem || ''; }
+  },
+  damagedMem: '',
+  setAside: function(raw){
+    this.damagedMem = raw;
+    try { localStorage.setItem(DAMAGED_KEY, raw); } catch(e){ this.hold = true; }
+  },
+  clearDamaged: function(){
+    this.damagedMem = ''; this.hold = false;
+    try { localStorage.removeItem(DAMAGED_KEY); } catch(e){}
+  }
+};
 
 var DB = null;
 
@@ -688,6 +717,7 @@ function load(){
   if(!raw){ DB = blankDB(); sanitiseSettings(); save(); return; }
   try {
     var d = JSON.parse(raw);
+    if(!d || !Array.isArray(d.tasks)) throw new Error('not a task list');
     DB = blankDB();
     if(Array.isArray(d.tasks)) DB.tasks = d.tasks.map(normalise);
     if(Array.isArray(d.people)) DB.people = normalisePeople(d.people);
@@ -702,8 +732,9 @@ function load(){
     }
     if(d.meta) for(var m in d.meta) DB.meta[m] = d.meta[m];
   } catch(e){
+    store.setAside(raw);
     DB = blankDB();
-    toast('Saved data could not be read \u2014 started fresh');
+    DB.settings.firstRun = false;
   }
   dedupeIds();
   sanitiseSettings();
@@ -711,8 +742,22 @@ function load(){
 }
 
 function save(){
-  try { store.write(JSON.stringify(DB)); } catch(e){}
+  store.write(JSON.stringify(DB));
+  paintWarnBar();
   queueReschedule();
+}
+function paintWarnBar(){
+  var el = $('warnBar'), head = '', text = '';
+  if(store.damaged()){
+    head = 'Your saved tasks could not be read';
+    text = 'Nothing has been thrown away: the unreadable copy is kept. You can restore a backup from Settings.';
+  } else if(!store.ok){
+    head = 'Your latest changes are not being saved';
+    text = 'The phone may be out of space. Do not close Task Desk until you have sent yourself a backup from Settings.';
+  }
+  el.classList.toggle('hidden', !head);
+  el.innerHTML = head ? '<b>' + esc(head) + '</b>' + esc(text)
+    + '<br><button class="btn sm" data-go="set">Open Settings</button>' : '';
 }
 
 /* ---------- hardening ----------
@@ -875,6 +920,12 @@ function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth
 function parseISO(s){ var p=String(s).split('-'); return new Date(+p[0], (+p[1])-1, +p[2]); }
 function addDaysISO(s,n){ var d=parseISO(s); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function diffDays(a,b){ return Math.round((parseISO(b)-parseISO(a))/86400000); }
+/* Timestamps are stored in UTC, so cutting the first ten characters off one
+   gives yesterday for anything done before 5:30am in India. */
+function localDay(stamp){
+  var d = new Date(stamp);
+  return isNaN(d.getTime()) ? '' : d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
 function fmtDate(s){
   if(!s) return 'no date';
   var d = parseISO(s);
@@ -912,8 +963,8 @@ function dueClass(t){
   if(s==='soon') return 'd-soon';
   return '';
 }
-/* How overdue a monitored task's next check-in is. Never reviewed counts as
-   due immediately, so nothing can be quietly forgotten after being flagged. */
+/* Days until a monitored task's next check-in. One never checked counts its
+   first interval from the created date. */
 function reviewDueIn(t){
   if(!t.monitor || t.done) return null;
   var base = t.lastReview || t.created;
@@ -940,6 +991,11 @@ function whoFull(t){
   var w = t.whos || [];
   return w.length ? w.join(', ') : '';
 }
+/* The list's own spelling of a name, ignoring capitals, or '' if not on it. */
+function knownName(v){
+  var k = v.toLowerCase();
+  return DB.people.filter(function(p){ return p.toLowerCase() === k; })[0] || '';
+}
 function hasWho(t, name){
   return (t.whos || []).indexOf(name) > -1;
 }
@@ -957,6 +1013,7 @@ function dismissState(){
   }
   return d;
 }
+var HIDEABLE = ['overdue','checkin','warning','later','nodate','done'];
 function isDismissed(k){ return dismissState().keys.indexOf(k) > -1; }
 function setDismissed(k, on){
   var d = dismissState();
@@ -976,9 +1033,17 @@ function esc(s){
     .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 function $(id){ return document.getElementById(id); }
-function toast(msg){
+function toast(msg, undo){
   var el = $('toast'); el.textContent = msg; el.classList.add('on');
-  clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove('on'); }, 2200);
+  el.classList.toggle('act', !!undo);
+  if(undo){
+    var b = document.createElement('button');
+    b.textContent = 'Undo';
+    b.onclick = function(){ el.classList.remove('on'); undo(); };
+    el.appendChild(b);
+  }
+  clearTimeout(el._t);
+  el._t = setTimeout(function(){ el.classList.remove('on'); }, undo ? 6000 : Math.max(2200, msg.length * 60));
 }
 function taskById(id){
   for(var i=0;i<DB.tasks.length;i++) if(DB.tasks[i].id===id) return DB.tasks[i];
@@ -989,6 +1054,7 @@ function ask(opts){
     $('mTitle').textContent = opts.title || 'Confirm';
     $('mText').textContent = opts.text || '';
     $('mYes').textContent = opts.yes || 'OK';
+    $('mNo').textContent = opts.no || 'Cancel';
     $('mYes').className = 'btn sm' + (opts.danger ? ' danger' : '');
     var inp = $('mInput');
     if(opts.input){
@@ -1000,11 +1066,12 @@ function ask(opts){
     if(opts.input) setTimeout(function(){ inp.focus(); }, 80);
     function done(v){
       $('modal').classList.remove('on');
-      $('mYes').onclick = null; $('mNo').onclick = null;
+      $('mYes').onclick = null; $('mNo').onclick = null; inp.onkeydown = null;
       res(v);
     }
     $('mYes').onclick = function(){ done(opts.input ? (inp.value.trim() || null) : true); };
     $('mNo').onclick = function(){ done(null); };
+    inp.onkeydown = function(e){ if(e.key === 'Enter'){ e.preventDefault(); $('mYes').click(); } };
   });
 }
 
@@ -1116,6 +1183,7 @@ function fillWhoSelect(el, allLabel){
   DB.people.forEach(function(p){ h += '<option value="'+esc(p)+'">'+esc(p)+'</option>'; });
   el.innerHTML = h;
   el.value = cur || '';
+  if(el.selectedIndex < 0) el.value = '';   /* that person has been removed */
 }
 function quadMatch(t, f){
   if(!f) return true;
@@ -1154,9 +1222,9 @@ function renderDash(){
   }
   var scoped = pool.filter(function(t){
     if(scope === 'all') return true;
-    if(t.done) return t.doneAt ? diffDays(t.doneAt.slice(0,10), today) <= (scope==='today'?0:7) : false;
+    if(t.done) return t.doneAt ? diffDays(localDay(t.doneAt), today) <= (scope==='today'?0:7) : false;
     if(t.monitor && reviewState(t) !== 'ok') return true;
-    if(!t.due) return scope === 'all';
+    if(!t.due) return true;   /* undated work has its own section, never hidden by scope */
     var d = diffDays(today, t.due);
     if(scope === 'today') return d <= 0 || (d <= (t.remind||0));
     return d < 0 || within(t, 7) || d <= (t.remind||0);
@@ -1257,6 +1325,8 @@ function renderDash(){
       + '<button class="chip all" data-restore="__all">Bring all back</button></div>';
   }
   $('dashOut').innerHTML = out;
+  var dk = dismissState().keys;
+  $('dashHideAll').textContent = HIDEABLE.every(function(k){ return dk.indexOf(k) > -1; }) ? 'Show all' : 'Hide all';
   var openCount = DB.tasks.filter(function(t){return !t.done;}).length;
   $('dashSub').textContent = openCount + ' open task' + (openCount===1?'':'s') + ' in total'
     + (prio ? ' \u00b7 arrows rearrange each group' : '');
@@ -1505,10 +1575,15 @@ function watchRowHTML(t, i, n){
 }
 function markReviewed(id){
   var t = taskById(id); if(!t) return;
+  var was = t.lastReview;
   t.lastReview = todayISO();
   t.updated = nowStamp();
   save(); render();
-  toast('Checked in \u2014 next in ' + t.reviewEvery + ' days');
+  toast('Checked in \u2014 next in ' + t.reviewEvery + ' day' + (t.reviewEvery === 1 ? '' : 's'), function(){
+    var u = taskById(id); if(!u) return;
+    u.lastReview = was; u.updated = nowStamp();
+    save(); render();
+  });
 }
 
 /* ---------- moving a task within whatever group is on screen ----------
@@ -1705,12 +1780,39 @@ function paintMonitor(t){
     ? 'On \u2014 shows on the Watch screen until it is done'
     : 'For work that has no fixed deadline but needs chasing';
   var hint = '';
-  if(formMonitor && t){
-    hint = t.lastReview ? 'Last checked ' + fmtDate(t.lastReview) : 'Not checked yet \u2014 it will show as due straight away';
-  } else if(formMonitor){
-    hint = 'The countdown starts from the created date.';
+  if(formMonitor){
+    var every = parseInt($('fReviewEvery').value, 10);
+    if(isNaN(every) || every < 1) every = 7;
+    var from = (t && t.lastReview) || $('fCreated').value || todayISO();
+    var next = addDaysISO(from, Math.min(365, every));
+    hint = (t && t.lastReview ? 'Last checked ' + fmtDate(t.lastReview) + '. Next check-in ' : 'First check-in ')
+      + (diffDays(todayISO(), next) < 0 ? 'was due ' : 'due ') + fmtDate(next) + '.';
   }
   $('fReviewHint').textContent = hint;
+}
+
+/* What the form holds, as one string, so leaving can tell whether anything
+   typed would be lost. */
+var formStart = '';
+function formState(){
+  return JSON.stringify([$('fDesc').value, $('fCreated').value, $('fDue').value, $('fNotes').value,
+    $('fRemind').value, $('fReviewEvery').value, formQuad, formFlags.slice().sort(), formMonitor, formWhos]);
+}
+function formDirty(){ return formState() !== formStart; }
+function leaveSheet(){
+  if(!formDirty()){ closeSheet(); return; }
+  ask({title:'Discard your changes?', text:'What you typed on this form has not been saved.',
+       yes:'Discard', no:'Keep editing', danger:true})
+    .then(function(v){ if(v) closeSheet(); });
+}
+/* The buttons at the foot of the form act on the task, so anything typed
+   above them is saved first. False means the form was not fit to save. */
+function keepEdits(){
+  if(!formDirty()) return true;
+  if(!applyForm()) return false;
+  formStart = formState();
+  save(); render();
+  return true;
 }
 
 function openSheet(id){
@@ -1748,16 +1850,16 @@ function openSheet(id){
       + '</div>'
       + '<button class="btn danger sm" style="width:100%" id="bDel">Delete this task</button>'
       + '<div class="hint" style="margin-top:8px">Created '+esc(fmtDate(t.created))
-      + (t.done && t.doneAt ? ' \u00b7 completed '+esc(fmtDate(t.doneAt.slice(0,10))) : '')+'</div>';
+      + (t.done && t.doneAt ? ' \u00b7 completed '+esc(fmtDate(localDay(t.doneAt))) : '')+'</div>';
   }
   $('fExtra').innerHTML = extra;
   if(t){
-    $('bDone').onclick = function(){ toggleDone(t.id); closeSheet(); };
-    $('bIcs').onclick = function(){ exportICS([t]); };
+    $('bDone').onclick = function(){ if(!keepEdits()) return; closeSheet(); toggleDone(t.id); };
+    $('bIcs').onclick = function(){ if(keepEdits()) exportICS([t]); };
     var bChk = $('bCheck');
-    if(bChk) bChk.onclick = function(){ markReviewed(t.id); closeSheet(); };
-    $('bTop').onclick = function(){ sendTo(t.id, 'top'); closeSheet(); };
-    $('bBot').onclick = function(){ sendTo(t.id, 'bottom'); closeSheet(); };
+    if(bChk) bChk.onclick = function(){ if(!keepEdits()) return; closeSheet(); markReviewed(t.id); };
+    $('bTop').onclick = function(){ if(!keepEdits()) return; closeSheet(); sendTo(t.id, 'top'); };
+    $('bBot').onclick = function(){ if(!keepEdits()) return; closeSheet(); sendTo(t.id, 'bottom'); };
     $('bDel').onclick = function(){
       ask({title:'Delete task?', text:'This removes it permanently. Export a backup first if you may need it.', yes:'Delete', danger:true})
         .then(function(v){
@@ -1767,7 +1869,9 @@ function openSheet(id){
         });
     };
   }
+  formStart = formState();
   $('sheet').classList.add('on');
+  $('sheet').scrollTop = 0;
   document.body.style.overflow = 'hidden';
   if(!t) setTimeout(function(){ $('fDesc').focus(); }, 120);
 }
@@ -1788,47 +1892,64 @@ function paintFlagChips(){
       + '<span class="g gi gi-'+f.k+'">'+f.g+'</span>'+esc(f.n)+'</button>';
   }).join('');
 }
-function saveSheet(){
+/* Writes the form into the task. Returns the task, or null if it cannot be
+   saved as it stands. */
+function applyForm(){
   var desc = $('fDesc').value.trim();
-  if(!desc){ toast('Add a description first'); $('fDesc').focus(); return; }
+  if(!desc){ toast('Add a description first'); $('fDesc').focus(); return null; }
   var created = $('fCreated').value || todayISO();
   var due = $('fDue').value || '';
-  if(due && diffDays(created, due) < 0){
-    toast('Due date is before the created date — saved anyway');
-  }
   var rem = parseInt($('fRemind').value, 10);
   if(isNaN(rem) || rem < 0) rem = 0;
+  if(rem > 365) rem = 365;
   var revEvery = parseInt($('fReviewEvery').value, 10);
   if(isNaN(revEvery) || revEvery < 1) revEvery = 7;
   if(revEvery > 365) revEvery = 365;
 
+  var t;
   if(editingId){
-    var t = taskById(editingId);
+    t = taskById(editingId);
+    if(!t) return null;
     t.desc = desc; t.created = created; t.due = due;
     t.whos = formWhos.slice(); t.who = formWhos[0] || ''; t.quad = formQuad;
     t.remind = rem; t.flags = formFlags.slice();
     t.monitor = formMonitor; t.reviewEvery = revEvery;
     t.notes = $('fNotes').value.trim(); t.updated = nowStamp();
-    toast('Task updated');
   } else {
-    DB.tasks.push(normalise({
+    t = normalise({
       id: uid(), desc: desc, created: created, due: due,
       whos: formWhos.slice(), quad: formQuad, remind: rem,
       flags: formFlags.slice(), notes: $('fNotes').value.trim(),
       monitor: formMonitor, reviewEvery: revEvery,
       done: false, order: maxOrder() + 1, updated: nowStamp()
-    }));
-    toast('Task saved');
+    });
+    DB.tasks.push(t);
   }
+  return t;
+}
+function saveSheet(){
+  var isNew = !editingId;
+  var t = applyForm();
+  if(!t) return;
   save(); closeSheet(); render();
+  var msg = isNew ? 'Task saved' : 'Task updated';
+  if(t.due && diffDays(t.created, t.due) < 0) msg += ' \u2014 note the due date is before the created date';
+  else if(isNew && view === 'dash' && !document.querySelector('#dashOut .row[data-id="' + t.id + '"]'))
+    msg += ' \u2014 not in this view, find it under All';
+  toast(msg);
 }
 function toggleDone(id){
   var t = taskById(id); if(!t) return;
+  var was = { done: t.done, doneAt: t.doneAt };
   t.done = !t.done;
   t.doneAt = t.done ? nowStamp() : '';
   t.updated = nowStamp();
   save(); render();
-  toast(t.done ? 'Marked done — tap again to undo' : 'Moved back to open');
+  toast(t.done ? 'Marked done' : 'Moved back to open', function(){
+    var u = taskById(id); if(!u) return;
+    u.done = was.done; u.doneAt = was.doneAt; u.updated = nowStamp();
+    save(); render();
+  });
 }
 
 /* =========================================================
@@ -1840,17 +1961,23 @@ function renderSettings(){
   var late = DB.tasks.filter(function(t){return !t.done && statusOf(t)==='overdue';}).length;
   var newestBackup = DB.meta.lastExport || '';
   if(DB.meta.lastAutoExport && DB.meta.lastAutoExport > newestBackup) newestBackup = DB.meta.lastAutoExport;
-  var lastExp = DB.meta.lastExport ? fmtDate(DB.meta.lastExport.slice(0,10)) : 'never';
-  var staleDays = newestBackup ? diffDays(newestBackup.slice(0,10), todayISO()) : 999;
+  var lastExp = DB.meta.lastExport ? fmtDate(localDay(DB.meta.lastExport)) : 'never';
+  var staleDays = newestBackup ? diffDays(localDay(newestBackup), todayISO()) : 999;
 
   var h = '';
 
+  if(store.damaged()){
+    h += '<div class="alert"><div class="h">Your saved tasks could not be read</div>'
+      + '<div class="d">The unreadable copy is kept. Send it to yourself, restore a backup below, and clear this once your tasks are back.</div>'
+      + '<div class="row2" style="margin-top:9px"><button class="btn ghost sm" id="bDmgSend">Send the copy</button>'
+      + '<button class="btn danger sm" id="bDmgClear">Clear it</button></div></div>';
+  }
   if(!store.ok){
-    h += '<div class="alert"><div class="h">This device is not saving your data</div>'
-      + '<div class="d">Tasks will be lost when the app closes. Reinstalling Task Desk usually clears this. '
+    h += '<div class="alert"><div class="h">Your latest changes are not being saved</div>'
+      + '<div class="d">They will be lost when the app closes. Free up some space on the phone, and do not uninstall Task Desk: that erases everything. '
       + 'Send yourself a backup now if there is anything here you cannot lose.</div></div>';
   } else if(staleDays > 14 && DB.tasks.length){
-    h += '<div class="alert warn"><div class="h">Backup is ' + (lastExp==='never'?'never taken':lastExp) + '</div>'
+    h += '<div class="alert warn"><div class="h">' + (newestBackup ? 'Last backup was ' + fmtDate(localDay(newestBackup)) : 'No backup taken yet') + '</div>'
       + '<div class="d">Everything lives on this phone only, and uninstalling the app erases it. Save a backup below.</div></div>';
   }
 
@@ -1870,7 +1997,7 @@ function renderSettings(){
 
   var ab = s.autoBackup || {on:false, freq:'daily'};
   var freqLabel = {every:'Every time you leave', daily:'Once a day', d3:'Once every 3 days', weekly:'Once a week'};
-  var lastAuto = DB.meta.lastAutoExport ? fmtDate(DB.meta.lastAutoExport.slice(0,10)) : 'never yet';
+  var lastAuto = DB.meta.lastAutoExport ? fmtDate(localDay(DB.meta.lastAutoExport)) : 'never yet';
 
   h += '<div class="panel"><h3>Backup and restore</h3>'
     + '<p class="note">A backup is one .json file. Save a copy somewhere off this phone — Task Desk has no cloud to fall back on.</p>'
@@ -1893,8 +2020,9 @@ function renderSettings(){
         + '<option value="weekly"' + (ab.freq==='weekly'?' selected':'') + '>Once a week at most</option>'
         + '</select></div>'
         + '<div class="kv"><span>Last automatic backup</span><span>' + esc(lastAuto) + '</span></div>'
+        + (DB.meta.autoFailed ? '<p class="note" style="color:var(--red)">The most recent automatic backup failed. The phone may be out of space.</p>' : '')
       : '')
-    + '<p class="note" style="margin-top:8px">Backups are kept inside Task Desk\u2019s own storage, where nothing else on the phone can read them. They are listed under Backup and restore above, and you can bring one back or delete it from there. This runs when you leave the app, no more often than the interval above \u2014 it cannot run while the app is fully closed, so treat it as a safety net rather than a schedule. Uninstalling the app deletes these along with everything else, so send yourself a copy now and then.</p>'
+    + '<p class="note" style="margin-top:8px">Backups are kept inside Task Desk\u2019s own storage, where nothing else on the phone can read them. They are listed under Backup and restore above, and you can bring one back or delete it from there. This runs when you leave the app, no more often than the interval above \u2014 it cannot run while the app is fully closed, so treat it as a safety net rather than a schedule. The newest 10 are kept and older ones cleared. Uninstalling the app deletes these along with everything else, so send yourself a copy now and then.</p>'
     + '</div>';
 
   h += '<div class="panel"><h3>People</h3>'
@@ -1977,7 +2105,7 @@ function renderSettings(){
     + '<div class="sub">' + (s.icsNotes ? 'On \u2014 notes are written into calendar entries' : 'Off \u2014 only the task title, box and person') + '</div></div>'
     + '<button class="sw' + (s.icsNotes?' on':'') + '" id="bIcsNotes" aria-label="Toggle notes in calendar export"><span class="kn"></span></button></div>'
     + '<p class="note">Anything you send to the phone calendar leaves Task Desk for good \u2014 most phone calendars sync to a Google or Microsoft account, so treat calendar export as putting that text online. Task titles and delegate names always go; notes are off by default.</p>'
-    + '<p class="note" style="margin-top:10px">Reminders arrive at 9am on the day a task is due, again at the start of its warning window, and when a monitored task is ready for a check-in. They reach you with Task Desk closed. Ticking a task off removes its reminders.</p>'
+    + '<p class="note" style="margin-top:10px">Reminders arrive at 9am on the day a task is due, again at the start of its warning window, and when a monitored task is ready for a check-in. While anything is late you also get one summary each morning, for up to two weeks after you last opened the app. They reach you with Task Desk closed. Ticking a task off removes its reminders.</p>'
     + '</div>';
 
   h += '<div class="panel"><h3>Housekeeping</h3>'
@@ -1992,7 +2120,10 @@ function renderSettings(){
     + 'No internet, no accounts, no tracking. Your tasks are stored on this phone and go nowhere else '
     + 'unless you send a backup, a CSV or a calendar entry yourself.</p></div>';
 
+  /* redrawing must not fold away a guide section somebody is reading */
+  var openG = Array.prototype.map.call($('setOut').querySelectorAll('details.guide'), function(x){ return x.open; });
   $('setOut').innerHTML = h;
+  Array.prototype.forEach.call($('setOut').querySelectorAll('details.guide'), function(x, i){ if(openG[i]) x.open = true; });
   wireSettings();
 }
 
@@ -2001,14 +2132,14 @@ function guideHTML(){
   + '<details class="guide"><summary>Getting started</summary><div class="gc">'
   + '<p>Add the names you delegate work to first, under People above. Then tap the round + button at the bottom of the screen to write your first task.</p>'
   + '<ul><li>Tap any task to open it and change anything.</li>'
-  + '<li>Tap the circle on the left of a task to mark it done. Tap it again to undo.</li>'
+  + '<li>Tap the circle on the left of a task to mark it done. An Undo button appears for a few seconds; after that, find it under All with Done only.</li>'
   + '<li>Everything saves the moment you tap Save. There is no sync and no sign-in.</li></ul>'
   + '</div></details>'
 
   + '<details class="guide"><summary>How the warnings work</summary><div class="gc">'
   + '<p>Each task carries its own warning window. If you set 3 days, the task starts appearing in the warning list three days before it is due, stays there on the due date, and moves to Overdue the day after.</p>'
   + '<p>The counter beside “Due” at the top of the screen adds up everything overdue, due today, or inside its warning window.</p>'
-  + '<p>Switch on <b>Reminders</b> in Settings and Task Desk tells you at 9am on the day a task is due, and again when its warning window opens. Those arrive with the app closed. If you would rather the reminding happened in your calendar, open a task and tap “Add to phone calendar”, or send all your due dates across at once from Settings.</p>'
+  + '<p>Switch on <b>Reminders</b> in Settings and Task Desk tells you at 9am on the day a task is due, and again when its warning window opens. While anything is late you also get one summary each morning. Those arrive with the app closed, though the morning summary stops if you have not opened Task Desk for two weeks. If you would rather the reminding happened in your calendar, open a task and tap “Add to phone calendar”, or send all your due dates across at once from Settings.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Deciding what to do first</summary><div class="gc">'
@@ -2037,7 +2168,7 @@ function guideHTML(){
   + '<p><b>Today</b> opens on what needs attention now. The three buttons at the top widen it to the next seven days or to everything you have saved.</p>'
   + '<p><b>Matrix</b> shows the four boxes side by side. Tap a box heading to open that box full width; tap “All four” to come back.</p>'
   + '<p><b>All</b> is the complete register with search and nine sort orders, including your own manual sequence.</p>'
-  + '<p>Tasks with no due date sit quietly under Everything, so they never crowd out dated work.</p>'
+  + '<p>Tasks with no due date have their own section at the foot of Today, below the dated work. Tap its \u00d7 to put it away for the day.</p>'
   + '<p>Due today sits at the top on a plain background so nothing competes with it. The sections under it are shaded \u2014 pink for overdue, blue for check-ins, grey for the warning window \u2014 and those shades are mixed from whichever surface tint you have chosen, so they follow it rather than fight it.</p>'
   + '<p>The coloured strip down the left of every task is its urgency box. Red dates are late, amber dates are today or inside the warning window.</p>'
   + '</div></details>'
@@ -2045,11 +2176,11 @@ function guideHTML(){
   + '<details class="guide"><summary>Flags</summary><div class="gc">'
   + '<p>Flags are free-form markers you can filter by from All tasks → Flagged only.</p><ul>'
   + FLAGS.map(function(f){ return '<li><span class="gi gi-'+f.k+'">'+f.g+'</span> '+esc(f.n)+'</li>'; }).join('')
-  + '</ul></div></details>'
+  + '</ul><p>Repeats is only a label for now: it does not create the next task for you.</p></div></details>'
 
   + '<details class="guide"><summary>Auto-backup on exit — how it really works</summary><div class="gc">'
   + '<p>Turn this on in the panel above and Task Desk saves a backup by itself whenever you leave the app, no more often than the interval you pick.</p>'
-  + '<p>These are kept in Task Desk’s own private storage, not in a shared folder, so nothing else on the phone can read them. They are listed under <b>Backup and restore</b> with the date each was taken, and each has Restore, Send and Delete beside it.</p>'
+  + '<p>These are kept in Task Desk’s own private storage, not in a shared folder, so nothing else on the phone can read them. They are listed under <b>Backup and restore</b> with the date and time each was taken, and each has Restore, Send and Delete beside it.</p>'
   + '<p>One honest limit: it cannot run on a schedule while the app is fully closed — only the act of leaving triggers the check. If Android shuts the app down in the background rather than you leaving it normally, that one save may be missed, and the next time you leave will catch up.</p>'
   + '<p><b>The thing to remember:</b> these backups live inside the app, so uninstalling Task Desk deletes them too. Use <b>Send</b> now and then to put a copy somewhere else — your email, Drive, or wherever you keep things.</p>'
   + '</div></details>'
@@ -2057,7 +2188,7 @@ function guideHTML(){
   + '<details class="guide"><summary>Backups — read this one</summary><div class="gc">'
   + '<p>Your tasks are stored inside Task Desk on this phone. They are not in the cloud and not on any other device, so this app is the only copy unless you make another one.</p>'
   + '<p><b>Uninstalling the app erases everything</b>, including the backups it keeps in its own storage. Clearing the app’s storage from Android Settings does the same. Those are the two ways to lose the lot.</p>'
-  + '<p>So: use <b>Save or send a backup</b> every week or so and put the file somewhere off the phone — email it to yourself, drop it in Drive, whatever you already use. Restoring gives you the choice to merge with what is there or replace it entirely.</p>'
+  + '<p>So: use <b>Save or send a backup</b> every week or so and put the file somewhere off the phone — email it to yourself, drop it in Drive, whatever you already use. Restoring gives you the choice to merge with what is there or replace it entirely. Before replacing, Task Desk keeps a copy of what you had, marked \u201cbefore a restore\u201d in the same list.</p>'
   + '<p>Backups from version 1.0 restore into this version without any conversion. Tasks saved before priority order existed are numbered automatically, earliest deadline first, and you can rearrange them from there.</p>'
   + '</div></details>'
 
@@ -2074,7 +2205,7 @@ function guideHTML(){
   + '<p>A deadline and a check-in are separate things, so a monitored task that is also due today appears twice on Today: once under Due today, once under Needs a check-in. That is deliberate \u2014 it is both a job for today and something to chase, and each list should be complete on its own. Deadline rows carry a blue \u201ccheck-in due\u201d tag so the repeat reads as intended. Tasks due further off are not repeated; the check-in section alone covers those. Text you share lists each task once whatever the screen shows.</p>'
   + '<p>The two screens do different jobs. <b>Today</b> is where you act: the tick on a \u201cNeeds a check-in\u201d row means \u201cI have chased this today\u201d and resets the clock without closing the task. <b>Watch</b> is where you arrange: its arrows set the order these tasks appear in, and because that order is shared, moving something up on Watch moves it up on Today as well.</p>'
   + '<p>You can also chase a task from inside it \u2014 open any monitored task and use <b>Checked in today</b>. That is the way to do it for a task whose deadline has already passed, since those sit under Overdue on Today rather than in the check-in group.</p>'
-  + '<p>A task never checked shows as due straight away, counting from the date it was created.</p>'
+  + '<p>For a task never checked, the first check-in is counted from the date it was created. The form shows the exact day.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Sharing a list with someone</summary><div class="gc">'
@@ -2105,13 +2236,16 @@ function guideHTML(){
    ========================================================= */
 function stamp(){
   var d = new Date();
-  return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes());
+  return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds());
 }
 function exportJSON(){
-  DB.meta.lastExport = nowStamp();
-  save();
-  saveOut('taskdesk-backup-'+stamp()+'.json', JSON.stringify(DB, null, 2), 'application/json', 'Backup');
-  renderSettings();
+  saveOut('taskdesk-backup-'+stamp()+'.json', JSON.stringify(DB, null, 2), 'application/json', 'Backup')
+    .then(function(sent){
+      if(!sent) return;
+      DB.meta.lastExport = nowStamp();
+      save();
+      if(view === 'set') renderSettings();
+    });
 }
 /* ---------- silent auto-backup, triggered when the page is about to be left ---------- */
 var FREQ_HOURS = { every: 0, daily: 20, d3: 68, weekly: 156 };
@@ -2132,24 +2266,49 @@ function autoBackupIfDue(){
     lastAutoRun = Date.now();
     var body = JSON.stringify(DB, null, 2);
     var fname = 'taskdesk-autobackup-'+stamp()+'.json';
-    if(NATIVE) backupWrite(fname, body).then(function(){ backupCache = null; })['catch'](function(){});
-    else webDownload(fname, body, 'application/json');
-    DB.meta.lastAutoExport = nowStamp();
-    save();
+    if(!NATIVE) webDownload(fname, body, 'application/json');
+    (NATIVE ? backupWrite(fname, body) : Promise.resolve()).then(function(){
+      DB.meta.lastAutoExport = nowStamp();
+      DB.meta.autoFailed = false;
+      backupCache = null;
+      save();
+      return pruneBackups();
+    })['catch'](function(){ DB.meta.autoFailed = true; save(); });
   } catch(e){ /* best effort only — never block the user leaving the page */ }
+}
+/* Only automatic files are ever cleared, and each kind on its own, so a
+   safety copy taken before a restore is not pushed out by daily backups. */
+var KEEP_BACKUPS = 10;
+function pruneBackups(){
+  /* while saved data is unreadable, an older backup may be the way back */
+  if(!NATIVE || store.damaged()) return Promise.resolve();
+  return backupList().then(function(list){
+    var old = [];
+    ['taskdesk-autobackup-', 'taskdesk-before-restore-'].forEach(function(pre){
+      old = old.concat(list.filter(function(f){ return f.name.indexOf(pre) === 0; }).slice(KEEP_BACKUPS));
+    });
+    return Promise.all(old.map(function(f){ return backupDelete(f.name); }));
+  }).then(function(){ backupCache = null; });
 }
 function csvCell(v){
   v = String(v == null ? '' : v);
+  /* Excel reads a cell starting with one of these as a formula. */
+  if(/^[=+\-@\t\r]/.test(v)) v = "'" + v;
   return '"' + v.replace(/"/g,'""').replace(/\r?\n/g,' ') + '"';
 }
+var CSV_STATUS = {overdue:'Overdue', today:'Due today', soon:'Due soon', later:'Later', nodate:'No date'};
 function exportCSV(){
-  var head = ['Description','Urgency box','Created','Due','Delegated to','Warn days before','Flags','Status','Notes'];
+  var head = ['Description','Urgency box','Created','Due','Delegated to','Warn days before','Flags','Status','Notes',
+    'Completed on','Monitored','Check every (days)','Last checked','Next check-in'];
   var lines = [head.map(csvCell).join(',')];
   DB.tasks.forEach(function(t){
     lines.push([
       t.desc, QMAP[t.quad].n, t.created, t.due, whoFull(t), t.remind,
       t.flags.map(function(f){ return FMAP[f] ? FMAP[f].n : f; }).join('; '),
-      t.done ? 'Done' : statusOf(t), t.notes
+      t.done ? 'Done' : CSV_STATUS[statusOf(t)], t.notes,
+      t.done && t.doneAt ? localDay(t.doneAt) : '',
+      t.monitor ? 'Yes' : 'No', t.monitor ? t.reviewEvery : '', t.monitor ? t.lastReview : '',
+      t.monitor && !t.done ? addDaysISO(t.lastReview || t.created, t.reviewEvery) : ''
     ].map(csvCell).join(','));
   });
   saveOut('taskdesk-tasks-'+stamp()+'.csv', '\ufeff'+lines.join('\r\n'), 'text/csv;charset=utf-8', 'Task list (CSV)');
@@ -2165,7 +2324,7 @@ function fold(line){
 }
 function exportICS(list){
   var dated = list.filter(function(t){ return t.due && !t.done; });
-  if(!dated.length){ toast('Nothing with a future due date to export'); return; }
+  if(!dated.length){ toast('No open task has a due date to send'); return; }
   var now = new Date();
   var dtstamp = now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'
               + pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
@@ -2204,6 +2363,17 @@ function importFile(file){
   r.onload = function(){ applyBackupData(r.result); };
   r.readAsText(file);
 }
+/* What is here now goes into the app's own backup list before being replaced. */
+function safetyCopy(){
+  if(!DB.tasks.length) return Promise.resolve(true);
+  var name = 'taskdesk-before-restore-' + stamp() + '.json', body = JSON.stringify(DB, null, 2);
+  if(!NATIVE){ webDownload(name, body, 'application/json'); return Promise.resolve(true); }
+  return backupWrite(name, body).then(function(){ return pruneBackups(); }).then(function(){ return true; },
+    function(){
+      return ask({title:'No safety copy', text:'Task Desk could not save a copy of your current '
+        + DB.tasks.length + ' tasks first. Replace them anyway?', yes:'Replace anyway', danger:true});
+    });
+}
 function applyBackupData(raw){
   (function(){
     var d;
@@ -2218,12 +2388,7 @@ function applyBackupData(raw){
       if(!v) return;
       v = v.toUpperCase();
       if(v === 'REPLACE'){
-        DB.tasks = d.tasks.map(normalise);
-        DB.people = Array.isArray(d.people) ? normalisePeople(d.people) : DB.people;
-        if(d.settings) for(var k in d.settings) DB.settings[k] = d.settings[k];
-        dedupeIds(); sanitiseSettings(); fixOrders();
-        save(); applyTheme(); render();
-        toast('Restored ' + DB.tasks.length + ' tasks');
+        safetyCopy().then(function(ok){ if(ok) replaceAll(); });
       } else if(v === 'MERGE'){
         var have = {}; DB.tasks.forEach(function(t){ have[t.id] = t; });
         var added = 0, updated = 0;
@@ -2243,6 +2408,21 @@ function applyBackupData(raw){
         toast('Nothing changed — type MERGE or REPLACE exactly');
       }
     });
+    function replaceAll(){
+      DB.tasks = d.tasks.map(normalise);
+      DB.people = Array.isArray(d.people) ? normalisePeople(d.people) : DB.people;
+      if(d.settings) for(var k in d.settings) DB.settings[k] = d.settings[k];
+      dedupeIds(); sanitiseSettings(); fixOrders();
+      save(); applyTheme(); render();
+      toast('Restored ' + DB.tasks.length + ' tasks');
+      /* The file may say reminders are on when this phone has never been
+         asked, so ask now rather than showing On and staying silent. */
+      if(NATIVE && DB.settings.notify) askReminderPermission().then(function(ok){
+        if(ok) return;
+        DB.settings.notify = false; save(); render();
+        toast('Restored, but Android has notifications off for Task Desk, so reminders are off');
+      });
+    }
   })();
 }
 
@@ -2269,7 +2449,12 @@ function backupListHTML(){
   }
   if(!backupCache.length) return '<p class="note">No backups saved inside the app yet.</p>';
   return '<ul class="people">' + backupCache.map(function(f){
-    var when = f.mtime ? fmtDate(new Date(f.mtime).toISOString().slice(0,10)) : '';
+    var when = '';
+    if(f.mtime){
+      var md = new Date(f.mtime);
+      when = fmtDate(localDay(f.mtime)) + ', ' + pad(md.getHours()) + ':' + pad(md.getMinutes());
+    }
+    if(f.name.indexOf('taskdesk-before-restore-') === 0) when += ' (before a restore)';
     return '<li><span>' + esc(when || f.name) + '</span>'
       + '<span class="cnt">' + esc(fmtBytes(f.size)) + '</span>'
       + '<button class="btn ghost sm" data-bkrest="' + esc(f.name) + '">Restore</button>'
@@ -2282,6 +2467,13 @@ function backupListHTML(){
    Settings wiring
    ========================================================= */
 function wireSettings(){
+  if($('bDmgSend')){
+    $('bDmgSend').onclick = function(){ saveOut('taskdesk-unreadable-' + stamp() + '.txt', store.damaged(), 'text/plain;charset=utf-8', 'Unreadable copy'); };
+    $('bDmgClear').onclick = function(){
+      ask({title:'Clear the unreadable copy?', text:'Do this only once your tasks are back, or if you no longer need them.', yes:'Clear', danger:true})
+        .then(function(v){ if(!v) return; store.clearDamaged(); save(); renderSettings(); toast('Cleared'); });
+    };
+  }
   $('bExp').onclick = exportJSON;
   $('bCsv').onclick = exportCSV;
   $('bIcsAll').onclick = function(){ exportICS(DB.tasks); };
@@ -2295,7 +2487,11 @@ function wireSettings(){
   Array.prototype.forEach.call(document.querySelectorAll('[data-bkdel]'), function(b){
     b.onclick = function(){
       var name = b.getAttribute('data-bkdel');
-      backupDelete(name).then(function(){ refreshBackupList(); toast('Backup deleted'); });
+      ask({title:'Delete this backup?', text:b.parentNode.firstChild.textContent + '. It cannot be brought back.', yes:'Delete', danger:true})
+        .then(function(v){
+          if(!v) return;
+          return backupDelete(name).then(function(){ refreshBackupList(); toast('Backup deleted'); });
+        });
     };
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-bksend]'), function(b){
@@ -2310,7 +2506,7 @@ function wireSettings(){
     ask({title:'Add a name', text:'This name appears in the “Delegated to” list.', input:true, placeholder:'e.g. Dr Sharma', yes:'Add'})
       .then(function(v){
         if(!v) return;
-        if(DB.people.indexOf(v) > -1){ toast('That name is already on the list'); return; }
+        if(knownName(v)){ toast(knownName(v) + ' is already on the list'); return; }
         DB.people.push(v); save(); renderSettings(); toast('Added ' + v);
       });
   };
@@ -2322,7 +2518,14 @@ function wireSettings(){
         ask({title:'Rename', text:'Tasks already given to ' + old + ' will follow the new name.', input:true, value:old, yes:'Rename'})
           .then(function(v){
             if(!v || v === old) return;
-            DB.people[idx] = v;
+            var same = knownName(v);
+            if(!same || same === old){ applyRename(v, false); return; }
+            ask({title:'Combine these two names?', text: same + ' is already on the list. Tasks given to ' + old
+                 + ' will move to ' + same + '. This cannot be undone.', yes:'Combine'})
+              .then(function(ok){ if(ok) applyRename(same, true); });
+          });
+        function applyRename(v, merge){
+            if(merge) DB.people.splice(idx, 1); else DB.people[idx] = v;
             DB.tasks.forEach(function(t){
               var w = t.whos || [];
               var i = w.indexOf(old);
@@ -2331,10 +2534,11 @@ function wireSettings(){
                    duplicate it, so drop the old entry instead */
                 if(w.indexOf(v) > -1) w.splice(i, 1); else w[i] = v;
                 t.who = w[0] || '';
+                t.updated = nowStamp();
               }
             });
-            save(); renderSettings(); toast('Renamed');
-          });
+            save(); renderSettings(); toast(merge ? 'Names combined' : 'Renamed');
+        }
       };
     })(rens[i]);
   }
@@ -2354,7 +2558,7 @@ function wireSettings(){
           DB.tasks.forEach(function(t){
             var w = t.whos || [];
             var i = w.indexOf(nm);
-            if(i > -1){ w.splice(i, 1); t.who = w[0] || ''; }
+            if(i > -1){ w.splice(i, 1); t.who = w[0] || ''; t.updated = nowStamp(); }
           });
           save(); renderSettings(); toast('Removed');
         });
@@ -2462,20 +2666,25 @@ function wireSettings(){
   };
   $('bPurge').onclick = function(){
     var cut = addDaysISO(todayISO(), -90);
-    var old = DB.tasks.filter(function(t){ return t.done && t.doneAt && t.doneAt.slice(0,10) < cut; });
+    var old = DB.tasks.filter(function(t){ return t.done && t.doneAt && localDay(t.doneAt) < cut; });
     if(!old.length){ toast('Nothing old enough to clear'); return; }
     ask({title:'Clear ' + old.length + ' task(s)?', text:'Only tasks completed more than 90 days ago are removed.', yes:'Clear', danger:true})
       .then(function(v){
         if(!v) return;
-        DB.tasks = DB.tasks.filter(function(t){ return !(t.done && t.doneAt && t.doneAt.slice(0,10) < cut); });
+        DB.tasks = DB.tasks.filter(function(t){ return !(t.done && t.doneAt && localDay(t.doneAt) < cut); });
         save(); renderSettings(); toast('Cleared ' + old.length);
       });
   };
   $('bWipe').onclick = function(){
-    ask({title:'Erase everything?', text:'Type ERASE to delete every task, every name and every setting on this device. Export a backup first if there is any doubt.', input:true, placeholder:'ERASE', yes:'Erase', danger:true})
+    ask({title:'Erase everything?', text:'Type ERASE to delete every task, name and setting, and every backup kept inside the app. Copies you have already sent elsewhere are not touched. Send yourself a backup first if there is any doubt.', input:true, placeholder:'ERASE', yes:'Erase', danger:true})
       .then(function(v){
-        if(v !== 'ERASE'){ if(v) toast('Nothing erased'); return; }
-        DB = blankDB(); save(); applyTheme(); render(); toast('Everything erased');
+        if(!v || v.toUpperCase() !== 'ERASE'){ if(v) toast('Nothing erased'); return; }
+        store.clearDamaged();
+        DB = blankDB(); save(); applyTheme(); render();
+        eraseFiles().then(function(left){
+          backupCache = null; render();
+          toast(left ? 'Tasks erased, but ' + left + ' backup(s) could not be deleted' : 'Everything erased');
+        });
       });
   };
 }
@@ -2592,6 +2801,7 @@ function plug(n){ return (CAP && CAP.Plugins && CAP.Plugins[n]) ? CAP.Plugins[n]
    shared Downloads folder, so no other app on the phone can read them. */
 var BACKUP_DIR = 'backups';
 var SHARE_DIR  = 'CACHE';
+var SHARE_SUB  = 'shared';
 var DATA_DIR   = 'DATA';
 
 function fsWrite(dir, path, text){
@@ -2617,19 +2827,21 @@ function webDownload(name, text, mime){
    Creating a link and clicking it - the way a web page saves a file - does
    nothing at all inside an app, which is why none of this uses that. */
 function saveOut(name, text, mime, what){
-  if(!NATIVE){ webDownload(name, text, mime); return; }
+  if(!NATIVE){ webDownload(name, text, mime); return Promise.resolve(true); }
   var F = plug('Filesystem'), S = plug('Share');
-  if(!F || !S){ toast('Sharing is not available'); return; }
-  fsWrite(SHARE_DIR, name, text)
-    .then(function(){ return F.getUri({ directory: SHARE_DIR, path: name }); })
+  if(!F || !S){ toast('Sharing is not available'); return Promise.resolve(false); }
+  var path = SHARE_SUB + '/' + name;
+  return fsWrite(SHARE_DIR, path, text)
+    .then(function(){ return F.getUri({ directory: SHARE_DIR, path: path }); })
     .then(function(r){
       return S.share({ title: what || 'Task Desk', files: [r.uri], dialogTitle: what || 'Send file' });
     })
+    .then(function(){ return true; })
     ['catch'](function(e){
       /* Dismissing the share sheet rejects as well; that is not a failure. */
       var m = (e && (e.message || e.errorMessage)) || '';
-      if(/cancel|dismiss/i.test(m)) return;
-      toast('Could not create the file');
+      if(!/cancel|dismiss/i.test(m)) toast('Could not create the file');
+      return false;
     });
 }
 
@@ -2659,6 +2871,15 @@ function backupDelete(name){
   return F.deleteFile({ directory: DATA_DIR, path: BACKUP_DIR + '/' + name })['catch'](function(){});
 }
 
+/* Resolves to the number of backups still there afterwards. */
+function eraseFiles(){
+  var F = plug('Filesystem');
+  if(!F) return Promise.resolve(0);
+  function drop(dir, path){ return F.rmdir({ directory: dir, path: path, recursive: true })['catch'](function(){}); }
+  return Promise.all([drop(DATA_DIR, BACKUP_DIR), drop(SHARE_DIR, SHARE_SUB)])
+    .then(backupList).then(function(l){ return l.length; });
+}
+
 /* ---------- clipboard and plain-text sharing ---------- */
 function copyText(text){
   var C = plug('Clipboard');
@@ -2677,6 +2898,7 @@ function shareText(title, text){
 /* ---------- reminders that fire with the app closed ---------- */
 var REMIND_HOUR = 9;
 var MAX_SCHEDULED = 60;
+var SUMMARY_DAYS = 14;
 
 function hashId(str){
   var h = 5381;
@@ -2716,6 +2938,26 @@ function plannedReminders(){
       }
     }
   });
+  /* One summary each morning while anything is late. Its wording is worked out
+     now for each coming day, as if nothing changes; any edit reschedules it. */
+  for(var i = 0; i < SUMMARY_DAYS; i++){
+    var day = addDaysISO(todayISO(), i), at = atHour(day, REMIND_HOUR);
+    if(at.getTime() <= now) continue;
+    var late = [], chk = [];
+    DB.tasks.forEach(function(t){
+      if(t.done) return;
+      if(t.due && t.due < day) late.push(t);
+      else if(t.monitor && addDaysISO(t.lastReview || t.created, t.reviewEvery || 7) < day) chk.push(t);
+    });
+    if(!late.length && !chk.length) continue;
+    var bits = [];
+    if(late.length) bits.push(late.length + ' overdue');
+    if(chk.length) bits.push(chk.length + ' check-in' + (chk.length === 1 ? '' : 's') + ' late');
+    late.sort(function(a, b){ return a.due < b.due ? -1 : 1; });
+    var names = late.concat(chk).map(function(t){ return (t.desc || 'Task').slice(0, 60); });
+    out.push({ at: at, id: hashId('summary|' + day), title: bits.join(', '),
+               body: names.slice(0, 3).join('; ') + (names.length > 3 ? '; and ' + (names.length - 3) + ' more' : '') });
+  }
   out.sort(function(a, b){ return a.at - b.at; });
   return out.slice(0, MAX_SCHEDULED);
 }
@@ -2769,7 +3011,7 @@ function askReminderPermission(){
 function handleBack(){
   if($('modal').classList.contains('on')){ var no = $('mNo'); if(no) no.click(); return; }
   if($('exSheet').classList.contains('on')){ closeExport(); return; }
-  if($('sheet').classList.contains('on')){ closeSheet(); return; }
+  if($('sheet').classList.contains('on')){ leaveSheet(); return; }
   if(view !== 'dash'){ go('dash'); return; }
   var A = plug('App');
   if(A && A.exitApp) A.exitApp();
@@ -2807,7 +3049,7 @@ document.addEventListener('click', function(e){
   var b = e.target.closest ? e.target.closest('button') : null;
   if(!b) return;
 
-  if(b.parentNode && b.parentNode.id === 'tabbar'){ go(b.getAttribute('data-go')); return; }
+  if((b.parentNode && b.parentNode.id === 'tabbar') || b.hasAttribute('data-go')){ go(b.getAttribute('data-go')); return; }
 
   if(b.id === 'bellBtn'){
     go('dash');
@@ -2835,7 +3077,7 @@ document.addEventListener('click', function(e){
   }
   if(b.id === 'dashHideAll'){
     var st = dismissState();
-    var all = ['overdue','checkin','warning','later','nodate','done'];
+    var all = HIDEABLE;
     var anyLeft = all.some(function(k){ return st.keys.indexOf(k) === -1; });
     if(anyLeft){
       st.keys = all.slice();
@@ -2923,6 +3165,7 @@ document.addEventListener('click', function(e){
          input:true, placeholder:'e.g. Dr Sharma', yes:'Add'})
       .then(function(v){
         if(!v) return;
+        v = knownName(v) || v;
         if(DB.people.indexOf(v) === -1){ DB.people.push(v); save(); }
         if(formWhos.indexOf(v) === -1) formWhos.push(v);
         paintWhoChips();
@@ -2942,7 +3185,7 @@ document.addEventListener('click', function(e){
     return;
   }
   if(b.id === 'shSave'){ saveSheet(); return; }
-  if(b.id === 'shCancel'){ closeSheet(); return; }
+  if(b.id === 'shCancel'){ leaveSheet(); return; }
 });
 
 ['dashQuad','dashWho','dashDone'].forEach(function(id){
@@ -2955,12 +3198,15 @@ document.addEventListener('change', function(e){
      e.target.id === 'listQuad' || e.target.id === 'listWho') renderList();
   if(e.target.id === 'fileIn' && e.target.files && e.target.files[0]) importFile(e.target.files[0]);
 });
-document.addEventListener('input', function(e){ if(e.target.id === 'q') renderList(); });
+document.addEventListener('input', function(e){
+  if(e.target.id === 'q') renderList();
+  if(e.target.id === 'fReviewEvery' || e.target.id === 'fCreated') paintMonitor(editingId ? taskById(editingId) : null);
+});
 document.addEventListener('keydown', function(e){
   if(e.key === 'Escape'){
     if($('modal').classList.contains('on')) $('mNo').click();
     else if($('exSheet').classList.contains('on')) closeExport();
-    else if($('sheet').classList.contains('on')) closeSheet();
+    else if($('sheet').classList.contains('on')) leaveSheet();
   }
 });
 document.addEventListener('visibilitychange', function(){
@@ -2978,6 +3224,7 @@ window.addEventListener('pagehide', function(){ autoBackupIfDue(); });
     initNativeShell();
     load();
     applyTheme();
+    paintWarnBar();
     if(DB.settings.firstRun && !DB.tasks.length){
       DB.settings.firstRun = false;
       DB.tasks.push(normalise({
