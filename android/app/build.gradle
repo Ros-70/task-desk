@@ -10,7 +10,7 @@ android {
         // Marketing version of the app itself. The build number only moves
         // versionCode, which is the value Android compares when deciding
         // whether an APK is an upgrade; it is never shown to the user.
-        versionName System.getenv("ANDROID_VERSION_NAME") ?: "2.7"
+        versionName System.getenv("ANDROID_VERSION_NAME") ?: "2.8"
         versionCode System.getenv("ANDROID_VERSION_CODE") ? System.getenv("ANDROID_VERSION_CODE").toInteger() : 20100
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

@@ -30,7 +30,7 @@ input,textarea,select,[contenteditable]{
   --paper:#e6ebf0; --card:#ffffff; --soft:#edf1f4; --line:#d3dbe2;
   --od:#fdf3f2; --chk:#f0f5fc;
   --teal:#0f6b6b; --teal-soft:#ddefed; --on:#ffffff;
-  --red:#a92019; --red-soft:#fbeae8;
+  --red:#a92019; --red-soft:#fbeae8; --link:#1257b0;
   --amber:#8a5200;
   --hero:#16212e;
   --q1:#a92019; --q1s:#fbe8e6;
@@ -60,7 +60,7 @@ html[data-theme="dark"]{
   --paper:#0d0f11; --card:#23272c; --soft:#2d3237; --line:#40464d;
   --od:#2b2022; --chk:#1c2530;
   --teal:#5cc9bc; --teal-soft:#17403d; --on:#0b131b;
-  --red:#f8a69f; --red-soft:#3a1d1b;
+  --red:#f8a69f; --red-soft:#3a1d1b; --link:#8cbcf5;
   --amber:#e8b261;
   --hero:#2d3237;
   --fc-star:#c99a5b; --fc-sign:#f0837a; --fc-esc:#6ab0f5; --fc-money:#5fd38d;
@@ -94,12 +94,24 @@ button{cursor:pointer}
 /* ---------- screen heading ---------- */
 .view{display:none}
 .view.on{display:block}
-.vh{position:sticky;top:0;z-index:20;background:var(--card);box-shadow:var(--s2);display:flex;align-items:center;
-  margin-bottom:10px;padding:calc(12px + env(safe-area-inset-top)) 6px 9px 16px}
+.vh{position:sticky;top:0;z-index:20;background:var(--card);box-shadow:var(--s2);display:flex;flex-wrap:wrap;align-items:center;
+  margin-bottom:10px;padding:calc(7px + env(safe-area-inset-top)) 6px 3px 16px}
 .vh>div{flex:1;min-width:0}
-h2.vt{font-size:28px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.3px}
-p.vs{margin:2px 0 0;color:var(--muted);font-size:14px}
-.vh.sub{padding-left:8px;gap:4px}
+h2.vt{font-size:25px;line-height:1.12;margin:0;font-weight:700;letter-spacing:-.3px}
+p.vs{margin:1px 0 0;color:var(--muted);font-size:14px;line-height:1.25}
+/* app name and version, on every bar */
+.br{margin:0;font-size:12px;line-height:1.3;font-weight:700;color:var(--teal);letter-spacing:.2px}
+.br i{font-size:11px;font-weight:400;color:var(--muted);letter-spacing:0;margin-left:4px}
+/* the address line. The letters are tiny, so each part is 30px tall to a finger */
+.cr{flex:0 0 100%;min-width:0;display:flex;align-items:center;font-size:11px;line-height:1;color:var(--link);white-space:nowrap}
+.cr button,.cr b{border:0;background:transparent;padding:0 5px;height:30px;font-size:11px;color:var(--link);display:flex;align-items:center;flex:none}
+.cr button{text-decoration:underline;text-underline-offset:2px;min-width:30px}
+.cr button:first-child,.cr b:first-child{padding-left:0}
+.cr b{font-weight:700;flex:0 1 auto;min-width:0}
+.cr b span{overflow:hidden;text-overflow:ellipsis}
+.cr>i{font-style:normal;color:var(--muted);flex:none}
+.vh.sub{padding-left:8px;column-gap:4px}
+.vh.sub .cr,.sheet .sh .cr{padding-left:12px}
 .vh.sub h2{font-size:20px;letter-spacing:0}
 .ib{width:44px;height:44px;border:0;border-radius:22px;background:transparent;color:var(--ink);
   display:flex;align-items:center;justify-content:center;padding:0;flex:none;position:relative}
@@ -225,6 +237,7 @@ html[data-theme="dark"] .sw .kn{background:#0b131b}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:0 15px;border-radius:22px;font-size:14px;font-weight:500;border:1px solid var(--line);
   background:var(--face);box-shadow:var(--sc);color:var(--ink);display:inline-flex;align-items:center;gap:7px;position:relative}
+.chip.more{color:var(--teal);border-style:dashed}
 .chip.on{border-color:var(--teal);background:var(--teal-soft);color:var(--teal);font-weight:700}
 .chip.pick input{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;padding:0;border:0}
 .chip.pick input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}
@@ -301,15 +314,16 @@ body.insettings #tabbar{display:none}
 /* ---------- full-screen form ---------- */
 .sheet{position:fixed;inset:0;z-index:60;background:var(--paper);overflow-y:auto;display:none;flex-direction:column}
 .sheet.on{display:flex}
-.sheet .sh{position:sticky;top:0;z-index:2;background:var(--card);box-shadow:var(--s2);padding:calc(8px + env(safe-area-inset-top)) 20px 6px 8px;display:flex;align-items:center;gap:4px;flex:none}
-.sheet .sh .t{font-weight:700;font-size:20px;flex:1}
+.sheet .sh{position:sticky;top:0;z-index:2;background:var(--card);box-shadow:var(--s2);padding:calc(6px + env(safe-area-inset-top)) 12px 2px 8px;display:flex;flex-wrap:wrap;align-items:center;column-gap:4px;flex:none}
+.sheet .sh .ht{flex:1;min-width:0}
+.sheet .sh .t{font-weight:700;font-size:20px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sheet .sc{padding:10px 6px 10px;flex:1 0 auto;width:100%;max-width:600px;margin:0 auto}
 .sheet .sf{position:sticky;bottom:0;z-index:2;flex:none;background:var(--card);box-shadow:var(--up);
   padding:10px 20px calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px}
 .f{margin-bottom:22px}
 .sheet .f{margin-bottom:8px;padding:12px;background:var(--card);border:1px solid var(--edge);box-shadow:var(--s1);border-radius:16px}
 #exText{background:var(--card)}
-.f>label,.f>.lab,.dgrid label,#fMonBox label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+.f>label,.f>.lab,.dgrid label,#fMonBox label,#fAtBox label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
 .hint{font-size:14px;color:var(--muted);margin-top:7px}
 .qpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .qbtn{text-align:left;padding:10px 12px;min-height:62px;border-radius:12px;border:1px solid var(--line);background:var(--face);box-shadow:var(--sc);color:var(--ink)}
@@ -369,10 +383,10 @@ html[data-theme="dark"] #toast button{color:#0f6b6b}
 <div id="warnBar" class="hidden" role="alert"></div>
 <div class="wrap">
   <section class="view on" id="v-dash">
-    <div class="vh"><div><h2 class="vt">Today</h2><p class="vs" id="todayLabel"></p></div>
+    <div class="vh"><div><p class="br"></p><h2 class="vt">Today</h2><p class="vs" id="todayLabel"></p></div>
       <button class="ib" aria-label="Filter and sort" title="Filter and sort" data-fs="dash" id="fb-dash"><span data-ic="filter"></span></button>
       <button class="ib" aria-label="Share this list" title="Share this list" id="dashExport"><span data-ic="share"></span></button>
-      <button class="ib" aria-label="Settings" title="Settings" data-go="set"><span data-ic="gear"></span></button></div>
+      <button class="ib" aria-label="Settings" title="Settings" data-go="set"><span data-ic="gear"></span></button><nav class="cr" aria-label="You are here"></nav></div>
     <div class="sum" id="dashSum"></div>
     <div class="seg" id="scopeSeg">
       <button data-scope="today" class="on">Today</button>
@@ -384,28 +398,28 @@ html[data-theme="dark"] #toast button{color:#0f6b6b}
   </section>
 
   <section class="view" id="v-matrix">
-    <div class="vh"><div><h2 class="vt">Matrix</h2><p class="vs" id="mxSub"></p></div>
+    <div class="vh"><div><p class="br"></p><h2 class="vt">Matrix</h2><p class="vs" id="mxSub"></p></div>
       <button class="btn ghost sm hidden" id="mxReset">All four</button><button class="ib" aria-label="Filter" title="Filter" data-fs="matrix" id="fb-matrix"><span data-ic="filter"></span></button>
       <button class="ib" aria-label="Share this list" title="Share this list" id="mxExport"><span data-ic="share"></span></button>
-      <button class="ib" aria-label="Settings" title="Settings" data-go="set"><span data-ic="gear"></span></button></div>
+      <button class="ib" aria-label="Settings" title="Settings" data-go="set"><span data-ic="gear"></span></button><nav class="cr" aria-label="You are here"></nav></div>
     <div class="fbar hidden" id="fbar-matrix"><span></span><button data-fclear="matrix">Clear</button></div>
     <div class="mgrid" id="mxGrid"></div>
   </section>
 
   <section class="view" id="v-watch">
-    <div class="vh"><div><h2 class="vt">Watch</h2><p class="vs" id="watchSub"></p></div>
+    <div class="vh"><div><p class="br"></p><h2 class="vt">Watch</h2><p class="vs" id="watchSub"></p></div>
       <button class="ib" aria-label="Filter" title="Filter" data-fs="watch" id="fb-watch"><span data-ic="filter"></span></button>
       <button class="ib" aria-label="Share this list" title="Share this list" id="wExport"><span data-ic="share"></span></button>
-      <button class="ib" aria-label="Settings" title="Settings" data-go="set"><span data-ic="gear"></span></button></div>
+      <button class="ib" aria-label="Settings" title="Settings" data-go="set"><span data-ic="gear"></span></button><nav class="cr" aria-label="You are here"></nav></div>
     <div class="fbar hidden" id="fbar-watch"><span></span><button data-fclear="watch">Clear</button></div>
     <div id="watchOut"></div>
   </section>
 
   <section class="view" id="v-list">
-    <div class="vh"><div><h2 class="vt">All tasks</h2><p class="vs" id="listSub"></p></div>
+    <div class="vh"><div><p class="br"></p><h2 class="vt">All tasks</h2><p class="vs" id="listSub"></p></div>
       <button class="ib" aria-label="Filter and sort" title="Filter and sort" data-fs="list" id="fb-list"><span data-ic="filter"></span></button>
       <button class="ib" aria-label="Share this list" title="Share this list" id="listExport"><span data-ic="share"></span></button>
-      <button class="ib" aria-label="Settings" title="Settings" data-go="set"><span data-ic="gear"></span></button></div>
+      <button class="ib" aria-label="Settings" title="Settings" data-go="set"><span data-ic="gear"></span></button><nav class="cr" aria-label="You are here"></nav></div>
     <div class="search"><span data-ic="search"></span>
       <input type="text" id="q" aria-label="Search tasks" placeholder="Search tasks, people or notes"></div>
     <div class="fbar hidden" id="fbar-list"><span></span><button data-fclear="list">Clear</button></div>
@@ -414,7 +428,7 @@ html[data-theme="dark"] #toast button{color:#0f6b6b}
   </section>
 
   <section class="view" id="v-set">
-    <div class="vh sub"><button class="ib" aria-label="Back" title="Back" id="setBack"><span data-ic="back"></span></button><div><h2 class="vt" id="setTitle">Settings</h2></div></div>
+    <div class="vh sub"><button class="ib" aria-label="Back" title="Back" id="setBack"><span data-ic="back"></span></button><div><p class="br"></p><h2 class="vt" id="setTitle">Settings</h2></div><nav class="cr" aria-label="You are here"></nav></div>
     <div id="setOut"></div>
   </section>
 </div>
@@ -479,7 +493,7 @@ html[data-theme="dark"] #toast button{color:#0f6b6b}
 </div></div>
 
 <div class="sheet" id="sheet">
-  <div class="sh"><button class="ib" aria-label="Close" title="Close" id="shCancel"><span data-ic="close"></span></button><div class="t" id="shTitle">New task</div></div>
+  <div class="sh"><button class="ib" aria-label="Close" title="Close" id="shCancel"><span data-ic="close"></span></button><div class="ht"><p class="br"></p><div class="t" id="shTitle">New task</div></div><nav class="cr" aria-label="You are here"></nav></div>
   <div class="sc">
     <div class="f">
       <label for="fDesc">What needs doing</label>
@@ -497,6 +511,12 @@ html[data-theme="dark"] #toast button{color:#0f6b6b}
       <label for="fRepeat" style="margin-top:14px">Repeat</label>
       <select id="fRepeat"></select>
       <div class="hint hidden" id="fRepeatHint"></div>
+      <div id="fAtBox" class="hidden">
+        <label for="fAt" style="margin-top:14px">Remind me at</label>
+        <div class="row2"><input type="time" id="fAt"><button type="button" class="btn ghost sm hidden" id="fAtClear"></button></div>
+        <div class="hint" id="fAtHint"></div>
+        <button type="button" class="btn ghost sm hidden" id="fAtOn" style="width:100%;margin-top:8px">Switch reminders on</button>
+      </div>
     </div>
     <div class="f">
       <div class="lab">How urgent</div>
@@ -545,7 +565,7 @@ html[data-theme="dark"] #toast button{color:#0f6b6b}
 </div>
 
 <div class="sheet" id="exSheet">
-  <div class="sh"><button class="ib" aria-label="Close" title="Close" id="exClose"><span data-ic="close"></span></button><div class="t" id="exTitle">Share</div></div>
+  <div class="sh"><button class="ib" aria-label="Close" title="Close" id="exClose"><span data-ic="close"></span></button><div class="ht"><p class="br"></p><div class="t" id="exTitle">Share</div></div><nav class="cr" aria-label="You are here"></nav></div>
   <div class="sc">
     <p class="note">This is the list as it is filtered on screen. You can edit it here before sending.</p>
     <div class="chips" style="margin-bottom:12px">
@@ -577,7 +597,7 @@ html[data-theme="dark"] #toast button{color:#0f6b6b}
    All data lives on this device only.
    ========================================================= */
 
-var VERSION = '2.7';
+var VERSION = '2.8';
 var DB_KEY = 'taskdesk_v1';
 
 var QUADS = [
@@ -777,6 +797,8 @@ function normalise(t){
        repeat". next is the id of the copy made when this one was ticked. */
     repeat: repeat,
     repeatDay: repeat ? rday : 0,
+    /* this task's own reminder time; blank means the usual one in Settings */
+    remindAt: (due && typeof t.remindAt === 'string' && TIME_RE.test(t.remindAt)) ? t.remindAt : '',
     next: (typeof t.next === 'string' && ID_RE.test(t.next)) ? t.next : '',
     updated: validStamp(t.updated) || nowStamp()
   };
@@ -803,7 +825,7 @@ function sanitiseSettings(){
   s.remindDays = (isFinite(r) && r >= 0) ? Math.min(365, Math.round(r)) : 3;
   s.theme = (s.theme === 'dark') ? 'dark' : 'light';
   s.notify = !!s.notify;
-  if(!TIME_RE.test(s.remindAt)) s.remindAt = '09:00';
+  if(typeof s.remindAt !== 'string' || !TIME_RE.test(s.remindAt)) s.remindAt = '09:00';
   if(!s.autoBackup || typeof s.autoBackup !== 'object') s.autoBackup = {on:false, freq:'daily'};
   s.autoBackup.on = !!s.autoBackup.on;
   if(['every','daily','d3','weekly'].indexOf(s.autoBackup.freq) === -1) s.autoBackup.freq = 'daily';
@@ -952,7 +974,7 @@ function makeNext(t){
    against what it would have been on the day it was made. */
 function untouchedCopy(c, t){
   function sig(x){
-    return JSON.stringify([x.desc, x.notes, x.quad, x.remind, x.repeat, x.monitor, x.reviewEvery, x.whos, x.flags]);
+    return JSON.stringify([x.desc, x.notes, x.quad, x.remind, x.repeat, x.remindAt, x.monitor, x.reviewEvery, x.whos, x.flags]);
   }
   return !c.done && !c.lastReview && c.due === nextDue(t.due, t.repeat, t.repeatDay, c.created) && sig(c) === sig(t);
 }
@@ -1102,6 +1124,51 @@ function go(v){
   render();
 }
 
+/* ---------- address line ----------
+   Where the screen sits, as a list of steps; every step but the last can be
+   tapped. A form or Share adds itself after the screen it was opened from. */
+function viewPath(){
+  var p = [{n:'Home', f:function(){ go('dash'); }}];
+  if(view === 'matrix'){
+    p.push({n:'Matrix', f:function(){ mxFocus = null; go('matrix'); }});
+    if(mxFocus) p.push({n:QMAP[mxFocus].n});
+  }
+  if(view === 'watch') p.push({n:'Watch'});
+  if(view === 'list') p.push({n:'All tasks'});
+  if(view === 'set'){
+    p.push({n:'Settings', f:function(){ go('set'); }});
+    if(setPage){
+      p.push({n:SET_PAGES[setPage], f:function(){ closeTopics(null); window.scrollTo(0,0); paintCrumbs(); }});
+      var top = setPage === 'guide' ? document.querySelector('details.guide[open] summary') : null;
+      if(top) p.push({n:top.textContent});
+    }
+  }
+  return p;
+}
+function closeTopics(but){
+  Array.prototype.forEach.call(document.querySelectorAll('details.guide[open]'), function(d){ if(d !== but) d.open = false; });
+}
+function paintCrumbs(){
+  var base = viewPath();
+  Array.prototype.forEach.call(document.querySelectorAll('.cr'), function(el){
+    var sh = el.closest('.sheet'), p = base;
+    if(sh) p = base.concat([{n: sh.id === 'exSheet' ? 'Share' : $('shTitle').textContent}]);
+    el.innerHTML = p.map(function(x, i){
+      return i === p.length - 1 ? '<b aria-current="page"><span>' + esc(x.n) + '</span></b>'
+        : '<button type="button" data-cr="' + i + '">' + esc(x.n) + '</button><i aria-hidden="true">\u203a</i>';
+    }).join('');
+  });
+}
+function followCrumb(b){
+  var i = +b.getAttribute('data-cr'), p = viewPath(), sh = b.closest('.sheet');
+  /* from a form, the step just before it is the screen still underneath, so
+     closing the form is enough and keeps your place in the list */
+  var then = (sh && i === p.length - 1) ? null : p[i] && p[i].f;
+  if(!sh){ if(then) then(); return; }
+  if(sh.id === 'exSheet'){ closeExport(); if(then) then(); return; }
+  leaveSheet(then);
+}
+
 function render(){
   var td = parseISO(todayISO());
   $('todayLabel').textContent = DAYN[td.getDay()] + ', ' + td.getDate() + ' ' + MONTHS[td.getMonth()];
@@ -1115,6 +1182,7 @@ function render(){
   if(view==='watch') renderWatch();
   if(view==='list') renderList();
   if(view==='set') renderSettings();
+  paintCrumbs();
 }
 
 /* ---------- icons: one drawn set, used everywhere ---------- */
@@ -1173,7 +1241,9 @@ function dueTone(t){
   var s = statusOf(t);
   return s === 'overdue' ? 'r' : (s === 'today' || s === 'soon') ? 'a' : '';
 }
+function sayAt(t){ return t.remindAt && t.due >= todayISO() && !t.done ? 'at ' + sayTime(t.remindAt) : ''; }
 function metaHTML(t, bits){
+  if(sayAt(t)) bits.push(sayAt(t));
   if(t.repeat && !t.done) bits.push('repeats ' + esc(RMAP[t.repeat].s));
   if((t.whos||[]).length) bits.push(esc(whoLabel(t)));
   var fl = t.flags.length ? '<span class="flags">' + t.flags.map(function(f){ return flagIco(f); }).join('') + '</span>' : '';
@@ -1428,7 +1498,7 @@ function renderMatrix(){
     var li = items.map(function(t){
       var st = statusOf(t);
       var c = st==='overdue' ? ' od' : (st==='today' ? ' td' : '');
-      var sub = sayDue(t) + (whoLabel(t) ? ' \u00b7 ' + whoLabel(t) : '');
+      var sub = sayDue(t) + (sayAt(t) ? ' ' + sayAt(t) : '') + (whoLabel(t) ? ' \u00b7 ' + whoLabel(t) : '');
       return '<div class="qitem'+(t.done?' done':'')+'" data-id="'+t.id+'">'
         + '<button class="tick" data-act="toggle" aria-label="Mark done"><span class="box"></span></button>'
         + '<button class="qtxt" data-act="edit">'+esc(t.desc||'(no description)')
@@ -1445,7 +1515,8 @@ function renderMatrix(){
   grid.innerHTML = html;
   setExportModel('Eisenhower matrix', describeFilters('', fw), mxGroups);
   paintFilter('matrix', describeFilters('', fw));
-  $('mxSub').textContent = mxFocus ? 'Tap the heading to see all four' : 'Tap a heading to open one box';
+  $('mxSub').textContent = mxFocus ? 'Showing one box' : 'Tap a heading to open one box';
+  paintCrumbs();
 }
 
 /* ---------- all tasks list ---------- */
@@ -1515,7 +1586,7 @@ function taskLine(t, opts){
   parts.push(t.done ? '[x]' : '[ ]');
   parts.push(t.desc || '(no description)');
   var tail = [];
-  if(t.due) tail.push('due ' + fmtDate(t.due) + (statusOf(t)==='overdue' && !t.done ? ' (LATE)' : ''));
+  if(t.due) tail.push('due ' + fmtDate(t.due) + (sayAt(t) ? ' ' + sayAt(t) : '') + (statusOf(t)==='overdue' && !t.done ? ' (LATE)' : ''));
   if(t.repeat && !t.done) tail.push('repeats ' + RMAP[t.repeat].s);
   if(t.monitor && !t.done){
     var d = reviewDueIn(t);
@@ -1575,6 +1646,7 @@ function openExport(){
   $('optQuad').classList.toggle('on', exportOpts.quad);
   $('optNotes').classList.toggle('on', exportOpts.notes);
   $('exShare').classList.toggle('hidden', !(NATIVE || navigator.share));
+  paintCrumbs();
   $('exSheet').classList.add('on');
   document.body.style.overflow = 'hidden';
 }
@@ -1793,10 +1865,22 @@ var formFlags = [];
 var formMonitor = false;
 var formWhos = [];
 
+var SHORT_WHO = 6;
+var formAllWho = false;
+/* The names on the most tasks, in that order; ties keep the People order. */
+function busiestNames(names){
+  var n = {}; names.forEach(function(p){ n['$' + p] = 0; });
+  DB.tasks.forEach(function(t){ (t.whos || []).forEach(function(p){ if('$' + p in n) n['$' + p]++; }); });
+  return names.map(function(p, i){ return {p:p, i:i, c:n['$' + p]}; })
+    .sort(function(a, b){ return b.c - a.c || a.i - b.i; })
+    .slice(0, SHORT_WHO).map(function(x){ return x.p; });
+}
 function paintWhoChips(){
   /* Names still on a task but since removed from the People list are shown
-     too, so editing a task can never silently drop someone. */
-  var names = DB.people.slice();
+     too, so editing a task can never silently drop someone. Whoever is picked
+     always shows, however short the list. */
+  var names = DB.people.slice(), long = names.length > SHORT_WHO + 2;
+  if(long && !formAllWho) names = busiestNames(names);
   formWhos.forEach(function(p){ if(names.indexOf(p) === -1) names.push(p); });
   var h = '<button type="button" class="chip' + (formWhos.length ? '' : ' on') + '" id="fWhoMe">Me</button>'
     + names.map(function(p){
@@ -1804,7 +1888,8 @@ function paintWhoChips(){
     return '<button type="button" class="chip'+(formWhos.indexOf(p)>-1?' on':'')+'" data-w="'+esc(p)+'">'
       + esc(p) + (off ? ' (not on list)' : '') + '</button>';
   }).join('')
-    + '<button type="button" class="chip" id="fWhoAdd">Add a name</button>';
+    + (long ? '<button type="button" class="chip more" id="fWhoAll" aria-expanded="' + formAllWho + '">' + (formAllWho ? 'Show fewer' : 'Show all ' + DB.people.length) + '</button>' : '')
+    + '<button type="button" class="chip more" id="fWhoAdd">Add a name</button>';
   $('fWhos').innerHTML = h;
   $('fWhoHint').textContent = formWhos.length > 1 ? 'Shared between ' + formWhos.length + ' people' : '';
 }
@@ -1833,14 +1918,14 @@ function paintMonitor(t){
 var formStart = '';
 function formState(){
   return JSON.stringify([$('fDesc').value, $('fCreated').value, $('fDue').value, $('fNotes').value,
-    $('fRemind').value, $('fReviewEvery').value, formQuad, formFlags.slice().sort(), formMonitor, formWhos, $('fRepeat').value]);
+    $('fRemind').value, $('fReviewEvery').value, formQuad, formFlags.slice().sort(), formMonitor, formWhos, $('fRepeat').value, $('fDue').value ? $('fAt').value : '']);
 }
 function formDirty(){ return formState() !== formStart; }
-function leaveSheet(){
-  if(!formDirty()){ closeSheet(); return; }
+function leaveSheet(then){
+  if(!formDirty()){ closeSheet(); if(then) then(); return; }
   ask({title:'Discard your changes?', text:'What you typed on this form has not been saved.',
        yes:'Discard', no:'Keep editing', danger:true})
-    .then(function(v){ if(v) closeSheet(); });
+    .then(function(v){ if(v){ closeSheet(); if(then) then(); } });
 }
 /* The buttons at the foot of the form act on the task, so anything typed
    above them is saved first. False means the form was not fit to save. */
@@ -1865,6 +1950,22 @@ function paintDates(){
   $('fPickTxt').textContent = hit ? 'Pick a date' : fmtDate(due);
   if(!due) $('fRepeat').value = '';     /* a repeat needs a date to count from */
   paintRepeat();
+  paintAt();
+}
+function formAt(){ var v = $('fAt').value.slice(0, 5); return TIME_RE.test(v) ? v : ''; }
+function paintAt(){
+  var due = $('fDue').value, at = formAt(), h, on = DB.settings.notify;
+  var t = editingId ? taskById(editingId) : null;
+  $('fAtBox').classList.toggle('hidden', !due || !!(t && t.done));
+  $('fAtClear').classList.toggle('hidden', !at);
+  $('fAtClear').textContent = 'Use ' + sayTime();
+  $('fAtOn').classList.toggle('hidden', !NATIVE || on);
+  if(!due) return;
+  if(!on) h = 'Reminders are switched off, so nothing will arrive.';
+  else if(due < todayISO()) h = 'The due date has passed. The daily summary keeps listing it until it is ticked off.';
+  else if(remindTime(due, at).getTime() <= Date.now()) h = (at ? 'That time' : 'Your usual time, ' + sayTime() + ',') + ' has already passed today. Pick a later one to be reminded today.';
+  else h = at ? 'On the due date. Early warnings still come at ' + sayTime() + '.' : 'Left blank, it comes at your usual time, ' + sayTime() + '.';
+  $('fAtHint').textContent = h;
 }
 /* The day of the month to repeat on: kept from the task unless its date or its
    repeat has just been changed on the form. */
@@ -1907,6 +2008,7 @@ function openSheet(id){
   $('fDue').value = t ? t.due : '';
   $('fRepeat').innerHTML = opt('', '', 'Does not repeat') + REPEATS.map(function(x){ return opt(x.k, '', x.n); }).join('');
   $('fRepeat').value = t ? t.repeat : '';
+  $('fAt').value = t ? t.remindAt : '';
   $('fNotes').value = t ? t.notes : '';
   $('fRemind').value = t ? t.remind : DB.settings.remindDays;
   formQuad = t ? t.quad : 'q2';
@@ -1916,6 +2018,7 @@ function openSheet(id){
   paintMonitor(t);
 
   formWhos = t ? (t.whos || []).slice() : [];
+  formAllWho = false;
   paintWhoChips();
 
   paintQuadPick(); paintFlagChips(); paintDates(); paintMore();
@@ -1957,6 +2060,7 @@ function openSheet(id){
     };
   }
   formStart = formState();
+  paintCrumbs();
   $('sheet').classList.add('on');
   $('sheet').scrollTop = 0;
   document.body.style.overflow = 'hidden';
@@ -1986,6 +2090,7 @@ function applyForm(){
   if(!desc){ toast('Add a description first'); $('fDesc').focus(); return null; }
   var created = $('fCreated').value || todayISO();
   var due = $('fDue').value || '', rep = due ? $('fRepeat').value : '', rday = rep ? formRepeatDay() : 0;
+  var at = due ? formAt() : '';
   var rem = parseInt($('fRemind').value, 10);
   if(isNaN(rem) || rem < 0) rem = 0;
   if(rem > 365) rem = 365;
@@ -2001,7 +2106,7 @@ function applyForm(){
     t.whos = formWhos.slice(); t.who = formWhos[0] || ''; t.quad = formQuad;
     t.remind = rem; t.flags = formFlags.slice();
     t.monitor = formMonitor; t.reviewEvery = revEvery;
-    t.repeat = rep; t.repeatDay = rday;
+    t.repeat = rep; t.repeatDay = rday; t.remindAt = at;
     t.notes = $('fNotes').value.trim(); t.updated = nowStamp();
   } else {
     t = normalise({
@@ -2009,7 +2114,7 @@ function applyForm(){
       whos: formWhos.slice(), quad: formQuad, remind: rem,
       flags: formFlags.slice(), notes: $('fNotes').value.trim(),
       monitor: formMonitor, reviewEvery: revEvery,
-      repeat: rep, repeatDay: rday,
+      repeat: rep, repeatDay: rday, remindAt: at,
       done: false, order: maxOrder() + 1, updated: nowStamp()
     });
     DB.tasks.push(t);
@@ -2026,6 +2131,7 @@ function saveSheet(){
   else if(isNew && view === 'dash' && !document.querySelector('#dashOut .row[data-id="' + t.id + '"]'))
     msg += ' \u2014 not in this view, find it under All';
   toast(msg);
+  if(t.remindAt && DB.settings.notify) offerExact();
 }
 function toggleDone(id){
   var t = taskById(id); if(!t) return;
@@ -2084,6 +2190,7 @@ function openSetPage(p){
   setPage = SET_PAGES[p] ? p : '';
   window.scrollTo(0,0);
   renderSettings();
+  paintCrumbs();
 }
 function whenLabel(stampStr){
   var day = localDay(stampStr), n = diffDays(day, todayISO()), d = new Date(stampStr);
@@ -2151,7 +2258,10 @@ function renderSettings(){
 
   page('remind', panel('', swRow('bNotif', 'Reminders', s.notify ? 'On' : 'Off', s.notify)
       + '<div class="f"><label for="setRemindAt">Time of day</label><input type="time" id="setRemindAt" value="' + s.remindAt + '">'
-      + '<div class="hint">Android may deliver them a little late to save battery.</div></div>'
+      + '<div class="hint">A task can have its own time instead: set it on the task form.</div></div>'
+      + (exactOK === true ? '<div class="kv"><span>Arrive on time</span><span>Allowed</span></div>'
+        : exactOK === false ? '<p class="note">Android may hold them back a few minutes to save battery. To stop that, open the screen below and switch on Alarms &amp; reminders for Task Desk.</p>'
+          + '<button class="btn ghost full" id="bExact" style="margin-bottom:14px">Make them arrive on time</button>' : '')
       + '<p class="note">They arrive even with Task Desk closed: on the day a task is due, at the start of its warning window, and when a monitored task is ready for a check-in.</p>'
       + '<p class="note">While anything is late you also get one summary a day, for up to two weeks after you last opened the app. Ticking a task off removes its reminders.</p>')
     + panel('Early warning', '<div class="f"><label for="setRemind">Days of warning for new tasks</label>'
@@ -2223,7 +2333,7 @@ function guideHTML(){
   + '<details class="guide"><summary>How the warnings work</summary><div class="gc">'
   + '<p>Each task carries its own warning window. If you set 3 days, the task starts appearing in the warning list three days before it is due, stays there on the due date, and moves to Overdue the day after.</p>'
   + '<p>The number on the Today tab adds up everything overdue, due today, inside its warning window, or waiting for a check-in. The line at the top of Today gives the same thing in words.</p>'
-  + '<p>Switch on <b>Reminders</b> in Settings and Task Desk tells you on the day a task is due, and again when its warning window opens. While anything is late you also get one summary a day. You choose the time of day in the same place; one time covers them all. They arrive with the app closed, though the daily summary stops if you have not opened Task Desk for two weeks. If you would rather the reminding happened in your calendar, open a task and tap “Add to phone calendar”, or send all your due dates across at once from Settings.</p>'
+  + '<p>Switch on <b>Reminders</b> in Settings and Task Desk tells you on the day a task is due, and again when its warning window opens. While anything is late you also get one summary a day. You choose the usual time of day in the same place, and any task with a date can have its own under <b>Remind me at</b>. A task\u2019s own time is for the reminder on its due date; early warnings, check-ins and the summary keep to the usual one. They arrive with the app closed, though the daily summary stops if you have not opened Task Desk for two weeks. If you would rather the reminding happened in your calendar, open a task and tap “Add to phone calendar”, or send all your due dates across at once from Settings.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Deciding what to do first</summary><div class="gc">'
@@ -2249,6 +2359,7 @@ function guideHTML(){
   + '</div></details>'
 
   + '<details class="guide"><summary>Reading the screens</summary><div class="gc">'
+  + '<p>The small blue line at the top of each screen shows where you are, like a folder address: Home \u203a Settings \u203a People. Tap any part of it to go back there. Home is Today.</p>'
   + '<p><b>Today</b> opens on what needs attention now. The three buttons at the top widen it to the next seven days or to everything you have saved.</p>'
   + '<p><b>Matrix</b> shows the four boxes side by side. Tap a box heading to open that box full width; tap \u201cAll four\u201d to come back.</p>'
   + '<p><b>All</b> is the complete register with search and nine sort orders, including your own manual sequence.</p>'
@@ -2393,7 +2504,7 @@ function csvCell(v){
 var CSV_STATUS = {overdue:'Overdue', today:'Due today', soon:'Due soon', later:'Later', nodate:'No date'};
 function exportCSV(){
   var head = ['Task','Urgency','Created on','Due on','Given to','Warn (days before due)','Flags','Status','Notes',
-    'Completed on','Monitored','Check every (days)','Last checked on','Next check-in on','Repeats'];
+    'Completed on','Monitored','Check every (days)','Last checked on','Next check-in on','Repeats','Remind at'];
   var lines = [head.map(csvCell).join(',')];
   DB.tasks.forEach(function(t){
     lines.push([
@@ -2403,7 +2514,7 @@ function exportCSV(){
       t.done && t.doneAt ? localDay(t.doneAt) : '',
       t.monitor ? 'Yes' : 'No', t.monitor ? t.reviewEvery : '', t.monitor ? t.lastReview : '',
       t.monitor && !t.done ? addDaysISO(t.lastReview || t.created, t.reviewEvery) : '',
-      t.repeat ? RMAP[t.repeat].n : 'No'
+      t.repeat ? RMAP[t.repeat].n : 'No', t.due ? (t.remindAt || DB.settings.remindAt) : ''
     ].map(csvCell).join(','));
   });
   saveOut('taskdesk-tasks-'+stamp()+'.csv', '\ufeff'+lines.join('\r\n'), 'text/csv;charset=utf-8', 'Task list (CSV)');
@@ -2424,8 +2535,9 @@ function exportICS(list){
   var dtstamp = now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'
               + pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
   var L = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Task Desk//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
-  /* alerts at the same time of day as the app's own reminders */
-  var hm = DB.settings.remindAt.split(':'), mins = +hm[0] * 60 + +hm[1];
+  /* alerts at the same times of day as the app's own reminders */
+  function minsOf(v){ return +v.slice(0, 2) * 60 + +v.slice(3); }
+  var mins = minsOf(DB.settings.remindAt);
   dated.forEach(function(t){
     var d0 = t.due.replace(/-/g,'');
     var d1 = addDaysISO(t.due, 1).replace(/-/g,'');
@@ -2446,7 +2558,7 @@ function exportICS(list){
       L.push('BEGIN:VALARM','TRIGGER:-PT'+(t.remind * 1440 - mins)+'M','ACTION:DISPLAY',
              fold('DESCRIPTION:'+icsEsc('Coming up in '+t.remind+' day(s): '+t.desc.slice(0,90))),'END:VALARM');
     }
-    L.push('BEGIN:VALARM','TRIGGER:PT'+mins+'M','ACTION:DISPLAY',
+    L.push('BEGIN:VALARM','TRIGGER:PT'+(t.remindAt ? minsOf(t.remindAt) : mins)+'M','ACTION:DISPLAY',
            fold('DESCRIPTION:'+icsEsc('Due today: '+t.desc.slice(0,90))),'END:VALARM');
     L.push('END:VEVENT');
   });
@@ -2662,6 +2774,7 @@ function wireSettings(){
     })(rems[j]);
   }
 
+  if($('bExact')) $('bExact').onclick = openExact;
   $('setRemindAt').onchange = function(){
     var v = $('setRemindAt').value.slice(0, 5);
     if(!TIME_RE.test(v) || v === DB.settings.remindAt){ $('setRemindAt').value = DB.settings.remindAt; return; }
@@ -2760,12 +2873,7 @@ function wireSettings(){
       toast('Reminders off');
       return;
     }
-    askReminderPermission().then(function(ok){
-      if(!ok){ toast('Android kept notifications switched off'); return; }
-      DB.settings.notify = true; save(); renderSettings();
-      scheduleReminders();
-      toast('Reminders on');
-    });
+    remindersOn().then(function(ok){ if(ok) offerExact(); });
   };
   $('bPurge').onclick = function(){
     var cut = addDaysISO(todayISO(), -90);
@@ -2999,14 +3107,14 @@ function hashId(str){
 }
 /* Built from local date parts, then converted by toISOString. The plugin
    reads the result as UTC, so the alarm lands on the intended local hour. */
-function sayTime(){
-  var p = DB.settings.remindAt.split(':'), h = +p[0];
+function sayTime(v){
+  var p = (v || DB.settings.remindAt).split(':'), h = +p[0];
   return (h % 12 || 12) + (p[1] === '00' ? '' : ':' + p[1]) + (h < 12 ? 'am' : 'pm');
 }
-function remindTime(dateISO){
+function remindTime(dateISO, own){
   var d = parseISO(dateISO);
   if(!d || isNaN(d.getTime())) return null;
-  var p = DB.settings.remindAt.split(':');
+  var p = (own || DB.settings.remindAt).split(':');
   d.setHours(+p[0], +p[1], 0, 0);
   return d;
 }
@@ -3016,7 +3124,7 @@ function plannedReminders(){
     if(t.done) return;
     var label = (t.desc || 'Task').slice(0, 120);
     if(t.due){
-      var dueAt = remindTime(t.due);
+      var dueAt = remindTime(t.due, t.remindAt);
       if(dueAt && dueAt.getTime() > now)
         out.push({ at: dueAt, id: hashId(t.id + '|due'), title: 'Due today', body: label });
       if(t.remind > 0){
@@ -3095,6 +3203,47 @@ function queueReschedule(){
   if(reschedTimer) clearTimeout(reschedTimer);
   reschedTimer = setTimeout(scheduleReminders, 800);
 }
+function remindersOn(){
+  return askReminderPermission().then(function(ok){
+    if(!ok){ toast('Android kept notifications switched off'); return false; }
+    DB.settings.notify = true; save(); if(view === 'set') renderSettings();
+    scheduleReminders();
+    toast('Reminders on');
+    return true;
+  });
+}
+/* ---------- arriving on time ----------
+   Android holds ordinary alarms back to save battery unless the person allows
+   "Alarms & reminders". exactOK is true, false, or null where it cannot be
+   told. The plugin uses exact alarms by itself once they are allowed, but only
+   for reminders set after that, so everything is scheduled again. */
+var exactOK = null;
+function setExact(r){
+  var was = exactOK;
+  exactOK = r && r.exact_alarm ? r.exact_alarm === 'granted' : null;
+  if(was !== exactOK && view === 'set') renderSettings();
+  return exactOK;
+}
+function checkExact(){
+  var LN = plug('LocalNotifications');
+  if(!NATIVE || !LN || !LN.checkExactNotificationSetting) return Promise.resolve(null);
+  return LN.checkExactNotificationSetting().then(setExact)['catch'](function(){ return null; });
+}
+function openExact(){
+  return plug('LocalNotifications').changeExactNotificationSetting().then(setExact).then(function(ok){
+    scheduleReminders();
+    toast(ok ? 'Reminders will now arrive on time' : 'Not switched on, so reminders may be a few minutes late');
+  })['catch'](function(){ toast('This phone would not open that screen'); });
+}
+/* Asked when it first matters; after that the button in Settings is there. */
+function offerExact(){
+  return checkExact().then(function(ok){
+    if(ok !== false || DB.settings.askedExact) return;
+    DB.settings.askedExact = true; save();
+    return ask({title:'Let reminders arrive on time?', text:'Android may hold them back a few minutes to save battery. It will open a screen called Alarms & reminders: switch it on for Task Desk, then come back.',
+                yes:'Open it', no:'Not now'}).then(function(v){ if(v) return openExact(); });
+  });
+}
 function askReminderPermission(){
   var LN = plug('LocalNotifications');
   if(!LN) return Promise.resolve(false);
@@ -3134,6 +3283,11 @@ function initNativeShell(){
   if(A && A.addListener){
     A.addListener('backButton', handleBack);
     A.addListener('pause', function(){ autoBackupIfDue(); });
+    A.addListener('resume', function(){
+      var was = exactOK;
+      checkExact().then(function(ok){ if(ok !== was) scheduleReminders(); });
+    });
+    checkExact();
   }
 }
 function hideSplash(){
@@ -3152,6 +3306,7 @@ document.addEventListener('click', function(e){
 
   if((b.parentNode && b.parentNode.id === 'tabbar') || b.hasAttribute('data-go')){ go(b.getAttribute('data-go')); return; }
 
+  if(b.hasAttribute('data-cr')){ followCrumb(b); return; }
   if(b.hasAttribute('data-fs')){ openFilter(b.getAttribute('data-fs')); return; }
   if(b.hasAttribute('data-fsdone')){ closeFilter(); return; }
   if(b.hasAttribute('data-fclear')){ clearFilter(b.getAttribute('data-fclear')); return; }
@@ -3258,6 +3413,7 @@ document.addEventListener('click', function(e){
     return;
   }
   if(b.id === 'fWhoMe'){ formWhos = []; paintWhoChips(); return; }
+  if(b.id === 'fWhoAll'){ formAllWho = !formAllWho; paintWhoChips(); return; }
   if(b.id === 'fWhoAdd'){
     ask({title:'Add a name', text:'It joins your People list and is picked for this task.',
          input:true, placeholder:'e.g. Dr Sharma', yes:'Add'})
@@ -3277,6 +3433,8 @@ document.addEventListener('click', function(e){
     paintWhoChips();
     return;
   }
+  if(b.id === 'fAtClear'){ $('fAt').value = ''; paintAt(); return; }
+  if(b.id === 'fAtOn'){ remindersOn().then(paintAt); return; }
   if(b.id === 'fMonitor'){
     formMonitor = !formMonitor;
     paintMonitor(editingId ? taskById(editingId) : null);
@@ -3291,6 +3449,7 @@ document.addEventListener('click', function(e){
 });
 document.addEventListener('change', function(e){
   if(e.target.id === 'fDue') paintDates();
+  if(e.target.id === 'fAt') paintAt();
   if(e.target.id === 'fRepeat'){
     if($('fRepeat').value){
       if(!$('fDue').value) $('fDue').value = todayISO();
@@ -3310,6 +3469,18 @@ document.addEventListener('input', function(e){
   if(e.target.id === 'fNotes') paintMore();
   if(e.target.id === 'fReviewEvery' || e.target.id === 'fCreated') paintMonitor(editingId ? taskById(editingId) : null);
 });
+/* One guide topic open at a time, so the address line can name it. toggle does
+   not bubble, hence the capture. */
+document.addEventListener('toggle', function(e){
+  var d = e.target;
+  if(!d.classList || !d.classList.contains('guide')) return;
+  if(d.open){
+    closeTopics(d);
+    var top = d.getBoundingClientRect().top, bar = document.querySelector('#v-set .vh').offsetHeight;
+    if(top < bar || top > window.innerHeight - 120) window.scrollBy(0, top - bar - 8);
+  }
+  paintCrumbs();
+}, true);
 document.addEventListener('keydown', function(e){
   if(e.key === 'Escape'){
     if($('modal').classList.contains('on')) $('mNo').click();
@@ -3330,6 +3501,7 @@ window.addEventListener('pagehide', function(){ autoBackupIfDue(); });
      appear at all. The timer is a second line of defence for the same thing. */
   setTimeout(hideSplash, 4000);
   try {
+    Array.prototype.forEach.call(document.querySelectorAll('.br'), function(el){ el.innerHTML = 'Task Desk<i>v' + esc(VERSION) + '</i>'; });
     Array.prototype.forEach.call(document.querySelectorAll('[data-ic]'), function(el){
       el.outerHTML = ico(el.getAttribute('data-ic'), +el.getAttribute('data-sz') || 0);
     });
