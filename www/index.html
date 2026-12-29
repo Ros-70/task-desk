@@ -206,7 +206,7 @@ html[data-theme="dark"] .seg button.on{background:#454b52}
 .qnone{padding:16px 12px;font-size:14px;color:var(--muted)}
 
 /* ---------- controls ---------- */
-select,input[type=text],input[type=date],input[type=number],input[type=time],textarea{
+select,input[type=text],input[type=date],input[type=number],.tbtn,textarea{
   background:var(--soft);border:1px solid var(--muted);border-radius:var(--r);box-shadow:var(--well);
   padding:11px 13px;font-size:16px;width:100%;min-height:48px}
 textarea{min-height:80px;resize:vertical;display:block}
@@ -323,7 +323,7 @@ body.insettings #tabbar{display:none}
 .f{margin-bottom:22px}
 .sheet .f{margin-bottom:8px;padding:12px;background:var(--card);border:1px solid var(--edge);box-shadow:var(--s1);border-radius:16px}
 #exText{background:var(--card)}
-.f>label,.f>.lab,.dgrid label,#fMonBox label,#fAtBox label{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
+.f>label,.f>.lab,.dgrid label,#fMonBox label,#fAtBox .lab{display:block;font-size:14px;font-weight:700;margin-bottom:8px}
 .hint{font-size:14px;color:var(--muted);margin-top:7px}
 .qpick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .qbtn{text-align:left;padding:10px 12px;min-height:62px;border-radius:12px;border:1px solid var(--line);background:var(--face);box-shadow:var(--sc);color:var(--ink)}
@@ -363,6 +363,27 @@ body.insettings #tabbar{display:none}
 #modal p{margin:0 0 16px;font-size:15px;color:var(--ink-2);overflow-wrap:anywhere}
 #modal input{margin-bottom:16px}
 #modal .acts{display:flex;gap:8px;justify-content:flex-end}
+/* time picker: three scrolling wheels, the middle line is the choice */
+.tbtn{display:flex;align-items:center;gap:10px;text-align:left;color:var(--ink)}
+.tbtn b{font-size:17px;font-weight:500;white-space:nowrap}
+.tbtn small{font-size:14px;color:var(--muted)}
+.tbtn .i{margin-left:auto;color:var(--muted)}
+#picker{position:fixed;inset:0;z-index:85;background:rgba(10,16,22,.55);display:none;align-items:flex-end;justify-content:center;touch-action:none}
+#picker.on{display:flex}
+#picker .box{box-shadow:var(--s3);background:var(--card);border-radius:22px 22px 0 0;max-width:600px;width:100%;padding:18px 20px calc(16px + env(safe-area-inset-bottom))}
+#picker h4{margin:0 0 10px;font-size:18px;text-align:center}
+.wheels{position:relative;display:flex;justify-content:center;align-items:center;gap:4px;height:240px}
+.wheels::before{content:"";position:absolute;left:0;right:0;top:96px;height:48px;border-radius:14px;background:var(--teal-soft);box-shadow:var(--sc)}
+.wheels>span{position:relative;font-size:28px;font-weight:700;color:var(--teal);width:10px;text-align:center;margin-top:-4px}
+.wheel{position:relative;width:84px;height:240px;overflow-y:scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;outline-offset:-2px;
+  -webkit-mask-image:linear-gradient(transparent,#000 38%,#000 62%,transparent);mask-image:linear-gradient(transparent,#000 38%,#000 62%,transparent)}
+.wheel::-webkit-scrollbar{display:none}
+.wheel::before,.wheel::after{content:"";display:block;height:96px}
+.wheel div{height:48px;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;font-size:21px;color:var(--muted);cursor:pointer}
+.wheel div.on{font-size:28px;font-weight:700;color:var(--teal)}
+#picker p{margin:10px 0 14px;text-align:center;font-size:15px;color:var(--ink-2)}
+#picker .acts{display:flex;gap:8px}
+#picker .acts .btn{flex:1}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(98px + env(safe-area-inset-bottom));z-index:90;
   box-shadow:var(--s3);background:#16212e;color:#fff;padding:12px 18px;border-radius:14px;font-size:15px;
   opacity:0;pointer-events:none;transition:opacity .18s;width:max-content;max-width:90%;text-align:center}
@@ -512,8 +533,8 @@ html[data-theme="dark"] #toast button{color:#0f6b6b}
       <select id="fRepeat"></select>
       <div class="hint hidden" id="fRepeatHint"></div>
       <div id="fAtBox" class="hidden">
-        <label for="fAt" style="margin-top:14px">Remind me at</label>
-        <div class="row2"><input type="time" id="fAt"><button type="button" class="btn ghost sm hidden" id="fAtClear"></button></div>
+        <div class="lab" style="margin-top:14px">Remind me at</div>
+        <div class="row2"><input type="hidden" id="fAt"><button type="button" class="tbtn" id="fAtBtn"></button><button type="button" class="btn ghost sm hidden" id="fAtClear"></button></div>
         <div class="hint" id="fAtHint"></div>
         <button type="button" class="btn ghost sm hidden" id="fAtOn" style="width:100%;margin-top:8px">Switch reminders on</button>
       </div>
@@ -589,6 +610,21 @@ html[data-theme="dark"] #toast button{color:#0f6b6b}
   </div>
 </div></div>
 
+<div id="picker"><div class="box" role="dialog" aria-labelledby="pkTitle">
+  <h4 id="pkTitle"></h4>
+  <div class="wheels">
+    <div class="wheel" id="pkH" tabindex="0" role="spinbutton" aria-label="Hour"></div>
+    <span aria-hidden="true">:</span>
+    <div class="wheel" id="pkM" tabindex="0" role="spinbutton" aria-label="Minute"></div>
+    <div class="wheel" id="pkA" tabindex="0" role="spinbutton" aria-label="AM or PM"></div>
+  </div>
+  <p id="pkSay" aria-live="polite"></p>
+  <div class="acts">
+    <button class="btn ghost" id="pkNo">Cancel</button>
+    <button class="btn" id="pkYes">Set time</button>
+  </div>
+</div></div>
+
 <div id="toast" role="status"></div>
 <input type="file" id="fileIn" accept=".json,application/json" class="hidden">
 <script>
@@ -597,7 +633,7 @@ html[data-theme="dark"] #toast button{color:#0f6b6b}
    All data lives on this device only.
    ========================================================= */
 
-var VERSION = '2.8';
+var VERSION = '2.9';
 var DB_KEY = 'taskdesk_v1';
 
 var QUADS = [
@@ -660,7 +696,7 @@ function blankDB(){
     v: 1,
     tasks: [],
     people: [],
-    settings: { remindDays: 3, theme: 'light', firstRun: true,
+    settings: { remindDays: 3, remindAt: '09:00', notify: false, theme: 'light', firstRun: true,
       autoBackup: { on: false, freq: 'daily' },
       palette: { id: 'ledger', custom: ['#a92019','#0f6b6b','#9a5b00','#54657a'] },
       surface: 'slate', surfaceStrength: 1,
@@ -892,6 +928,14 @@ function todayISO(){ var d=new Date(); return d.getFullYear()+'-'+pad(d.getMonth
 function parseISO(s){ var p=String(s).split('-'); return new Date(+p[0], (+p[1])-1, +p[2]); }
 function addDaysISO(s,n){ var d=parseISO(s); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
 function diffDays(a,b){ return Math.round((parseISO(b)-parseISO(a))/86400000); }
+/* Every time on screen goes through here: 12-hour, minutes always shown, AM or
+   PM always shown and never split from its number. Stored times stay 'HH:MM'. */
+function sayTime(v){
+  var p = (v || DB.settings.remindAt).split(':'), h = +p[0];
+  return (h % 12 || 12) + ':' + p[1] + '\u00a0' + (h < 12 ? 'AM' : 'PM');
+}
+function clockOf(d){ return sayTime(pad(d.getHours()) + ':' + pad(d.getMinutes())); }
+function plainSpaces(t){ return t.replace(/\u00a0/g, ' '); }
 /* Timestamps are stored in UTC, so cutting the first ten characters off one
    gives yesterday for anything done before 5:30am in India. */
 function localDay(stamp){
@@ -1100,6 +1144,100 @@ function ask(opts){
   });
 }
 
+/* ---------- time picker ----------
+   Hours and minutes go round and round: the list is repeated, and once a wheel
+   is still it is moved, unseen, back to the middle copy. */
+var WHEEL_H = 48, wheelSets = {};
+function timeFace(v, note){ return '<b>' + sayTime(v) + '</b>' + (note ? '<small>' + note + '</small>' : '') + ico('clock', 20); }
+function soon(){
+  var d = new Date(Date.now() + 10 * 60000);
+  d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5);
+  return localDay(d) === todayISO() ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : '23:59';
+}
+function partOfDay(h){
+  return h === 0 ? 'just after midnight' : h < 5 ? 'in the night' : h < 12 ? 'in the morning'
+       : h === 12 ? 'around midday' : h < 17 ? 'in the afternoon' : h < 21 ? 'in the evening' : 'at night';
+}
+function wheelAt(id){
+  var w = wheelSets[id], el = $(id);
+  var i = Math.max(0, Math.min(w.vals.length * w.copies - 1, Math.round(el.scrollTop / WHEEL_H)));
+  return { row: i, val: w.vals[i % w.vals.length] };
+}
+function wheelTo(id, row, smooth){
+  $(id).scrollTo({ top: row * WHEEL_H, behavior: smooth ? 'smooth' : 'instant' });
+}
+function pickedTime(){
+  var h = +wheelAt('pkH').val % 12 + (wheelAt('pkA').val === 'PM' ? 12 : 0);
+  return pad(h) + ':' + wheelAt('pkM').val;
+}
+function paintWheel(id){
+  var w = wheelSets[id], el = $(id), at = wheelAt(id);
+  if(w.lit !== at.row){
+    if(w.lit != null && el.children[w.lit]) el.children[w.lit].className = '';
+    el.children[at.row].className = 'on';
+    w.lit = at.row;
+    el.setAttribute('aria-valuetext', at.val);
+  }
+  var v = pickedTime();
+  $('pkSay').textContent = sayTime(v) + ', ' + partOfDay(+v.slice(0, 2));
+}
+function pickTime(title, start){
+  var h = +start.slice(0, 2), was = document.body.style.overflow, two = [];
+  for(var i = 0; i < 60; i++) two.push(pad(i));
+  wheelSets = {
+    pkH: { vals: ['12','1','2','3','4','5','6','7','8','9','10','11'], copies: 15 },
+    pkM: { vals: two, copies: 5 },
+    pkA: { vals: ['AM','PM'], copies: 1 }
+  };
+  var first = { pkH: h % 12, pkM: +start.slice(3), pkA: h < 12 ? 0 : 1 };
+  $('pkTitle').textContent = title;
+  $('picker').classList.add('on');
+  document.body.style.overflow = 'hidden';
+  Object.keys(wheelSets).forEach(function(id){
+    var w = wheelSets[id], el = $(id), n = w.vals.length, mid = Math.floor(w.copies / 2) * n, html = '';
+    for(var c = 0; c < w.copies; c++) html += w.vals.map(function(v){ return '<div>' + v + '</div>'; }).join('');
+    el.innerHTML = html;
+    wheelTo(id, mid + first[id]);
+  });
+  Object.keys(wheelSets).forEach(function(id){
+    var w = wheelSets[id], el = $(id), n = w.vals.length, mid = Math.floor(w.copies / 2) * n;
+    /* Once still and let go: straighten it if the browser left it between two
+       lines, otherwise bring it back to the middle copy. */
+    function settle(){
+      clearTimeout(w.still);
+      w.still = setTimeout(function(){
+        if(w.held) return;
+        var row = wheelAt(id).row, home = mid + row % n;
+        if(Math.abs(el.scrollTop - row * WHEEL_H) >= 1) wheelTo(id, row, true);
+        else if(row !== home) wheelTo(id, home);
+      }, 180);
+    }
+    el.onscroll = function(){ paintWheel(id); settle(); };
+    el.ontouchstart = function(){ w.held = true; };
+    el.ontouchend = el.ontouchcancel = function(e){ w.held = e.touches.length > 0; settle(); };
+    el.onclick = function(e){
+      var k = Array.prototype.indexOf.call(el.children, e.target);
+      if(k > -1) wheelTo(id, k, true);
+    };
+    el.onkeydown = function(e){
+      var d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+      if(d){ e.preventDefault(); wheelTo(id, Math.max(0, Math.min(n * w.copies - 1, wheelAt(id).row + d))); }
+    };
+    paintWheel(id);
+  });
+  return new Promise(function(res){
+    function done(v){
+      Object.keys(wheelSets).forEach(function(id){ clearTimeout(wheelSets[id].still); $(id).onscroll = null; });
+      $('picker').classList.remove('on');
+      document.body.style.overflow = was;
+      res(v);
+    }
+    $('pkYes').onclick = function(){ done(pickedTime()); };
+    $('pkNo').onclick = function(){ done(null); };
+    $('picker').onclick = function(e){ if(e.target === $('picker')) done(null); };
+  });
+}
+
 /* =========================================================
    Rendering
    ========================================================= */
@@ -1200,6 +1338,7 @@ var ICONS = {
   star:'M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z', esc:'M12 20V5M6 11l6-6 6 6',
   wait:'M12 3.5a8.5 8.5 0 100 17 8.5 8.5 0 000-17zM12 7.5V12l3 2', call:'M6 3.5h3.5l1.5 4.5-2 1.5a11 11 0 005.5 5.5l1.5-2 4.5 1.5V18a2.5 2.5 0 01-2.7 2.5A16 16 0 013.5 6.2 2.5 2.5 0 016 3.5z',
   file:'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6', money:'M7 4h10M7 8.5h10M7 4c8 0 8 9 0 9l8 7', sign:'M6 21V4h11l-2.5 4 2.5 4H6',
+  clock:'M12 3a9 9 0 100 18 9 9 0 000-18M12 7.5V12l3 2',
   rep:'M4 11a7 7 0 0112-4l3 3M19 5v5h-5M20 13a7 7 0 01-12 4l-3-3M5 19v-5h5'
 };
 function ico(n, z){
@@ -1586,7 +1725,7 @@ function taskLine(t, opts){
   parts.push(t.done ? '[x]' : '[ ]');
   parts.push(t.desc || '(no description)');
   var tail = [];
-  if(t.due) tail.push('due ' + fmtDate(t.due) + (sayAt(t) ? ' ' + sayAt(t) : '') + (statusOf(t)==='overdue' && !t.done ? ' (LATE)' : ''));
+  if(t.due) tail.push('due ' + fmtDate(t.due) + (sayAt(t) ? ' ' + plainSpaces(sayAt(t)) : '') + (statusOf(t)==='overdue' && !t.done ? ' (LATE)' : ''));
   if(t.repeat && !t.done) tail.push('repeats ' + RMAP[t.repeat].s);
   if(t.monitor && !t.done){
     var d = reviewDueIn(t);
@@ -1959,12 +2098,13 @@ function paintAt(){
   $('fAtBox').classList.toggle('hidden', !due || !!(t && t.done));
   $('fAtClear').classList.toggle('hidden', !at);
   $('fAtClear').textContent = 'Use ' + sayTime();
+  $('fAtBtn').innerHTML = timeFace(at || DB.settings.remindAt, at ? '' : 'usual');
   $('fAtOn').classList.toggle('hidden', !NATIVE || on);
   if(!due) return;
   if(!on) h = 'Reminders are switched off, so nothing will arrive.';
   else if(due < todayISO()) h = 'The due date has passed. The daily summary keeps listing it until it is ticked off.';
   else if(remindTime(due, at).getTime() <= Date.now()) h = (at ? 'That time' : 'Your usual time, ' + sayTime() + ',') + ' has already passed today. Pick a later one to be reminded today.';
-  else h = at ? 'On the due date. Early warnings still come at ' + sayTime() + '.' : 'Left blank, it comes at your usual time, ' + sayTime() + '.';
+  else h = 'It will arrive ' + (due === todayISO() ? 'today' : due === addDaysISO(todayISO(), 1) ? 'tomorrow, ' + DAYN[parseISO(due).getDay()] + ',' : 'on ' + sayDay(due)) + ' at ' + sayTime(at) + (at ? '.' : ', your usual time.');
   $('fAtHint').textContent = h;
 }
 /* The day of the month to repeat on: kept from the task unless its date or its
@@ -2194,7 +2334,7 @@ function openSetPage(p){
 }
 function whenLabel(stampStr){
   var day = localDay(stampStr), n = diffDays(day, todayISO()), d = new Date(stampStr);
-  return (n === 0 ? 'Today' : n === 1 ? 'Yesterday' : fmtDate(day)) + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+  return (n === 0 ? 'Today' : n === 1 ? 'Yesterday' : fmtDate(day)) + ', ' + clockOf(d);
 }
 function setRow(page, icon, title, sub, bad){
   return '<button class="srow' + (bad ? ' bad' : '') + '" data-set="' + page + '">' + ico(icon)
@@ -2257,7 +2397,7 @@ function renderSettings(){
     + (NATIVE ? panel('Copies kept in the app', backupListHTML()) : ''));
 
   page('remind', panel('', swRow('bNotif', 'Reminders', s.notify ? 'On' : 'Off', s.notify)
-      + '<div class="f"><label for="setRemindAt">Time of day</label><input type="time" id="setRemindAt" value="' + s.remindAt + '">'
+      + '<div class="f"><div class="lab">Time of day</div><button type="button" class="tbtn" id="setRemindAt">' + timeFace(s.remindAt, '') + '</button>'
       + '<div class="hint">A task can have its own time instead: set it on the task form.</div></div>'
       + (exactOK === true ? '<div class="kv"><span>Arrive on time</span><span>Allowed</span></div>'
         : exactOK === false ? '<p class="note">Android may hold them back a few minutes to save battery. To stop that, open the screen below and switch on Alarms &amp; reminders for Task Desk.</p>'
@@ -2514,7 +2654,7 @@ function exportCSV(){
       t.done && t.doneAt ? localDay(t.doneAt) : '',
       t.monitor ? 'Yes' : 'No', t.monitor ? t.reviewEvery : '', t.monitor ? t.lastReview : '',
       t.monitor && !t.done ? addDaysISO(t.lastReview || t.created, t.reviewEvery) : '',
-      t.repeat ? RMAP[t.repeat].n : 'No', t.due ? (t.remindAt || DB.settings.remindAt) : ''
+      t.repeat ? RMAP[t.repeat].n : 'No', t.due ? plainSpaces(sayTime(t.remindAt)) : ''
     ].map(csvCell).join(','));
   });
   saveOut('taskdesk-tasks-'+stamp()+'.csv', '\ufeff'+lines.join('\r\n'), 'text/csv;charset=utf-8', 'Task list (CSV)');
@@ -2660,7 +2800,7 @@ function backupListHTML(){
     var when = '';
     if(f.mtime){
       var md = new Date(f.mtime);
-      when = fmtDate(localDay(f.mtime)) + ', ' + pad(md.getHours()) + ':' + pad(md.getMinutes());
+      when = fmtDate(localDay(f.mtime)) + ', ' + clockOf(md);
     }
     if(f.name.indexOf('taskdesk-before-restore-') === 0) when += ' (before a restore)';
     return '<li><span>' + esc(when || f.name) + '</span>'
@@ -2775,12 +2915,13 @@ function wireSettings(){
   }
 
   if($('bExact')) $('bExact').onclick = openExact;
-  $('setRemindAt').onchange = function(){
-    var v = $('setRemindAt').value.slice(0, 5);
-    if(!TIME_RE.test(v) || v === DB.settings.remindAt){ $('setRemindAt').value = DB.settings.remindAt; return; }
-    DB.settings.remindAt = v;
-    save(); renderSettings();
-    toast((DB.settings.notify ? 'Reminders will arrive at ' : 'Saved. Switch Reminders on to get them at ') + sayTime());
+  $('setRemindAt').onclick = function(){
+    pickTime('Reminder time', DB.settings.remindAt).then(function(v){
+      if(!v || v === DB.settings.remindAt) return;
+      DB.settings.remindAt = v;
+      save(); renderSettings();
+      toast((DB.settings.notify ? 'Reminders will arrive at ' : 'Saved. Switch Reminders on to get them at ') + sayTime());
+    });
   };
   $('setRemind').onchange = function(){
     var n = parseInt(this.value, 10);
@@ -3107,10 +3248,6 @@ function hashId(str){
 }
 /* Built from local date parts, then converted by toISOString. The plugin
    reads the result as UTC, so the alarm lands on the intended local hour. */
-function sayTime(v){
-  var p = (v || DB.settings.remindAt).split(':'), h = +p[0];
-  return (h % 12 || 12) + (p[1] === '00' ? '' : ':' + p[1]) + (h < 12 ? 'am' : 'pm');
-}
 function remindTime(dateISO, own){
   var d = parseISO(dateISO);
   if(!d || isNaN(d.getTime())) return null;
@@ -3256,6 +3393,7 @@ function askReminderPermission(){
 /* ---------- shell wiring ---------- */
 function settingsBack(){ if(setPage) openSetPage(''); else go(lastMain); }
 function handleBack(){
+  if($('picker').classList.contains('on')){ $('pkNo').click(); return; }
   if($('modal').classList.contains('on')){ var no = $('mNo'); if(no) no.click(); return; }
   if($('exSheet').classList.contains('on')){ closeExport(); return; }
   if($('sheet').classList.contains('on')){ leaveSheet(); return; }
@@ -3433,6 +3571,13 @@ document.addEventListener('click', function(e){
     paintWhoChips();
     return;
   }
+  if(b.id === 'fAtBtn'){
+    var from = formAt() || DB.settings.remindAt;
+    /* due today with the usual time gone: start the wheels a little ahead of now */
+    if(!formAt() && $('fDue').value === todayISO() && remindTime(todayISO()).getTime() <= Date.now()) from = soon();
+    pickTime('Remind me at', from).then(function(v){ if(v){ $('fAt').value = v; paintAt(); } });
+    return;
+  }
   if(b.id === 'fAtClear'){ $('fAt').value = ''; paintAt(); return; }
   if(b.id === 'fAtOn'){ remindersOn().then(paintAt); return; }
   if(b.id === 'fMonitor'){
@@ -3449,7 +3594,6 @@ document.addEventListener('click', function(e){
 });
 document.addEventListener('change', function(e){
   if(e.target.id === 'fDue') paintDates();
-  if(e.target.id === 'fAt') paintAt();
   if(e.target.id === 'fRepeat'){
     if($('fRepeat').value){
       if(!$('fDue').value) $('fDue').value = todayISO();
@@ -3483,7 +3627,8 @@ document.addEventListener('toggle', function(e){
 }, true);
 document.addEventListener('keydown', function(e){
   if(e.key === 'Escape'){
-    if($('modal').classList.contains('on')) $('mNo').click();
+    if($('picker').classList.contains('on')) $('pkNo').click();
+    else if($('modal').classList.contains('on')) $('mNo').click();
     else if($('exSheet').classList.contains('on')) closeExport();
     else if($('sheet').classList.contains('on')) leaveSheet();
     else closeFilter();

@@ -9,7 +9,7 @@ anything else on your own computer.
 
 - **App name:** Task Desk
 - **App ID:** `com.taskdesk.app`
-- **Version:** 2.8
+- **Version:** 2.9
 - **Minimum Android version:** 6.0 (Marshmallow)
 
 ## Getting the app onto your phone
@@ -19,7 +19,7 @@ Every push builds a fresh APK and attaches it to a release called **Latest APK**
 1. On your phone, open this repository on github.com.
 2. Tap **Releases** in the right-hand column (or add `/releases/latest` to the
    repository address).
-3. Under **Assets**, tap **`task-desk-2.8.apk`** to download it.
+3. Under **Assets**, tap **`task-desk-2.9.apk`** to download it.
 4. Open the downloaded file. Android will ask whether to allow installing apps
    from this source — say yes, then tap **Install**.
 
@@ -72,7 +72,7 @@ The app uses these Android capabilities through Capacitor:
 | Status Bar / Splash Screen | Matching dark chrome, no white flash on launch |
 | Clipboard | The Copy button on the share sheet |
 
-Reminders are scheduled at the time set in Settings (9am unless changed) on a task's due date, at the start of its warning
+Reminders are scheduled at the time set in Settings (9:00 AM unless changed) on a task's due date, at the start of its warning
 window, and when a monitored task is ready for a check-in. They are rescheduled
 automatically whenever a task is added, edited, ticked off or deleted. A task can
 carry its own time for the reminder on its due date. The app asks for Android's
