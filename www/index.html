@@ -108,7 +108,7 @@ p.vs{margin:1px 0 0;color:var(--muted);font-size:14px;line-height:1.25}
 .cr button{text-decoration:underline;text-underline-offset:2px;min-width:30px}
 .cr button:first-child,.cr b:first-child{padding-left:0}
 .cr b{font-weight:700;flex:0 1 auto;min-width:0}
-.cr b span{overflow:hidden;text-overflow:ellipsis}
+.cr b span{line-height:1.6;overflow:hidden;text-overflow:ellipsis}
 .cr>i{font-style:normal;color:var(--muted);flex:none}
 .vh.sub{padding-left:8px;column-gap:4px}
 .vh.sub .cr,.sheet .sh .cr{padding-left:12px}
@@ -370,6 +370,9 @@ body.insettings #tabbar{display:none}
 .tbtn .i{margin-left:auto;color:var(--muted)}
 #picker{position:fixed;inset:0;z-index:85;background:rgba(10,16,22,.55);display:none;align-items:flex-end;justify-content:center}
 #picker.on{display:flex}
+#picker.typing{align-items:flex-start;padding:8vh 14px 0}
+#picker.typing .box{border-radius:22px}
+@media (max-width:350px){#picker .pkd input{width:70px}}
 #picker .box{box-shadow:var(--s3);background:var(--card);border-radius:22px 22px 0 0;max-width:600px;width:100%;max-height:100%;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px calc(16px + env(safe-area-inset-bottom))}
 #picker h4{margin:0;font-size:16px;text-align:center;color:var(--ink-2)}
 .pkd{position:relative;display:flex;align-items:center;justify-content:center;margin:2px 0 10px}
@@ -652,7 +655,7 @@ html[data-theme="dark"] #toast button{color:#0f6b6b}
    All data lives on this device only.
    ========================================================= */
 
-var VERSION = '3.0';
+var VERSION = '3.1';
 var DB_KEY = 'taskdesk_v1';
 
 var QUADS = [
@@ -661,7 +664,7 @@ var QUADS = [
   {k:'q3', n:'Urgent, not important', s:'Urgent',   a:'Delegate it'},
   {k:'q4', n:'Neither', s:'Neither',                 a:'Drop it or park it'}
 ];
-var QMAP = {}; QUADS.forEach(function(q){ QMAP[q.k]=q; });
+var QMAP = Object.create(null); QUADS.forEach(function(q){ QMAP[q.k]=q; });
 
 var FLAGS = [
   {k:'star', n:'Starred'},
@@ -673,7 +676,7 @@ var FLAGS = [
   {k:'sign', n:'Needs my sign-off'},
   {k:'rep', n:'Repeats (old label)'}   /* offered only on tasks that already carry it */
 ];
-var FMAP = {}; FLAGS.forEach(function(f){ FMAP[f.k]=f; });
+var FMAP = Object.create(null); FLAGS.forEach(function(f){ FMAP[f.k]=f; });
 
 /* ---------- storage ----------
    ok always reflects the most recent write. A failed write is retried on the
@@ -868,7 +871,7 @@ function normalisePeople(arr){
   return out;
 }
 function dedupeIds(){
-  var seen = {};
+  var seen = Object.create(null);
   DB.tasks.forEach(function(t){
     if(seen[t.id]) t.id = uid();
     seen[t.id] = 1;
@@ -885,7 +888,7 @@ function sanitiseSettings(){
   s.autoBackup.on = !!s.autoBackup.on;
   if(['every','daily','d3','weekly'].indexOf(s.autoBackup.freq) === -1) s.autoBackup.freq = 'daily';
   if(!s.palette || typeof s.palette !== 'object') s.palette = {id:'ledger', custom:PALETTES.ledger.c.slice()};
-  if(s.palette.id !== 'custom' && !PALETTES[s.palette.id]) s.palette.id = 'ledger';
+  if(s.palette.id !== 'custom' && !(typeof s.palette.id === 'string' && Object.prototype.hasOwnProperty.call(PALETTES, s.palette.id))) s.palette.id = 'ledger';
   var cust = Array.isArray(s.palette.custom) ? s.palette.custom : [];
   s.palette.custom = [0,1,2,3].map(function(i){ return safeHex(cust[i], PALETTES.ledger.c[i]); });
   s.icsNotes = !!s.icsNotes;
@@ -895,7 +898,7 @@ function sanitiseSettings(){
   s.dismiss.keys = (Array.isArray(s.dismiss.keys) ? s.dismiss.keys : []).filter(function(k){
     return okKeys.indexOf(k) > -1;
   });
-  if(!SURFACES[s.surface]) s.surface = 'slate';
+  if(typeof s.surface !== 'string' || !Object.prototype.hasOwnProperty.call(SURFACES, s.surface)) s.surface = 'slate';
   /* settings.texture may still be present in a v1.5-v1.7 backup; it is simply
      ignored now that the feature is gone, and dropped on the next save. */
   if('texture' in s) delete s.texture;
@@ -932,6 +935,11 @@ function fixOrders(){
   return missing.length > 0 || dup;
 }
 function byOrder(a,b){ return a.order - b.order; }
+/* Soonest first, undated last, and the user's own order where dates tie. */
+function byDue(a, b){
+  var x = a.due || '9999', y = b.due || '9999';
+  return x < y ? -1 : x > y ? 1 : byOrder(a, b);
+}
 
 function uid(){
   return 't' + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
@@ -964,7 +972,7 @@ function localDay(stamp){
 function fmtDate(s){
   if(!s) return 'no date';
   var d = parseISO(s);
-  return d.getDate()+' '+MON[d.getMonth()]+' '+String(d.getFullYear()).slice(2);
+  return d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear();
 }
 function fmtLong(s){
   var d = parseISO(s);
@@ -1217,6 +1225,7 @@ function dialMode(m){ PK.mode = m; drawDial(); paintPick(); }
 function dialKeys(on){
   PK.typing = on; PK.bad = '';
   $('pkF').classList.toggle('typing', on);
+  $('picker').classList.toggle('typing', on);
   ['pkH','pkM'].forEach(function(id){
     $(id).classList.toggle('hidden', on); $(id + 'i').classList.toggle('hidden', !on);
   });
@@ -1386,7 +1395,9 @@ function followCrumb(b){
   leaveSheet(then);
 }
 
+var shownDay = '';
 function render(){
+  shownDay = todayISO();
   var td = parseISO(todayISO());
   $('todayLabel').textContent = DAYN[td.getDay()] + ', ' + td.getDate() + ' ' + MONTHS[td.getMonth()];
   var alerts = DB.tasks.filter(function(t){
@@ -1431,6 +1442,9 @@ function flagIco(k, z){
 }
 
 /* ---------- shared row markup ---------- */
+/* Cuts text to length without leaving half an emoji at the end. */
+function cut(v, n){ v = v.slice(0, n); return /[\uD800-\uDBFF]$/.test(v) ? v.slice(0, -1) : v; }
+function many(n, w){ return n + ' ' + w + (n === 1 ? '' : 's'); }
 function days(n){ return n + ' day' + (n === 1 ? '' : 's'); }
 /* The date as somebody would say it. The year appears only when leaving it
    out could mislead. */
@@ -1455,18 +1469,20 @@ function sayCheck(t){
   var n = reviewDueIn(t);
   return n < 0 ? 'Check-in ' + days(-n) + ' late' : n === 0 ? 'Check-in due today' : 'Check-in in ' + days(n);
 }
-function tone(cls, text){ return cls ? '<span class="' + cls + '">' + esc(text) + '</span>' : esc(text); }
+function tone(cls, text){ text = text.replace(/(\d) /g, '$1\u00a0'); return cls ? '<span class="' + cls + '">' + esc(text) + '</span>' : esc(text); }
 function dueTone(t){
   var s = statusOf(t);
   return s === 'overdue' ? 'r' : (s === 'today' || s === 'soon') ? 'a' : '';
 }
 function sayAt(t){ return t.remindAt && t.due >= todayISO() && !t.done ? 'at ' + sayTime(t.remindAt) : ''; }
+/* The dot stays with the words before it, so no line ever starts with one. */
+var DOT = '\u00a0\u00b7 ';
 function metaHTML(t, bits){
   if(sayAt(t)) bits.push(sayAt(t));
   if(t.repeat && !t.done) bits.push('repeats ' + esc(RMAP[t.repeat].s));
   if((t.whos||[]).length) bits.push(esc(whoLabel(t)));
   var fl = t.flags.length ? '<span class="flags">' + t.flags.map(function(f){ return flagIco(f); }).join('') + '</span>' : '';
-  return '<span class="meta">' + bits.join(' \u00b7 ') + fl + '</span>';
+  return '<span class="meta">' + bits.join(DOT) + fl + '</span>';
 }
 function rowShell(t, meta, side){
   var d = esc(t.desc || '(no description)');
@@ -1598,14 +1614,14 @@ function renderDash(){
   /* the whole day in one line, whatever is filtered or put away */
   function count(f){ return DB.tasks.filter(function(t){ return !t.done && f(t); }).length; }
   var od = count(function(t){ return statusOf(t) === 'overdue'; }), td = count(function(t){ return statusOf(t) === 'today'; });
-  var sn = count(function(t){ return statusOf(t) === 'soon'; });
+  var sn = count(function(t){ return statusOf(t) === 'soon' && !(t.monitor && reviewState(t) !== 'ok'); });
   var ck = count(function(t){ return t.monitor && reviewState(t) !== 'ok'; });
   var bits = [];
-  if(td) bits.push(td + ' due today');
-  if(od) bits.push('<b>' + od + ' overdue</b>');
-  if(ck) bits.push((bits.length ? '<i>' : '') + ck + ' to chase' + (bits.length ? '</i>' : ''));
-  if(sn) bits.push('<i>' + sn + ' coming up</i>');
-  $('dashSum').innerHTML = bits.length ? bits.join('<i> \u00b7 </i>') : '<i>Nothing due today</i>';
+  if(td) bits.push(td + '\u00a0due\u00a0today');
+  if(od) bits.push('<b>' + od + '\u00a0overdue</b>');
+  if(ck) bits.push((bits.length ? '<i>' : '') + ck + '\u00a0to\u00a0chase' + (bits.length ? '</i>' : ''));
+  if(sn) bits.push('<i>' + sn + '\u00a0coming\u00a0up</i>');
+  $('dashSum').innerHTML = bits.length ? bits.join('<i>' + DOT + '</i>') : '<i>Nothing due today</i>';
 
   /* Due today sits first: it is the list you are meant to work from.
      Everything below it can be put away for the day. */
@@ -1636,9 +1652,7 @@ function renderDash(){
        screen is in: these tasks often carry no date, so a date sort would be
        meaningless, and it keeps the order set on Watch authoritative here */
     var items = scoped.filter(g.f).sort((prio || g.checkinGroup) ? byOrder : function(a,b){
-      if(a.due && b.due) return a.due < b.due ? -1 : 1;
-      if(a.due) return -1; if(b.due) return 1;
-      return a.quad < b.quad ? -1 : 1;
+      return a.due === b.due && a.quad !== b.quad ? (a.quad < b.quad ? -1 : 1) : byDue(a, b);
     });
     if(!items.length) return;
     if(g.key && isDismissed(g.key)){
@@ -1670,7 +1684,7 @@ function renderDash(){
           'Nothing is lost \u2014 tap a name below to bring a section back.')
       : emptyHTML(
           DB.tasks.length ? 'Nothing here' : 'No tasks yet',
-          DB.tasks.length ? 'Try Everything above, or clear any filter.' : 'Tap the + button below to add your first task.'
+          DB.tasks.length ? (describeFilters(fq, fw) ? 'Clear the filter to see more.' : scope === 'all' ? 'Every task is done. Finished ones are under All.' : 'Tap Everything above to see what is further off.') : 'Tap the + button below to add your first task.'
         );
   }
   if(hidden.length){
@@ -1708,18 +1722,16 @@ function renderMatrix(){
       return true;
     }).sort(function(a,b){
       if(a.done !== b.done) return a.done ? 1 : -1;
-      if(a.due && b.due) return a.due < b.due ? -1 : 1;
-      if(a.due) return -1; if(b.due) return 1;
-      return 0;
+      return byDue(a, b);
     });
     var open = items.filter(function(t){return !t.done;}).length;
     if(items.length) mxGroups.push({name:q.n, items:items});
     var li = items.map(function(t){
       var st = statusOf(t);
       var c = st==='overdue' ? ' od' : (st==='today' ? ' td' : '');
-      var sub = sayDue(t) + (sayAt(t) ? ' ' + sayAt(t) : '') + (whoLabel(t) ? ' \u00b7 ' + whoLabel(t) : '');
+      var sub = sayDue(t) + (sayAt(t) ? ' ' + sayAt(t) : '') + (whoLabel(t) ? DOT + whoLabel(t) : '');
       return '<div class="qitem'+(t.done?' done':'')+'" data-id="'+t.id+'">'
-        + '<button class="tick" data-act="toggle" aria-label="Mark done"><span class="box"></span></button>'
+        + '<button class="tick" data-act="toggle" aria-label="' + (t.done ? 'Mark not done: ' : 'Mark done: ') + esc(t.desc||'(no description)') + '"><span class="box"></span></button>'
         + '<button class="qtxt" data-act="edit">'+esc(t.desc||'(no description)')
         + '<span class="qd'+c+'">'+esc(sub)+'</span></button></div>';
     }).join('');
@@ -1752,9 +1764,9 @@ function renderList(){
     if(st==='open' && t.done) return false;
     if(st==='done' && !t.done) return false;
     if(st==='overdue' && (t.done || statusOf(t)!=='overdue')) return false;
-    if(st==='flagged' && !t.flags.length) return false;
+    if(st==='flagged' && (t.done || !t.flags.length)) return false;
     if(st==='repeating' && (t.done || !(t.repeat || t.flags.indexOf('rep') > -1))) return false;
-    if(st==='mine' && (t.whos || []).length) return false;
+    if(st==='mine' && (t.done || (t.whos || []).length)) return false;
     if(q){
       var hay = (t.desc+' '+whoFull(t)+' '+t.notes).toLowerCase();
       if(hay.indexOf(q) === -1) return false;
@@ -1764,19 +1776,21 @@ function renderList(){
 
   var sortBy = $('sortBy').value;
   var rank = {overdue:0, today:1, soon:2, later:3, nodate:4, done:5};
+  /* ties fall back to something sensible, never to chance */
+  var pos = Object.create(null); DB.tasks.forEach(function(t, n){ pos[t.id] = n; });
+  function text(x, y){ return x.localeCompare(y); }
   items.sort(function(a,b){
     switch(sortBy){
-      case 'manual': return a.order - b.order;
-      case 'due-asc':  return (a.due||'9999') < (b.due||'9999') ? -1 : 1;
-      case 'due-desc': return (a.due||'0000') > (b.due||'0000') ? -1 : 1;
-      case 'created-desc': return a.created > b.created ? -1 : 1;
-      case 'created-asc':  return a.created < b.created ? -1 : 1;
-      case 'quad': return a.quad === b.quad ? ((a.due||'9999') < (b.due||'9999') ? -1 : 1) : (a.quad < b.quad ? -1 : 1);
-      case 'who':  return ((a.whos||[])[0]||'\uffff').localeCompare((b.whos||[])[0]||'\uffff');
-      case 'desc': return a.desc.localeCompare(b.desc);
-      case 'status': return rank[statusOf(a)] - rank[statusOf(b)];
+      case 'due-asc':  return byDue(a, b);
+      case 'due-desc': return a.due === b.due ? byOrder(a, b) : (a.due||'0000') > (b.due||'0000') ? -1 : 1;
+      case 'created-desc': return a.created === b.created ? pos[b.id] - pos[a.id] : a.created > b.created ? -1 : 1;
+      case 'created-asc':  return a.created === b.created ? pos[a.id] - pos[b.id] : a.created < b.created ? -1 : 1;
+      case 'quad': return a.quad === b.quad ? byDue(a, b) : a.quad < b.quad ? -1 : 1;
+      case 'who':  return text((a.whos||[])[0]||'\uffff', (b.whos||[])[0]||'\uffff') || byDue(a, b);
+      case 'desc': return text(a.desc, b.desc) || byDue(a, b);
+      case 'status': return rank[statusOf(a)] - rank[statusOf(b)] || byDue(a, b);
     }
-    return 0;
+    return byOrder(a, b);
   });
 
   $('listSub').textContent = items.length + ' shown, ' + DB.tasks.length + ' saved';
@@ -1787,7 +1801,9 @@ function renderList(){
   $('ordHint').textContent = manual && items.length > 1 ? 'Drag the dots to move a task' : '';
   $('listOut').innerHTML = items.length
     ? rowsHTML(items, {move: manual})
-    : emptyHTML('No matches', DB.tasks.length ? 'Change the filters or clear the search.' : 'Tap the + button to add your first task.');
+    : (!DB.tasks.length ? emptyHTML('No tasks yet', 'Tap the + button below to add your first task.')
+      : describeFilters(fq, fw, st, q) ? emptyHTML('No matches', 'Change the filters or clear the search.')
+      : emptyHTML('No open tasks', 'Everything is done. To see finished tasks, tap Filter and set Status to Done only.'));
 }
 
 /* =========================================================
@@ -1803,14 +1819,14 @@ function setExportModel(title, note, groups){
 function taskLine(t, opts){
   var parts = [];
   parts.push(t.done ? '[x]' : '[ ]');
-  parts.push(t.desc || '(no description)');
+  parts.push((t.desc || '(no description)').replace(/\s*\n\s*/g, ' '));
   var tail = [];
   if(t.due) tail.push('due ' + fmtDate(t.due) + (sayAt(t) ? ' ' + plainSpaces(sayAt(t)) : '') + (statusOf(t)==='overdue' && !t.done ? ' (LATE)' : ''));
   if(t.repeat && !t.done) tail.push('repeats ' + RMAP[t.repeat].s);
   if(t.monitor && !t.done){
     var d = reviewDueIn(t);
-    tail.push(d < 0 ? 'check-in ' + Math.abs(d) + 'd overdue'
-            : d === 0 ? 'check in today' : 'check-in in ' + d + 'd');
+    tail.push(d < 0 ? 'check-in ' + days(-d) + ' late'
+            : d === 0 ? 'check in today' : 'check-in in ' + days(d));
   }
   if(opts.who && (t.whos||[]).length) tail.push('with ' + whoFull(t));
   if(opts.quad) tail.push(QMAP[t.quad].n);
@@ -1830,7 +1846,7 @@ function buildExportText(model, opts){
      block of text sent to somebody else that just reads as a mistake, so each
      task is written once, under the first section it falls in. Its check-in
      state still travels with it on the line beneath. */
-  var n = 0, seen = {};
+  var n = 0, seen = Object.create(null);
   model.groups.forEach(function(g){
     var items = g.items.filter(function(t){
       if(seen[t.id]) return false;
@@ -1852,7 +1868,7 @@ function describeFilters(fq, fw, st, q){
   else if(fq && QMAP[fq]) bits.push(QMAP[fq].n);
   if(fw === '__none') bits.push('not delegated');
   else if(fw) bits.push('for ' + fw);
-  if(st && st !== 'open') bits.push(st === 'all' ? 'open and done' : st);
+  if(st && st !== 'open') bits.push(st === 'all' ? 'open and done' : st === 'mine' ? 'not delegated' : st);
   if(q) bits.push('matching \u201c' + q + '\u201d');
   return bits.length ? 'Filtered: ' + bits.join(', ') : '';
 }
@@ -1860,7 +1876,7 @@ var exportOpts = { who:true, quad:false, notes:false };
 function openExport(){
   var txt = buildExportText(exportModel, exportOpts);
   $('exTitle').textContent = exportModel.title;
-  $('exText').value = txt;
+  $('exText').value = exBuilt = txt;
   $('optWho').classList.toggle('on', exportOpts.who);
   $('optQuad').classList.toggle('on', exportOpts.quad);
   $('optNotes').classList.toggle('on', exportOpts.notes);
@@ -1873,7 +1889,18 @@ function closeExport(){
   $('exSheet').classList.remove('on');
   document.body.style.overflow = '';
 }
-function refreshExport(){ $('exText').value = buildExportText(exportModel, exportOpts); }
+/* The switches rebuild the text, which would throw away anything typed into it. */
+var exBuilt = '';
+function flipExport(key, b){
+  function go(){
+    exportOpts[key] = !exportOpts[key];
+    b.classList.toggle('on', exportOpts[key]);
+    $('exText').value = exBuilt = buildExportText(exportModel, exportOpts);
+  }
+  if($('exText').value === exBuilt){ go(); return; }
+  ask({title:'Start the text again?', text:'This rebuilds the list, so the changes you typed will be lost.', yes:'Rebuild', no:'Keep my changes'})
+    .then(function(v){ if(v) go(); });
+}
 
 /* ---------- monitoring screen ---------- */
 function renderWatch(){
@@ -1904,13 +1931,13 @@ function renderWatch(){
   });
   setExportModel('Monitored tasks', describeFilters('', fw), exGroups);
   paintFilter('watch', describeFilters('', fw));
-  $('watchOut').innerHTML = total ? out : emptyHTML(
+  $('watchOut').innerHTML = total ? out : fw ? emptyHTML('Nothing here', 'Clear the filter to see everything you are watching.') : emptyHTML(
     'Nothing being monitored',
     'Open a task, tap More options and switch on “Monitor this one”. It stays here until it is done.');
   var live = pool.filter(function(t){ return !t.done; }).length;
   var due = pool.filter(function(t){ return !t.done && reviewState(t) !== 'ok'; }).length;
   $('watchSub').textContent = live + ' monitored'
-    + (due ? ' \u00b7 ' + due + ' to chase' : ' \u00b7 all up to date');
+    + (due ? ' \u00b7 ' + due + ' to chase' : live ? ' \u00b7 all up to date' : '');
 }
 function watchRowHTML(t){
   var st = reviewState(t), bits = [];
@@ -2182,9 +2209,11 @@ function paintAt(){
   $('fAtClear').classList.toggle('hidden', !at);
   $('fAtClear').textContent = 'Use ' + sayTime();
   $('fAtBtn').innerHTML = timeFace(at || DB.settings.remindAt, at ? '' : 'usual');
-  $('fAtOn').classList.toggle('hidden', !NATIVE || on);
+  $('fAtOn').classList.toggle('hidden', !NATIVE || (on && notifOK !== false));
+  $('fAtOn').textContent = on ? 'Allow notifications' : 'Switch reminders on';
   if(!due) return;
   if(!on) h = 'Reminders are switched off, so nothing will arrive.';
+  else if(notifOK === false) h = 'Android is blocking Task Desk\u2019s notifications, so nothing will arrive.';
   else if(due < todayISO()) h = 'The due date has passed. The daily summary keeps listing it until it is ticked off.';
   else if(remindTime(due, at).getTime() <= Date.now()) h = (at ? 'That time' : 'Your usual time, ' + sayTime() + ',') + ' has already passed today. Pick a later one to be reminded today.';
   else h = 'It will arrive ' + arriveDay(due) + (due === addDaysISO(todayISO(), 1) ? ',' : '') + ' at ' + sayTime(at) + (at ? '.' : ', your usual time.');
@@ -2274,7 +2303,7 @@ function openSheet(id){
     $('bTop').onclick = function(){ if(!keepEdits()) return; closeSheet(); sendTo(t.id, 'top'); };
     $('bBot').onclick = function(){ if(!keepEdits()) return; closeSheet(); sendTo(t.id, 'bottom'); };
     $('bDel').onclick = function(){
-      ask({title:'Delete task?', text:(t.repeat && !t.done ? 'This also stops it repeating. ' : '') + 'This removes it permanently. Export a backup first if you may need it.', yes:'Delete', danger:true})
+      ask({title:'Delete task?', text:(t.repeat && !t.done ? 'This also stops it repeating. ' : '') + 'This removes it permanently. It cannot be brought back unless it is in a backup.', yes:'Delete', danger:true})
         .then(function(v){
           if(!v) return;
           DB.tasks = DB.tasks.filter(function(x){ return x.id !== t.id; });
@@ -2351,8 +2380,8 @@ function saveSheet(){
   save(); closeSheet(); render();
   var msg = isNew ? 'Task saved' : 'Task updated';
   if(t.due && diffDays(t.created, t.due) < 0) msg += ' \u2014 note the due date is before the created date';
-  else if(isNew && view === 'dash' && !document.querySelector('#dashOut .row[data-id="' + t.id + '"]'))
-    msg += ' \u2014 not in this view, find it under All';
+  else if(isNew && !document.querySelector('.view.on [data-id="' + t.id + '"]'))
+    msg += view === 'list' ? ' \u2014 hidden by the filter or search' : ' \u2014 not in this view, find it under All';
   toast(msg);
   if(t.remindAt && DB.settings.notify) offerExact();
 }
@@ -2456,7 +2485,7 @@ function renderSettings(){
     + '<div class="k" style="margin-top:6px">Your tasks live only on this phone. Send yourself a copy now and then.</div>'
     + '<button class="btn" id="bExpHome">Send a backup</button></div>'
     + '<div class="card">' + setRow('backup', 'save', 'Backup and restore', ab.on ? 'Automatic, ' + (freqLabel[ab.freq] || 'once a day') : 'Automatic backup is off')
-    + setRow('remind', 'bell', 'Reminders', s.notify ? 'On, ' + sayTime() : 'Off')
+    + setRow('remind', 'bell', 'Reminders', !s.notify ? 'Off' : notifOK === false ? 'Blocked by Android' : 'On, ' + sayTime())
     + setRow('people', 'people', 'People', names ? names + ' name' + (names === 1 ? '' : 's') : 'No names yet')
     + setRow('look', 'paint', 'Appearance', (s.theme === 'dark' ? 'Dark' : 'Light') + ', '
         + (PALETTES[s.palette.id] ? PALETTES[s.palette.id].n.replace(' (default)', '') : 'custom') + ' colours')
@@ -2479,7 +2508,10 @@ function renderSettings(){
       + '<p class="note">These stay inside Task Desk, where no other app can read them. The newest 10 are kept. Uninstalling the app deletes them.</p>')
     + (NATIVE ? panel('Copies kept in the app', backupListHTML()) : ''));
 
-  page('remind', panel('', swRow('bNotif', 'Reminders', s.notify ? 'On' : 'Off', s.notify)
+  page('remind', (s.notify && notifOK === false ? '<div class="alert"><div class="h">Android is blocking these</div>'
+      + '<div class="d">Notifications are switched off for Task Desk, so no reminder can arrive.</div>'
+      + '<button class="btn ghost sm" id="bNotifFix" style="margin-top:10px">Allow notifications</button></div>' : '')
+      + panel('', swRow('bNotif', 'Reminders', s.notify ? 'On' : 'Off', s.notify)
       + '<div class="f"><div class="lab">Time of day</div><button type="button" class="tbtn" id="setRemindAt">' + timeFace(s.remindAt, '') + '</button>'
       + '<div class="hint">A task can have its own time instead: set it on the task form.</div></div>'
       + (exactOK === true ? '<div class="kv"><span>Arrive on time</span><span>Allowed</span></div>'
@@ -2491,14 +2523,14 @@ function renderSettings(){
       + '<input type="number" id="setRemind" min="0" max="365" value="' + s.remindDays + '">'
       + '<div class="hint">You can change it on any single task.</div></div>'));
 
-  page('people', panel('', '<p class="note">These names appear under \u201cWho is doing it\u201d on the task form.</p><ul class="people">'
+  page('people', panel('', '<p class="note">These names appear under \u201cWho is doing it\u201d on the task form.</p><button class="btn full" id="bAddP" style="margin-bottom:12px">Add a name</button><ul class="people">'
     + (names ? DB.people.map(function(p, i){
         var c = DB.tasks.filter(function(t){ return hasWho(t, p); }).length;
         return '<li><span>' + esc(p) + '</span><span class="cnt">' + c + ' task' + (c === 1 ? '' : 's') + '</span>'
           + '<div class="acts"><button class="btn ghost sm" data-ren="' + i + '">Rename</button>'
           + '<button class="btn ghost sm" data-rem="' + i + '">Remove</button></div></li>';
       }).join('') : '<li><span class="cnt">No names added yet</span></li>')
-    + '</ul><button class="btn full" id="bAddP">Add a name</button>'));
+    + '</ul>'));
 
   var pal = s.palette, curCols = paletteColors(), dark = s.theme === 'dark';
   var surf = Object.keys(SURFACES).map(function(sid){
@@ -2555,13 +2587,22 @@ function guideHTML(){
 
   + '<details class="guide"><summary>How the warnings work</summary><div class="gc">'
   + '<p>Each task carries its own warning window. If you set 3 days, the task starts appearing in the warning list three days before it is due, stays there on the due date, and moves to Overdue the day after.</p>'
-  + '<p>The number on the Today tab adds up everything overdue, due today, inside its warning window, or waiting for a check-in. The line at the top of Today gives the same thing in words.</p>'
-  + '<p>Switch on <b>Reminders</b> in Settings and Task Desk tells you on the day a task is due, and again when its warning window opens. While anything is late you also get one summary a day. You choose the usual time of day in the same place, and any task with a date can have its own under <b>Remind me at</b>. A task\u2019s own time is for the reminder on its due date; early warnings, check-ins and the summary keep to the usual one. They arrive with the app closed, though the daily summary stops if you have not opened Task Desk for two weeks. If you would rather the reminding happened in your calendar, open a task and tap “Add to phone calendar”, or send all your due dates across at once from Settings.</p>'
+  + '<p>The number on the Today tab counts every task that is overdue, due today, inside its warning window, or waiting for a check-in. The line at the top of Today gives the same thing in words. A task that is both late and waiting for a check-in is one task in the number, but is named under both in the line.</p>'
+  + '</div></details>'
+
+  + '<details class="guide"><summary>Reminders and setting a time</summary><div class="gc">'
+  + '<p>Go to Settings \u2192 Reminders and switch them on. Task Desk then tells you:</p>'
+  + '<ul><li>on the day a task is due;</li><li>when its warning window opens;</li><li>when a monitored task is ready for a check-in;</li><li>once a day, in one summary, while anything is late.</li></ul>'
+  + '<p>They all come at the <b>Time of day</b> set on that page. A task with a date can have its own under <b>Remind me at</b> on the task form. That time is used for the reminder on its due date only; the others keep to the usual one.</p>'
+  + '<p>Tap a time to open the clock. Choose the hour, then the minutes: tap a number, or drag the round knob to reach any minute. AM and PM are in the middle. Tap the big figures to go back to the hour, or the small keyboard to type the time instead.</p>'
+  + '<p>Reminders arrive with the app closed. Android may hold them back a few minutes to save battery, unless you allow Alarms &amp; reminders for Task Desk: if there is a <b>Make them arrive on time</b> button on the Reminders page, tap it. The daily summary stops if you have not opened Task Desk for two weeks.</p>'
+  + '<p>If nothing arrives, look at the Reminders page. It says so if Android is blocking them.</p>'
+  + '<p>If you would rather your calendar did the reminding, open a task and tap \u201cAdd to phone calendar\u201d, or go to Settings \u2192 Calendar and Excel to send all your due dates across at once.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Deciding what to do first</summary><div class="gc">'
   + '<p>When a lot of things land on the same day, the four urgency boxes stop being enough and you need a running order. Today opens in <b>My own order</b>: the task at the top of each group is the one to do first.</p>'
-  + '<p>Press the six dots on the right of a task and drag it up or down. Hold it near the top or bottom of the screen and the list scrolls along. The order you set holds everywhere: filter to one person or one urgency box and the sequence inside stays exactly as you arranged it.</p>'
+  + '<p>Press the six dots on the right of a task and drag it up or down. Hold it near the top or bottom of the screen and the list scrolls along. The order is shared by Today, Watch and All: filter to one person or one urgency box and the sequence inside stays as you arranged it. Matrix is the exception. It always puts the soonest date first.</p>'
   + '<p>To move something a long way, open it and use Move to top or Move to bottom.</p>'
   + '<p>The Filter button, three lines at the top right, switches Today to <b>Date order</b> and back. On the All screen the dots appear whenever the order is \u201cMy own order\u201d.</p>'
   + '</div></details>'
@@ -2585,9 +2626,9 @@ function guideHTML(){
   + '<p>The small blue line at the top of each screen shows where you are, like a folder address: Home \u203a Settings \u203a People. Tap any part of it to go back there. Home is Today.</p>'
   + '<p><b>Today</b> opens on what needs attention now. The three buttons at the top widen it to the next seven days or to everything you have saved.</p>'
   + '<p><b>Matrix</b> shows the four boxes side by side. Tap a box heading to open that box full width; tap \u201cAll four\u201d to come back.</p>'
-  + '<p><b>All</b> is the complete register with search and nine sort orders, including your own manual sequence.</p>'
+  + '<p><b>All</b> is the complete register with search and nine sort orders, including your own order.</p>'
   + '<p>Tasks with no due date have their own section at the foot of Today, below the dated work. Tap its \u00d7 to put it away for the day.</p>'
-  + '<p>The same buttons sit at the top right of every screen: Filter, Share and Settings. When a filter is on, a coloured bar says so and lets you clear it.</p>'
+  + '<p>The same buttons sit at the top right of the four main screens: Filter, Share and Settings. When a filter is on, a coloured bar says so and lets you clear it.</p>'
   + '<p>On Today each section sits in its own box. Overdue is shaded pink and check-ins are shaded blue. The colour of the circle beside a task is its urgency box: the same four colours as the matrix. Red dates are late, amber dates are today or coming up.</p>'
   + '</div></details>'
 
@@ -2602,13 +2643,14 @@ function guideHTML(){
   + '<li>Only one is open at a time. If you miss a few, ticking it off jumps to the next date that is not already past.</li>'
   + '<li>Ticked by mistake? Tap Undo, or untick it later, and the new one is taken away again, unless you have already changed it.</li>'
   + '<li>A task for the 31st uses the last day of shorter months.</li>'
+  + '<li>If it has its own reminder time, the next one keeps it. The next one\u2019s reminder is set when you tick this one off.</li>'
   + '<li>To stop, open the task and set Repeat to \u201cDoes not repeat\u201d, or delete it.</li></ul>'
   + '<p>To see them all, go to All, tap Filter and set Status to Repeating only. Tasks with the old Repeats label are listed there too: open each one and choose how often.</p>'
   + '<p>Sending a repeating task to the phone calendar sends its current date only.</p></div></details>'
 
   + '<details class="guide"><summary>Auto-backup on exit — how it really works</summary><div class="gc">'
   + '<p>Turn this on in Settings \u2192 Backup and restore and Task Desk saves a backup by itself whenever you leave the app, no more often than the interval you pick.</p>'
-  + '<p>These are kept in Task Desk’s own private storage, not in a shared folder, so nothing else on the phone can read them. They are listed under <b>Backup and restore</b> with the date and time each was taken, and each has Restore, Send and Delete beside it.</p>'
+  + '<p>These are kept in Task Desk’s own private storage, not in a shared folder, so nothing else on the phone can read them. The newest 10 are kept, listed under <b>Backup and restore</b> with the date and time each was taken, and each has Restore, Send and Delete beside it.</p>'
   + '<p>One honest limit: it cannot run on a schedule while the app is fully closed — only the act of leaving triggers the check. If Android shuts the app down in the background rather than you leaving it normally, that one save may be missed, and the next time you leave will catch up.</p>'
   + '<p><b>The thing to remember:</b> these backups live inside the app, so uninstalling Task Desk deletes them too. Use <b>Send</b> now and then to put a copy somewhere else — your email, Drive, or wherever you keep things.</p>'
   + '</div></details>'
@@ -2622,17 +2664,18 @@ function guideHTML(){
 
   + '<details class="guide"><summary>Sharing a task between several people</summary><div class="gc">'
   + '<p>On the task form, \u201cWho is doing it\u201d is a row of names. Tap as many as the job needs, which is useful when a team gets put together for one job. Tap a name again to take that person off. <b>Me</b> clears the lot and leaves the task with you.</p>'
+  + '<p>With a long People list, only the six you give the most tasks to are shown. Tap <b>Show all</b> for the rest. Anyone already on the task always shows.</p>'
   + '<p><b>Add a name</b> on that row adds someone to your People list and puts them on the task in one step, so you do not have to break off and go to Settings mid-entry.</p>'
   + '<p>Lists stay readable by showing one or two names in full and \u201cDr Rao +2\u201d beyond that; the full list is in the task itself and in anything you share as text. Filtering by a person finds every task they are on, shared or not.</p>'
-  + '<p>Removing someone in Settings takes them off their tasks but leaves everyone else in place, and never deletes a task.</p>'
+  + '<p>Removing someone in Settings takes them off their tasks but leaves everyone else in place, and never deletes a task. Renaming someone changes the name on their tasks too, and renaming to a name already on the list combines the two.</p>'
   + '</div></details>'
 
   + '<details class="guide"><summary>Monitoring open-ended work</summary><div class="gc">'
   + '<p>Some work has no deadline but still cannot be forgotten \u2014 a file with another department, a vendor who owes a reply, a case that needs chasing until it closes. Open any task, tap More options and switch on <b>Monitor this one</b>, then set how often you want to be prodded about it.</p>'
   + '<p>Monitored tasks live on the <b>Watch</b> screen and stay there until you mark them done, whether or not they ever had a completion date. When a check-in falls due they also appear on Today under \u201cNeeds a check-in\u201d and are counted in the number on the Today tab.</p>'
-  + '<p>A deadline and a check-in are separate things, so a monitored task that is also due today appears twice on Today: once under Due today, once under Needs a check-in. That is deliberate \u2014 it is both a job for today and something to chase, and each list should be complete on its own. The deadline row also says the check-in is due, so the repeat reads as intended. Tasks due further off are not repeated; the check-in section alone covers those. Text you share lists each task once whatever the screen shows.</p>'
+  + '<p>A deadline and a check-in are separate things, so a monitored task that is also due today or overdue can appear twice on Today: once under its date, once under Needs a check-in. That is deliberate \u2014 it is both a job for today and something to chase, and each list should be complete on its own. The deadline row also says the check-in is due, so the repeat reads as intended. Tasks due later than today are not repeated; the check-in section alone covers those. Text you share lists each task once whatever the screen shows.</p>'
   + '<p>The two screens do different jobs. <b>Today</b> is where you act: <b>Check in</b> means \u201cI have chased this today\u201d and resets the clock without closing the task. <b>Watch</b> is where you arrange: drag the dots to set the order, and because that order is shared, moving something up on Watch moves it up on Today as well.</p>'
-  + '<p>You can also chase a task from inside it \u2014 open any monitored task and use <b>Checked in today</b>. That is the way to do it for a task whose deadline has already passed, since those sit under Overdue on Today rather than in the check-in group.</p>'
+  + '<p>You can also chase a task from inside it \u2014 open any monitored task and use <b>Checked in today</b>. It works even before the check-in is due.</p>'
   + '<p>For a task never checked, the first check-in is counted from the date it was created. The form shows the exact day.</p>'
   + '</div></details>'
 
@@ -2645,17 +2688,21 @@ function guideHTML(){
   + '<details class="guide"><summary>Colours</summary><div class="gc">'
   + '<p>Settings \u2192 Appearance has dark mode and a background tint, with a strength control if you want it barely there or quite pronounced.</p>'
   + '<p>Urgency colours, on the same page, changes the four colours across every screen at once. Six ready-made sets are there, or pick Custom and set each of the four yourself.</p>'
-  + '<p>You choose one strong colour per box; the pale pastel fill behind it is worked out from that automatically, and worked out again separately for dark mode, so a colour picked once stays readable in both.</p>'
+  + '<p>You choose one strong colour per box; the pale pastel fill behind it is worked out from that automatically, and worked out again separately for dark mode, so a colour picked once stays readable in both. If a colour is too pale or too dark for words, Task Desk shifts it just enough to be read.</p>'
   + '<p>Flag icons keep their own fixed colours and are not affected by the palette — a red sign-off flag stays red whichever set you choose.</p>'
   + '</div></details>'
 
-
+  + '<details class="guide"><summary>Clearing out tasks</summary><div class="gc">'
+  + '<p>To delete one task, open it and use the red button at the foot of the form. It is gone for good unless it is in a backup.</p>'
+  + '<p>Done tasks are kept until you remove them. Settings \u2192 Clear out tasks deletes the ones you finished more than 90 days ago. <b>Erase everything</b>, on the same page, wipes every task, name and setting, and the backups kept inside the app. It asks you to type ERASE first.</p>'
+  + '</div></details>'
 
   + '<details class="guide"><summary>Where your data can travel</summary><div class="gc">'
-  + '<p>Task Desk itself never sends anything anywhere — it has no network code in it at all. There are exactly three ways information can leave, and all three are things you trigger by hand:</p>'
+  + '<p>Task Desk itself never sends anything anywhere — it has no network code in it at all. Information leaves only when you send it yourself, in one of these ways:</p>'
   + '<ul><li><b>Backups and CSV</b> are plain readable text. Automatic backups stay in Task Desk’s private storage where nothing else can reach them, but the moment you use Save or Send you choose where the file goes — and once it is in email or Drive it is out of this app’s hands. If the task list carries names or anything sensitive, pick that destination with care.</li>'
-  + '<li><b>Calendar entries</b> are the big one. Anything you add to the phone calendar leaves this app permanently, and most phone calendars sync to a Google or Microsoft account. Task titles and delegate names always go across; notes are excluded unless you switch them on under Calendar and Excel.</li>'
-  + '<li><b>Reminders</b> are produced by your phone itself and go nowhere. Their text can appear on the lock screen, so a task title may be readable without unlocking.</li></ul>'
+  + '<li><b>Lists you share or copy</b> go wherever you paste or send them. Read the text first: you can trim it before it goes.</li>'
+  + '<li><b>Calendar entries</b> are the big one. Anything you add to the phone calendar leaves this app permanently, and most phone calendars sync to a Google or Microsoft account. Task titles and delegate names always go across; notes are excluded unless you switch them on under Calendar and Excel.</li></ul>'
+  + '<p><b>Reminders</b> are produced by your phone itself and go nowhere. Their text can appear on the lock screen, so a task title may be readable without unlocking.</p>'
   + '</div></details>';
 }
 
@@ -2745,15 +2792,22 @@ function exportCSV(){
 function icsEsc(s){
   return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
 }
+/* A calendar line may hold 75 bytes, and one letter of Hindi is three. */
 function fold(line){
-  if(line.length <= 73) return line;
-  var out = line.slice(0,73), rest = line.slice(73);
-  while(rest.length > 72){ out += '\r\n ' + rest.slice(0,72); rest = rest.slice(72); }
-  return out + '\r\n ' + rest;
+  var out = '', used = 0;
+  Array.from(line).forEach(function(ch){
+    var c = ch.codePointAt(0), n = c < 128 ? 1 : c < 2048 ? 2 : c < 65536 ? 3 : 4;
+    if(used + n > 73){ out += '\r\n '; used = 1; }
+    out += ch; used += n;
+  });
+  return out;
 }
 function exportICS(list){
   var dated = list.filter(function(t){ return t.due && !t.done; });
-  if(!dated.length){ toast('No open task has a due date to send'); return; }
+  if(!dated.length){
+    toast(list.length === 1 && editingId ? (list[0].done ? 'This task is already done' : 'Give this task a date first') : 'No open task has a due date to send');
+    return;
+  }
   var now = new Date();
   var dtstamp = now.getUTCFullYear()+pad(now.getUTCMonth()+1)+pad(now.getUTCDate())+'T'
               + pad(now.getUTCHours())+pad(now.getUTCMinutes())+pad(now.getUTCSeconds())+'Z';
@@ -2769,7 +2823,7 @@ function exportICS(list){
     L.push('DTSTAMP:'+dtstamp);
     L.push('DTSTART;VALUE=DATE:'+d0);
     L.push('DTEND;VALUE=DATE:'+d1);
-    L.push(fold('SUMMARY:'+icsEsc('Task due: '+t.desc.slice(0,120))));
+    L.push(fold('SUMMARY:'+icsEsc('Task due: '+cut(t.desc, 120))));
     /* Calendar entries leave this app entirely: once imported they live in
        the phone's calendar, which for most people syncs to a cloud account.
        Notes are the most sensitive field, so they are opt-in only.        */
@@ -2779,10 +2833,10 @@ function exportICS(list){
     L.push('TRANSP:TRANSPARENT');
     if(t.remind > 0){
       L.push('BEGIN:VALARM','TRIGGER:-PT'+(t.remind * 1440 - mins)+'M','ACTION:DISPLAY',
-             fold('DESCRIPTION:'+icsEsc('Coming up in '+t.remind+' day(s): '+t.desc.slice(0,90))),'END:VALARM');
+             fold('DESCRIPTION:'+icsEsc('Due in '+days(t.remind)+': '+cut(t.desc, 90))),'END:VALARM');
     }
     L.push('BEGIN:VALARM','TRIGGER:PT'+(t.remindAt ? minsOf(t.remindAt) : mins)+'M','ACTION:DISPLAY',
-           fold('DESCRIPTION:'+icsEsc('Due today: '+t.desc.slice(0,90))),'END:VALARM');
+           fold('DESCRIPTION:'+icsEsc('Due today: '+cut(t.desc, 90))),'END:VALARM');
     L.push('END:VEVENT');
   });
   L.push('END:VCALENDAR');
@@ -2812,7 +2866,7 @@ function applyBackupData(raw){
     catch(e){ toast('That file is not a Task Desk backup'); return; }
     if(!d || !Array.isArray(d.tasks)){ toast('That file has no tasks in it'); return; }
     ask({
-      title: 'Restore ' + d.tasks.length + ' tasks',
+      title: 'Restore ' + many(d.tasks.length, 'task'),
       text: 'Type MERGE to add them to what you already have, or REPLACE to wipe this device and use the file instead.',
       input: true, placeholder: 'MERGE or REPLACE', yes: 'Restore'
     }).then(function(v){
@@ -2821,7 +2875,7 @@ function applyBackupData(raw){
       if(v === 'REPLACE'){
         safetyCopy().then(function(ok){ if(ok) replaceAll(); });
       } else if(v === 'MERGE'){
-        var have = {}; DB.tasks.forEach(function(t){ have[t.id] = t; });
+        var have = Object.create(null); DB.tasks.forEach(function(t){ have[t.id] = t; });
         var added = 0, updated = 0;
         d.tasks.map(normalise).forEach(function(t){
           if(have[t.id]){
@@ -2842,14 +2896,16 @@ function applyBackupData(raw){
     function replaceAll(){
       DB.tasks = d.tasks.map(normalise);
       DB.people = Array.isArray(d.people) ? normalisePeople(d.people) : DB.people;
+      var asked = DB.settings.askedExact;
       if(d.settings) for(var k in d.settings) DB.settings[k] = d.settings[k];
+      DB.settings.askedExact = asked;      /* a fact about this phone, not about the file */
       dedupeIds(); sanitiseSettings(); fixOrders();
       save(); applyTheme(); render();
-      toast('Restored ' + DB.tasks.length + ' tasks');
+      toast('Restored ' + many(DB.tasks.length, 'task'));
       /* The file may say reminders are on when this phone has never been
          asked, so ask now rather than showing On and staying silent. */
       if(NATIVE && DB.settings.notify) askReminderPermission().then(function(ok){
-        if(ok) return;
+        if(ok) return offerExact();
         DB.settings.notify = false; save(); render();
         toast('Restored, but Android has notifications off for Task Desk, so reminders are off');
       });
@@ -2934,7 +2990,7 @@ function wireSettings(){
   });
 
   $('bAddP').onclick = function(){
-    ask({title:'Add a name', text:'This name appears in the “Delegated to” list.', input:true, placeholder:'e.g. Dr Sharma', yes:'Add'})
+    ask({title:'Add a name', text:'This name appears under “Who is doing it” on the task form.', input:true, placeholder:'e.g. Dr Sharma', yes:'Add'})
       .then(function(v){
         if(!v) return;
         if(knownName(v)){ toast(knownName(v) + ' is already on the list'); return; }
@@ -2981,7 +3037,7 @@ function wireSettings(){
         var c = DB.tasks.filter(function(t){ return hasWho(t, nm); }).length;
         ask({
           title:'Remove ' + nm + '?',
-          text: c ? c + ' task(s) mention this person. They are taken off those tasks; anyone else sharing a task stays on it, and no task is deleted.' : 'The name is removed from the list.',
+          text: c ? (c === 1 ? 'One task names' : c + ' tasks name') + ' this person. The name comes off; anyone else sharing a task stays on it, and no task is deleted.' : 'The name is removed from the list.',
           yes:'Remove', danger:true
         }).then(function(v){
           if(!v) return;
@@ -2997,9 +3053,10 @@ function wireSettings(){
     })(rems[j]);
   }
 
+  if($('bNotifFix')) $('bNotifFix').onclick = remindersOn;
   if($('bExact')) $('bExact').onclick = openExact;
   $('setRemindAt').onclick = function(){
-    pickTime('Reminder time', DB.settings.remindAt, function(){ return 'For every task without its own time'; }).then(function(v){
+    pickTime('Reminder time', DB.settings.remindAt, function(){ return 'For every reminder, unless a task has its own time'; }).then(function(v){
       if(!v || v === DB.settings.remindAt) return;
       DB.settings.remindAt = v;
       save(); renderSettings();
@@ -3009,7 +3066,10 @@ function wireSettings(){
   $('setRemind').onchange = function(){
     var n = parseInt(this.value, 10);
     if(isNaN(n) || n < 0) n = 0;
-    DB.settings.remindDays = n; save(); toast('Default warning window: ' + n + ' day(s)');
+    if(n > 365) n = 365;
+    this.value = n;
+    DB.settings.remindDays = n; save();
+    toast(n ? 'New tasks will warn you ' + days(n) + ' ahead' : 'New tasks will have no early warning');
   };
   var icsN = $('bIcsNotes');
   if(icsN){
@@ -3093,7 +3153,7 @@ function wireSettings(){
   $('bNotif').onclick = function(){
     if(DB.settings.notify){
       DB.settings.notify = false; save(); renderSettings();
-      cancelAllReminders();
+      scheduleReminders();      /* with reminders off, this only clears them */
       toast('Reminders off');
       return;
     }
@@ -3102,12 +3162,12 @@ function wireSettings(){
   $('bPurge').onclick = function(){
     var cut = addDaysISO(todayISO(), -90);
     var old = DB.tasks.filter(function(t){ return t.done && t.doneAt && localDay(t.doneAt) < cut; });
-    if(!old.length){ toast('Nothing old enough to clear'); return; }
-    ask({title:'Clear ' + old.length + ' task(s)?', text:'Only tasks completed more than 90 days ago are removed.', yes:'Clear', danger:true})
+    if(!old.length){ toast('Nothing finished more than 90 days ago'); return; }
+    ask({title:'Delete ' + many(old.length, 'old task') + '?', text:'Only tasks completed more than 90 days ago are removed.', yes:'Delete', danger:true})
       .then(function(v){
         if(!v) return;
         DB.tasks = DB.tasks.filter(function(t){ return !(t.done && t.doneAt && localDay(t.doneAt) < cut); });
-        save(); renderSettings(); toast('Cleared ' + old.length);
+        save(); renderSettings(); toast(many(old.length, 'task') + ' deleted');
       });
   };
   $('bWipe').onclick = function(){
@@ -3118,7 +3178,7 @@ function wireSettings(){
         DB = blankDB(); save(); applyTheme(); render();
         eraseFiles().then(function(left){
           backupCache = null; render();
-          toast(left ? 'Tasks erased, but ' + left + ' backup(s) could not be deleted' : 'Everything erased');
+          toast(left ? 'Tasks erased, but ' + many(left, 'backup') + ' could not be deleted' : 'Everything erased');
         });
       });
   };
@@ -3192,15 +3252,28 @@ function applySurface(){
   var s = DB.settings, root = document.documentElement;
   var c = surfaceCols(SURFACES[s.surface] ? s.surface : 'slate', s.theme === 'dark', s.surfaceStrength);
   Object.keys(c).forEach(function(k){ root.style.setProperty('--' + k, c[k]); });
+  applyPalette();      /* its colours are checked against the boxes just set */
 }
+/* How far apart two colours are, as the accessibility rules count it. */
+function contrast(a, b){
+  var l = [a, b].map(function(h){
+    var c = hexToRgb(h).map(function(v){ v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  });
+  return (Math.max(l[0], l[1]) + 0.05) / (Math.min(l[0], l[1]) + 0.05);
+}
+/* The colours are used for words as well as circles, so one too close to what
+   it sits on is moved just far enough to be read. */
 function applyPalette(){
-  var cols = paletteColors();
-  var dark = DB.settings.theme === 'dark';
+  var cols = paletteColors(), s = DB.settings, dark = s.theme === 'dark';
+  var card = surfaceCols(s.surface, dark, s.surfaceStrength).card;
   var root = document.documentElement;
   for(var i=0;i<4;i++){
     var hex = cols[i];
     var accent = dark ? mixHex(hex, '#ffffff', 0.42) : hex;
     var soft   = dark ? mixHex(hex, '#0b131b', 0.80) : mixHex(hex, '#ffffff', 0.88);
+    for(var k = 1, base = accent; k <= 20 && Math.min(contrast(accent, soft), contrast(accent, card)) < 4.5; k++)
+      accent = mixHex(base, dark ? '#ffffff' : '#000000', k * 0.05);
     root.style.setProperty('--q'+(i+1), accent);
     root.style.setProperty('--q'+(i+1)+'s', soft);
   }
@@ -3208,7 +3281,6 @@ function applyPalette(){
 function applyTheme(){
   document.documentElement.setAttribute('data-theme', DB.settings.theme === 'dark' ? 'dark' : 'light');
   applySurface();
-  applyPalette();
 }
 
 /* =========================================================
@@ -3321,7 +3393,7 @@ function shareText(title, text){
 }
 
 /* ---------- reminders that fire with the app closed ---------- */
-var MAX_SCHEDULED = 60;
+var MAX_SCHEDULED = 150;
 var SUMMARY_DAYS = 14;
 
 function hashId(str){
@@ -3342,7 +3414,7 @@ function plannedReminders(){
   var out = [], now = Date.now();
   DB.tasks.forEach(function(t){
     if(t.done) return;
-    var label = (t.desc || 'Task').slice(0, 120);
+    var label = cut(t.desc || 'Task', 120);
     if(t.due){
       var dueAt = remindTime(t.due, t.remindAt);
       if(dueAt && dueAt.getTime() > now)
@@ -3379,7 +3451,7 @@ function plannedReminders(){
     if(late.length) bits.push(late.length + ' overdue');
     if(chk.length) bits.push(chk.length + ' check-in' + (chk.length === 1 ? '' : 's') + ' late');
     late.sort(function(a, b){ return a.due < b.due ? -1 : 1; });
-    var names = late.concat(chk).map(function(t){ return (t.desc || 'Task').slice(0, 60); });
+    var names = late.concat(chk).map(function(t){ return cut(t.desc || 'Task', 60); });
     out.push({ at: at, id: hashId('summary|' + day), title: bits.join(', '),
                body: names.slice(0, 3).join('; ') + (names.length > 3 ? '; and ' + (names.length - 3) + ' more' : '') });
   }
@@ -3394,10 +3466,14 @@ function cancelAllReminders(){
     return pend.length ? LN.cancel({ notifications: pend }) : null;
   })['catch'](function(){});
 }
+/* One run at a time: two overlapping would let the older list land last. */
+var schedBusy = false, schedAgain = false;
 function scheduleReminders(){
   if(!NATIVE) return;
   var LN = plug('LocalNotifications');
   if(!LN) return;
+  if(schedBusy){ schedAgain = true; return; }
+  schedBusy = true;
   cancelAllReminders().then(function(){
     if(!DB.settings.notify) return null;
     var list = plannedReminders();
@@ -3413,7 +3489,10 @@ function scheduleReminders(){
         };
       })
     });
-  })['catch'](function(){});
+  })['catch'](function(){}).then(function(){
+    schedBusy = false;
+    if(schedAgain){ schedAgain = false; scheduleReminders(); }
+  });
 }
 /* save() runs on every add, edit, tick and delete, so hanging the rescheduling
    off it is what keeps the alarms honest without dotting calls everywhere. */
@@ -3421,11 +3500,17 @@ var reschedTimer = null;
 function queueReschedule(){
   if(!NATIVE) return;
   if(reschedTimer) clearTimeout(reschedTimer);
-  reschedTimer = setTimeout(scheduleReminders, 800);
+  reschedTimer = setTimeout(function(){ reschedTimer = null; scheduleReminders(); }, 800);
+}
+/* Leaving the app straight after a change must not leave its reminder unset. */
+function flushReschedule(){
+  if(!reschedTimer) return;
+  clearTimeout(reschedTimer); reschedTimer = null;
+  scheduleReminders();
 }
 function remindersOn(){
   return askReminderPermission().then(function(ok){
-    if(!ok){ toast('Android kept notifications switched off'); return false; }
+    if(!ok){ toast('Android is blocking them. Open Android Settings, Apps, Task Desk, Notifications and switch them on'); return false; }
     DB.settings.notify = true; save(); if(view === 'set') renderSettings();
     scheduleReminders();
     toast('Reminders on');
@@ -3438,6 +3523,22 @@ function remindersOn(){
    told. The plugin uses exact alarms by itself once they are allowed, but only
    for reminders set after that, so everything is scheduled again. */
 var exactOK = null;
+/* Whether Android lets notifications through at all: true, false, or null if
+   not known. It can be switched off outside the app at any time. */
+var notifOK = null;
+function setNotif(ok){
+  var was = notifOK;
+  notifOK = ok;
+  if(was === ok) return ok;
+  if(view === 'set') renderSettings();
+  if($('sheet').classList.contains('on')) paintAt();
+  return ok;
+}
+function checkNotif(){
+  var LN = plug('LocalNotifications');
+  if(!NATIVE || !LN || !LN.checkPermissions) return;
+  LN.checkPermissions().then(function(r){ if(r && r.display) setNotif(r.display === 'granted'); })['catch'](function(){});
+}
 function setExact(r){
   var was = exactOK;
   exactOK = r && r.exact_alarm ? r.exact_alarm === 'granted' : null;
@@ -3470,7 +3571,7 @@ function askReminderPermission(){
   return LN.checkPermissions().then(function(r){
     if(r && r.display === 'granted') return true;
     return LN.requestPermissions().then(function(r2){ return !!(r2 && r2.display === 'granted'); });
-  })['catch'](function(){ return false; });
+  }).then(setNotif)['catch'](function(){ return false; });
 }
 
 /* ---------- shell wiring ---------- */
@@ -3482,6 +3583,7 @@ function handleBack(){
   if($('sheet').classList.contains('on')){ leaveSheet(); return; }
   if(openFilterEl()){ closeFilter(); return; }
   if(view === 'set'){ settingsBack(); return; }
+  if(view === 'matrix' && mxFocus){ mxFocus = null; renderMatrix(); return; }
   if(view !== 'dash'){ go('dash'); return; }
   var A = plug('App');
   if(A && A.exitApp) A.exitApp();
@@ -3503,12 +3605,11 @@ function initNativeShell(){
   var A = plug('App');
   if(A && A.addListener){
     A.addListener('backButton', handleBack);
-    A.addListener('pause', function(){ autoBackupIfDue(); });
-    A.addListener('resume', function(){
-      var was = exactOK;
-      checkExact().then(function(ok){ if(ok !== was) scheduleReminders(); });
-    });
-    checkExact();
+    A.addListener('pause', function(){ flushReschedule(); autoBackupIfDue(); });
+    /* always set afresh: the daily summaries are only laid down two weeks
+       ahead, and coming back to the app counts as opening it */
+    A.addListener('resume', function(){ checkNotif(); checkExact().then(scheduleReminders); });
+    checkNotif(); checkExact();
   }
 }
 function hideSplash(){
@@ -3614,9 +3715,9 @@ document.addEventListener('click', function(e){
     openExport(); return;
   }
   if(b.id === 'exClose'){ closeExport(); return; }
-  if(b.id === 'optWho'){ exportOpts.who = !exportOpts.who; b.classList.toggle('on', exportOpts.who); refreshExport(); return; }
-  if(b.id === 'optQuad'){ exportOpts.quad = !exportOpts.quad; b.classList.toggle('on', exportOpts.quad); refreshExport(); return; }
-  if(b.id === 'optNotes'){ exportOpts.notes = !exportOpts.notes; b.classList.toggle('on', exportOpts.notes); refreshExport(); return; }
+  if(b.id === 'optWho'){ flipExport('who', b); return; }
+  if(b.id === 'optQuad'){ flipExport('quad', b); return; }
+  if(b.id === 'optNotes'){ flipExport('notes', b); return; }
   if(b.id === 'exCopy'){
     var ta = $('exText');
     ta.select(); ta.setSelectionRange(0, 999999);
@@ -3660,7 +3761,8 @@ document.addEventListener('click', function(e){
     if(!formAt() && $('fDue').value === todayISO() && remindTime(todayISO()).getTime() <= Date.now()) from = soon();
     pickTime('Remind me at', from, function(v){
       var due = $('fDue').value;
-      return due < todayISO() ? 'The due date has already passed'
+      return !DB.settings.notify ? 'Reminders are switched off for now'
+        : due < todayISO() ? 'The due date has already passed'
         : remindTime(due, v).getTime() <= Date.now() ? 'That time has already passed today'
         : 'Reminder will arrive ' + arriveDay(due);
     }).then(function(v){ if(v){ $('fAt').value = v; paintAt(); } });
@@ -3723,7 +3825,7 @@ document.addEventListener('keydown', function(e){
   }
 });
 document.addEventListener('visibilitychange', function(){
-  if(document.hidden){ autoBackupIfDue(); }
+  if(document.hidden){ flushReschedule(); autoBackupIfDue(); }
   else { render(); }
 });
 window.addEventListener('pagehide', function(){ autoBackupIfDue(); });
@@ -3752,7 +3854,8 @@ window.addEventListener('pagehide', function(){ autoBackupIfDue(); });
     }
     render();
     scheduleReminders();
-    setInterval(function(){ render(); }, 60*60*1000);
+    /* left open past midnight, everything moves on to the new day */
+    setInterval(function(){ if(todayISO() !== shownDay){ render(); scheduleReminders(); } }, 60*1000);
   } finally {
     hideSplash();
   }

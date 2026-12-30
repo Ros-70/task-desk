@@ -9,7 +9,7 @@ anything else on your own computer.
 
 - **App name:** Task Desk
 - **App ID:** `com.taskdesk.app`
-- **Version:** 3.0
+- **Version:** 3.1
 - **Minimum Android version:** 6.0 (Marshmallow)
 
 ## Getting the app onto your phone
@@ -19,7 +19,7 @@ Every push builds a fresh APK and attaches it to a release called **Latest APK**
 1. On your phone, open this repository on github.com.
 2. Tap **Releases** in the right-hand column (or add `/releases/latest` to the
    repository address).
-3. Under **Assets**, tap **`task-desk-3.0.apk`** to download it.
+3. Under **Assets**, tap **`task-desk-3.1.apk`** to download it.
 4. Open the downloaded file. Android will ask whether to allow installing apps
    from this source — say yes, then tap **Install**.
 
@@ -35,9 +35,11 @@ erasing your tasks.
 Change `www/index.html`, commit, and push. A few minutes later the new APK is on
 the Releases page. Download and open it, and it installs over the existing app.
 
-If you change the app's version, edit `APP_VERSION` at the top of
-[`.github/workflows/android.yml`](.github/workflows/android.yml) and the
-`versionName` in [`android/app/build.gradle`](android/app/build.gradle) to match.
+If you change the app's version, change it in all of these so they match:
+`VERSION` near the top of the script in `www/index.html` (what the app shows),
+`APP_VERSION` in [`.github/workflows/android.yml`](.github/workflows/android.yml),
+`versionName` in [`android/app/build.gradle`](android/app/build.gradle), and
+`version` in `package.json`.
 
 ## What is in here
 
@@ -72,9 +74,10 @@ The app uses these Android capabilities through Capacitor:
 | Status Bar / Splash Screen | Matching dark chrome, no white flash on launch |
 | Clipboard | The Copy button on the share sheet |
 
-Reminders are scheduled at the time set in Settings (9:00 AM unless changed) on a task's due date, at the start of its warning
-window, and when a monitored task is ready for a check-in. They are rescheduled
-automatically whenever a task is added, edited, ticked off or deleted. A task can
+Reminders are scheduled at the time set in Settings (9:00 AM unless changed): on
+a task's due date, at the start of its warning window, and when a monitored task
+is ready for a check-in. While anything is late there is also one summary a day.
+They are rescheduled whenever a task changes and whenever the app is opened. A task can
 carry its own time for the reminder on its due date. The app asks for Android's
 "Alarms & reminders" permission so that reminders arrive on the minute; without
 it they still arrive, a few minutes late.
